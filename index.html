@@ -3,50 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WR Gestão — Do domínio ao resultado</title>
-<meta name="description" content="WR Gestão: ferramentas digitais simples, sem mensalidade, para empresas venderem mais e perderem menos clientes.">
-<meta property="og:title" content="WR Gestão — Do domínio ao resultado">
-<meta property="og:description" content="Ferramentas digitais simples, sem mensalidade, para empresas venderem mais.">
+<title>WR Gestão Tech — Do domínio ao resultado.</title>
+<meta name="description" content="Ferramentas práticas de inteligência comercial e gestão de dados B2B — simples, privadas e sem mensalidade. Conheça o RadarClientes PRO.">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://wrgestao.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wrgestao.com/">
+<meta property="og:title" content="WR Gestão Tech — Do domínio ao resultado.">
+<meta property="og:description" content="Ferramentas práticas de inteligência comercial e gestão de dados B2B — simples, privadas e sem mensalidade.">
+<meta property="og:image" content="https://wrgestao.com/assets/og-wrgestao.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:Inter,system-ui,sans-serif;color:#E2E8F0;background:#0B1220;min-height:100vh;display:flex;flex-direction:column}
-h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-0.02em;color:#fff}
-a{color:#93C5FD}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px;width:100%;box-sizing:border-box}
-.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;background:#2563EB;color:#fff;font-weight:700;text-decoration:none}
-.cta:hover{background:#1D4ED8;color:#fff}
-.card{background:#111A2E;border:1px solid #1E293B;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px}
-@media (max-width:640px){h1{font-size:40px!important}}
+:root{--navy:#0F172A;--slate:#1E293B;--green:#16A34A;--green-btn:#15803D;--blue:#2563EB;--ice:#F8FAFC;--neutral:#64748B;--line:#E2E8F0}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,'Segoe UI',Roboto,system-ui,sans-serif;color:var(--navy);background:#fff;line-height:1.6}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:-0.02em;line-height:1.12;margin:0}
+a{color:var(--blue)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.mono{font-family:'JetBrains Mono',Consolas,monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;transition:background .15s}
+.btn-green{background:var(--green-btn);color:#fff}.btn-green:hover{background:#166534;color:#fff}
+.btn-ghost{border:2px solid #334155;color:#fff}.btn-ghost:hover{border-color:var(--blue);color:#fff}
+.btn-blue{background:var(--blue);color:#fff}.btn-blue:hover{background:#1D4ED8;color:#fff}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:#CBD5E1}
+.eyebrow::before{content:"";width:4px;height:22px;border-radius:2px;background:var(--green)}
+.sec{padding:96px 0}
+.sec h2{font-size:40px}
+.lead{font-size:18px;color:#475569;max-width:720px;margin:16px 0 0}
+.card{border:1px solid var(--line);border-radius:18px;padding:28px;background:#fff}
+.grid{display:grid;gap:20px}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
+nav a{color:#CBD5E1;text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{color:#fff}
+@media (max-width:760px){.navlinks{display:none!important}h1{font-size:40px!important}.sec{padding:72px 0}.sec h2{font-size:32px}}
+.feat{grid-column:span 2}@media (max-width:430px){.hdr-cta .pro{display:none}.hdr-cta{font-size:14px!important;padding:0 12px!important}.brandname{font-size:17px!important}}@media (max-width:700px){.feat{grid-column:auto}}
 </style>
 </head>
 <body>
-<header class="wrap" style="padding-top:24px;padding-bottom:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-<span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;color:#fff">WR Gestão</span>
-<a href="mailto:wagner@wrgestao.com" style="font-weight:600;text-decoration:none">wagner@wrgestao.com</a>
+
+<header style="background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--slate)">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px">
+<a href="/" style="display:flex;align-items:center;gap:12px;text-decoration:none" aria-label="WR Gestão Tech — início">
+<img src="/assets/wr-mono-branco.png" alt="" width="60" height="32" style="height:32px;width:auto">
+<span class="brandname" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:19px;color:#fff;white-space:nowrap">WR Gestão Tech</span>
+</a>
+<nav style="display:flex;align-items:center;gap:28px">
+<span class="navlinks" style="display:flex;gap:28px"><a href="#produtos">Produtos</a><a href="#principios">Princípios</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></span>
+<a href="/radarclientes/" class="btn btn-green hdr-cta" style="min-height:42px;font-size:15px;padding:0 18px;white-space:nowrap">RadarClientes<span class="pro">&nbsp;PRO</span></a>
+</nav>
+</div>
 </header>
-<main class="wrap" style="flex:1;padding-top:48px;padding-bottom:80px">
-<p style="margin:0 0 16px;display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid #3B82F6;color:#BFDBFE;font-size:13px;font-weight:600">Do domínio ao resultado</p>
-<h1 style="margin:0 0 20px;font-size:56px;line-height:1.05;max-width:820px">Ferramentas simples para sua empresa vender mais.</h1>
-<p style="margin:0 0 56px;font-size:19px;line-height:1.6;color:#CBD5E1;max-width:720px">Soluções digitais criadas por quem vive a gestão de TI e de ERP no dia a dia. Pague uma vez, use para sempre, com os seus dados no seu computador.</p>
-<h2 style="margin:0 0 20px;font-size:28px">Produtos</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
-<div class="card">
-<span style="align-self:flex-start;padding:4px 12px;border-radius:999px;background:#14532D;color:#BBF7D0;font-size:12px;font-weight:700">Disponível</span>
-<h3 style="margin:0;font-size:24px">RadarClientes PRO</h3>
-<p style="margin:0;color:#CBD5E1;line-height:1.6">Descubra em 30 segundos quais clientes pararam de comprar, com Curva ABC, consulta CNPJ + SINTEGRA e mensagens prontas de WhatsApp. Licença vitalícia.</p>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
-<a class="cta" href="/radarclientes/">Conhecer o RadarClientes</a>
-<a href="/radarclientes/teste.html" style="align-self:center;font-weight:600">Diagnóstico grátis</a>
+
+<section style="background:var(--navy);color:#fff;padding:80px 0 104px;position:relative;overflow:hidden">
+<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:.35" preserveAspectRatio="none"><defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1E293B" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
+<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<div style="flex:1 1 520px;min-width:0">
+<p class="eyebrow" style="margin:0 0 22px">Do domínio ao resultado.</p>
+<h1 style="font-size:58px;color:#fff;font-weight:800">Transforme os dados do seu ERP em receita recuperada.</h1>
+<p style="margin:24px 0 36px;font-size:19px;color:#CBD5E1;max-width:600px">Ferramentas práticas de inteligência comercial e gestão de dados B2B — simples, privadas e sem mensalidade.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<a href="/radarclientes/" class="btn btn-green">Conhecer o RadarClientes PRO</a>
+<a href="/radarclientes/teste.html" class="btn btn-ghost">Diagnóstico grátis da carteira</a>
 </div>
 </div>
-<div class="card" style="border-style:dashed">
-<span style="align-self:flex-start;padding:4px 12px;border-radius:999px;background:#1E293B;color:#94A3B8;font-size:12px;font-weight:700">Em breve</span>
-<h3 style="margin:0;font-size:24px;color:#CBD5E1">Novas ferramentas</h3>
-<p style="margin:0;color:#94A3B8;line-height:1.6">Mais soluções para margem, financeiro e gestão comercial estão a caminho.</p>
+<div style="flex:1 1 380px;min-width:0">
+<div style="background:#0B1220;border:1px solid #334155;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+<div style="display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--slate)"><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span class="mono" style="margin-left:8px;font-size:12px;color:#64748B">vendas_erp.xlsx</span></div>
+<div class="mono" style="padding:20px 22px;font-size:14px;line-height:2;color:#CBD5E1">
+<div><span style="color:#64748B">›</span> 4.812 notas lidas</div>
+<div><span style="color:#64748B">›</span> 37 canceladas e devoluções <span style="color:#94A3B8">ignoradas</span></div>
+<div><span style="color:#64748B">›</span> 312 clientes na carteira</div>
+<div><span style="color:#F87171">›</span> 41 clientes em risco ou fuga</div>
+<div style="margin-top:10px;padding:12px 14px;border-radius:10px;background:#052E16;border:1px solid var(--green);color:#BBF7D0">Receita em jogo: <strong style="color:#fff">R$ 96.300/mês</strong></div>
+<div style="margin-top:8px;font-family:Inter,sans-serif;font-size:12px;color:#64748B">Exemplo ilustrativo</div>
 </div>
 </div>
-</main>
-<footer class="wrap" style="padding-top:24px;padding-bottom:32px;color:#64748B;font-size:14px;border-top:1px solid #1E293B">© 2026 WR Gestão · wrgestao.com</footer>
+</div>
+</div>
+</section>
+
+<section id="produtos" class="sec" style="background:var(--ice)">
+<div class="wrap">
+<h2>Produtos</h2>
+<p class="lead">Cada ferramenta resolve um problema real de caixa, roda no seu computador e é sua para sempre.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:40px">
+<article class="card feat" style="border:2px solid var(--green);display:flex;flex-direction:column;gap:14px;min-width:0">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><span class="tag" style="background:#DCFCE7;color:#166534">Disponível</span><span class="mono" style="font-size:14px;color:var(--neutral)">Licença vitalícia · R$ 147</span></div>
+<h3 style="font-size:28px">RadarClientes PRO</h3>
+<p style="margin:0;color:#475569;font-size:17px">Descubra em 30 segundos quais clientes pararam de comprar. Importe a planilha de vendas de qualquer ERP e receba a lista de quem ligar primeiro, com mensagem pronta de WhatsApp.</p>
+<ul style="margin:0;padding-left:20px;color:#334155;columns:2 240px;column-gap:28px">
+<li>Filtro anti-falso ativo</li><li>Curva ABC automática</li><li>Carteira órfã e pedido em aberto</li><li>Consulta CNPJ + SINTEGRA</li><li>Ficha 360° do cliente</li><li>100% offline, sem mensalidade</li>
+</ul>
+<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:6px"><a href="/radarclientes/" class="btn btn-green">Ver o RadarClientes</a><a href="/radarclientes/teste.html" class="btn" style="color:var(--blue);padding:0 8px">Fazer o diagnóstico grátis →</a></div>
+</article>
+<article class="card" style="border-style:dashed;display:flex;flex-direction:column;gap:12px;background:transparent">
+<span class="tag" style="align-self:flex-start;background:#E2E8F0;color:#475569">Em desenvolvimento</span>
+<h3 style="font-size:22px;color:#334155">Próximas ferramentas</h3>
+<p style="margin:0;color:var(--neutral)">Análise de margem real por pedido e conciliação financeira de pedidos, no mesmo modelo: simples, privado e sem mensalidade.</p>
+<a href="#contato" style="font-weight:600;margin-top:auto">Quero ser avisado →</a>
+</article>
+</div>
+</div>
+</section>
+
+<section id="principios" class="sec">
+<div class="wrap">
+<h2>Como trabalhamos</h2>
+<p class="lead">Software B2B sem complexidade: você entra com a planilha e sai com a decisão.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:40px">
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Pague uma vez</h3><p style="margin:0;color:#475569">Licença vitalícia. Nada de mensalidade por usuário para ver os seus próprios números.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--blue);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Seus dados ficam com você</h3><p style="margin:0;color:#475569">As ferramentas rodam no seu navegador. A carteira de clientes nunca sobe para servidor nenhum.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Qualquer ERP</h3><p style="margin:0;color:#475569">SAP Business One, TOTVS, Bling, Omie, Tiny, Sankhya ou planilha própria. Se exporta Excel ou CSV, funciona.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--blue);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Feito por quem vive ERP</h3><p style="margin:0;color:#475569">Criado a partir de anos implantando e administrando ERP e relatórios comerciais em empresas B2B.</p></div>
+</div>
+</div>
+</section>
+
+<section id="sobre" class="sec" style="background:var(--navy);color:#fff">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
+<div style="flex:1 1 300px;min-width:0"><img src="/assets/wr-assinatura-branca.png" alt="WR Gestão Tech — Do domínio ao resultado." width="720" height="127" style="width:100%;max-width:420px;height:auto"></div>
+<div style="flex:1 1 520px;min-width:0">
+<h2 style="color:#fff">Sobre a WR Gestão Tech</h2>
+<p style="margin:20px 0 0;font-size:18px;color:#CBD5E1">A WR Gestão Tech desenvolve ferramentas diretas de inteligência comercial e eficiência operacional para empresas B2B, distribuidoras, indústrias e representantes comerciais.</p>
+<p style="margin:16px 0 0;font-size:18px;color:#CBD5E1">Nascemos com uma filosofia simples: transformar dados brutos de qualquer ERP em decisões rápidas de caixa e recuperação de vendas — sem sistemas engessados, sem mensalidades recorrentes desnecessárias e com 100% de privacidade sobre a carteira do cliente.</p>
+<p style="margin:20px 0 0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:20px;color:#fff">Do domínio ao resultado.</p>
+</div>
+</div>
+</section>
+
+<section id="contato" class="sec" style="background:var(--ice)">
+<div class="wrap" style="text-align:center;max-width:760px">
+<h2>Vamos conversar?</h2>
+<p class="lead" style="margin-left:auto;margin-right:auto">Dúvidas sobre os produtos, parcerias ou para ser avisado dos próximos lançamentos.</p>
+<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:32px">
+<a href="mailto:wagner@wrgestao.com?subject=Contato%20pelo%20site%20WR%20Gest%C3%A3o%20Tech" class="btn btn-blue">wagner@wrgestao.com</a>
+<a href="/radarclientes/" class="btn btn-green">Conhecer o RadarClientes PRO</a>
+</div>
+</div>
+</section>
+
+<footer style="background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14px;border-top:1px solid var(--slate)">
+<div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+<span style="display:flex;align-items:center;gap:10px"><img src="/assets/wr-mono-branco.png" alt="" width="45" height="24" style="height:24px;width:auto"> © 2026 WR Gestão Tech · Do domínio ao resultado.</span>
+<span><a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="mailto:wagner@wrgestao.com" style="color:#CBD5E1">wagner@wrgestao.com</a></span>
+</div>
+</footer>
 </body>
 </html>
