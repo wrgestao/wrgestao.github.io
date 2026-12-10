@@ -164,7 +164,7 @@ nav a:hover{color:#fff}
 <div style="margin-top:24px;padding:20px;border-radius:14px;background:var(--ice);border:1px solid var(--line);text-align:left">
 <h4 style="margin:0 0 6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:17px">Quer mostrar como é a sua planilha?</h4>
 <p style="margin:0 0 14px;color:#475569;font-size:15px">Envie um modelo por e-mail: <strong>só os cabeçalhos das colunas ou dados fictícios</strong>. Nunca envie dados reais dos seus clientes.</p>
-<a id="dorMail" class="btn btn-blue" style="min-height:46px;font-size:15px" href="mailto:wagner@wrgestao.com">Enviar um modelo da planilha</a>
+<a id="dorMail" class="btn btn-blue" style="min-height:46px;font-size:15px" href="mailto:contato@wrgestao.com">Enviar um modelo da planilha</a>
 </div>
 </div>
 </div>
@@ -187,9 +187,9 @@ d.append(E.nome,nome);d.append(E.email,email);d.append(E.empresa,f.empresa.value
 d.append(E.dor,dor);d.append(E.hoje,f.hoje.value.trim());d.append(E.preco,f.preco.value);d.append(E.conversa,conv);
 var b=f.querySelector('button');b.disabled=true;b.textContent='Enviando…';
 var assunto='Modelo de planilha - '+nome;var corpo='Olá! Acabei de contar minha dor no site.\n\nSegue em anexo um MODELO da planilha (só cabeçalhos ou dados fictícios).\n\nResumo da dor: '+dor.slice(0,300)+'\n\n'+nome;
-document.getElementById('dorMail').href='mailto:wagner@wrgestao.com?subject='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
+document.getElementById('dorMail').href='mailto:contato@wrgestao.com?subject='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
 fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display='none';document.getElementById('dorOk').style.display='block';})
-.catch(function(){b.disabled=false;b.textContent='Enviar minha dor';err.textContent='Não foi possível enviar agora. Tente de novo ou escreva para wagner@wrgestao.com.';err.style.display='block';});
+.catch(function(){b.disabled=false;b.textContent='Enviar minha dor';err.textContent='Não foi possível enviar agora. Tente de novo ou escreva para contato@wrgestao.com.';err.style.display='block';});
 });
 })();
 </script>
@@ -211,7 +211,7 @@ fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display
 <h2>Vamos conversar?</h2>
 <p class="lead" style="margin-left:auto;margin-right:auto">Dúvidas sobre os produtos, parcerias ou para ser avisado dos próximos lançamentos.</p>
 <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:32px">
-<a href="mailto:wagner@wrgestao.com?subject=Contato%20pelo%20site%20WR%20Gest%C3%A3o%20Tech" class="btn btn-blue">wagner@wrgestao.com</a>
+<a href="mailto:contato@wrgestao.com?subject=Contato%20pelo%20site%20WR%20Gest%C3%A3o%20Tech" class="btn btn-blue">contato@wrgestao.com</a>
 <a href="/radarclientes/" class="btn btn-green">Conhecer o RadarClientes PRO</a>
 </div>
 </div>
@@ -220,7 +220,7 @@ fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display
 <footer style="background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14px;border-top:1px solid var(--slate)">
 <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
 <span style="display:flex;align-items:center;gap:10px"><img src="/assets/wr-mono-branco.png" alt="" width="45" height="24" style="height:24px;width:auto"> © 2026 WR Gestão Tech · Do domínio ao resultado.</span>
-<span><a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="mailto:wagner@wrgestao.com" style="color:#CBD5E1">wagner@wrgestao.com</a></span>
+<span><a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="mailto:contato@wrgestao.com" style="color:#CBD5E1">contato@wrgestao.com</a></span>
 </div>
 </footer>
 </body>
