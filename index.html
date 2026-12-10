@@ -43,7 +43,7 @@ a{color:var(--blue)}
 nav a{color:#CBD5E1;text-decoration:none;font-weight:600;font-size:15px}
 nav a:hover{color:#fff}
 @media (max-width:760px){.navlinks{display:none!important}h1{font-size:40px!important}.sec{padding:72px 0}.sec h2{font-size:32px}}
-.feat{grid-column:span 2}@media (max-width:430px){.hdr-cta .pro{display:none}.hdr-cta{font-size:14px!important;padding:0 12px!important}.brandname{font-size:17px!important}}@media (max-width:700px){.feat{grid-column:auto}}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;color:#334155}.fl input,.fl textarea,.fl select{font:inherit;font-weight:400;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:var(--navy)}.fl textarea{resize:vertical}.fl input:focus,.fl textarea:focus,.fl select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}.feat{grid-column:span 2}@media (max-width:430px){.hdr-cta .pro{display:none}.hdr-cta{font-size:14px!important;padding:0 12px!important}.brandname{font-size:17px!important}}@media (max-width:700px){.feat{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -55,7 +55,7 @@ nav a:hover{color:#fff}
 <span class="brandname" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:19px;color:#fff;white-space:nowrap">WR Gestão Tech</span>
 </a>
 <nav style="display:flex;align-items:center;gap:28px">
-<span class="navlinks" style="display:flex;gap:28px"><a href="#produtos">Produtos</a><a href="#principios">Princípios</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></span>
+<span class="navlinks" style="display:flex;gap:28px"><a href="#produtos">Produtos</a><a href="#principios">Princípios</a><a href="#dor">Conte sua dor</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></span>
 <a href="/radarclientes/" class="btn btn-green hdr-cta" style="min-height:42px;font-size:15px;padding:0 18px;white-space:nowrap">RadarClientes<span class="pro">&nbsp;PRO</span></a>
 </nav>
 </div>
@@ -107,7 +107,7 @@ nav a:hover{color:#fff}
 <span class="tag" style="align-self:flex-start;background:#E2E8F0;color:#475569">Em desenvolvimento</span>
 <h3 style="font-size:22px;color:#334155">Próximas ferramentas</h3>
 <p style="margin:0;color:var(--neutral)">Análise de margem real por pedido e conciliação financeira de pedidos, no mesmo modelo: simples, privado e sem mensalidade.</p>
-<a href="#contato" style="font-weight:600;margin-top:auto">Quero ser avisado →</a>
+<a href="#dor" style="font-weight:600;margin-top:auto">Conte a sua dor →</a>
 </article>
 </div>
 </div>
@@ -125,6 +125,74 @@ nav a:hover{color:#fff}
 </div>
 </div>
 </section>
+
+<section id="dor" class="sec">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+<div style="flex:1 1 360px;min-width:0">
+<p class="eyebrow" style="margin:0 0 18px;color:var(--neutral)">Próximo produto</p>
+<h2>Qual problema de gestão está tirando seu sono?</h2>
+<p class="lead">Conte a tarefa que mais toma tempo do seu time ou faz sua empresa perder dinheiro. As próximas ferramentas da WR Gestão Tech nascem dessas respostas.</p>
+<div class="card" style="margin-top:28px;background:var(--ice);border-color:#BBF7D0">
+<h3 style="font-size:18px;margin-bottom:8px">Testador fundador</h3>
+<p style="margin:0;color:#475569">Se a sua dor virar produto, você recebe <strong>acesso antecipado e 50% de desconto</strong> no lançamento.</p>
+</div>
+<p style="margin:20px 0 0;font-size:14px;color:var(--neutral)">Lemos todas as respostas. Não prometemos desenvolver todas as ideias, mas as dores que mais se repetem entram na fila.</p>
+</div>
+<form id="formDor" class="card" style="flex:1 1 460px;min-width:0;display:grid;gap:16px" novalidate>
+<label class="fl">Nome *<input name="nome" required autocomplete="name"></label>
+<label class="fl">E-mail *<input name="email" type="email" required autocomplete="email"></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+<label class="fl">Empresa / segmento e cargo<input name="empresa" placeholder="Ex.: distribuidora, gerente comercial"></label>
+<label class="fl">ERP ou planilha que usa<input name="erp" placeholder="Ex.: SAP B1, Bling, Excel"></label>
+</div>
+<label class="fl">Qual tarefa toma mais tempo do seu time ou faz você perder dinheiro hoje? *<textarea name="dor" rows="4" required placeholder="Descreva com as suas palavras. Quanto mais concreto, melhor."></textarea><span style="font-weight:400;font-size:13px;color:var(--neutral)">Depois de enviar, você pode mandar um modelo da sua planilha por e-mail.</span></label>
+<label class="fl">Como você resolve isso hoje?<input name="hoje" placeholder="Ex.: planilha manual toda segunda, ninguém resolve…"></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+<label class="fl">Quanto pagaria, uma vez, para isso sumir?<select name="preco"><option value="">Selecione</option><option>Até R$ 100</option><option>R$ 100 a R$ 300</option><option>R$ 300 a R$ 1.000</option><option>Mais de R$ 1.000</option></select></label>
+<label class="fl">Topa uma conversa de 15 min?<select name="conversa"><option value="">Selecione</option><option>Sim, por WhatsApp</option><option>Sim, por chamada de vídeo</option><option>Prefiro só por e-mail</option></select></label>
+</div>
+<label class="fl" id="fWhats" style="display:none">WhatsApp com DDD<input name="whats" inputmode="tel" placeholder="(11) 99999-9999"></label>
+<input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<p id="dorErro" role="alert" style="margin:0;color:#B91C1C;font-size:14px;display:none"></p>
+<button type="submit" class="btn btn-green" style="border:0;cursor:pointer;font-family:inherit">Enviar minha dor</button>
+<p style="margin:0;font-size:13px;color:var(--neutral)">Usamos seus dados só para responder e avisar sobre lançamentos ligados ao que você contou.</p>
+</form>
+<div id="dorOk" class="card" style="flex:1 1 460px;display:none;text-align:center;padding:48px 28px;border-color:var(--green)">
+<div style="font-size:40px;line-height:1">✅</div>
+<h3 style="font-size:24px;margin:16px 0 8px">Recebido, obrigado!</h3>
+<p style="margin:0;color:#475569">Vamos ler com atenção. Se a sua dor tiver a ver com o que já existe, dê uma olhada no <a href="/radarclientes/">RadarClientes PRO</a>.</p>
+<div style="margin-top:24px;padding:20px;border-radius:14px;background:var(--ice);border:1px solid var(--line);text-align:left">
+<h4 style="margin:0 0 6px;font-family:'Plus Jakarta Sans',sans-serif;font-size:17px">Quer mostrar como é a sua planilha?</h4>
+<p style="margin:0 0 14px;color:#475569;font-size:15px">Envie um modelo por e-mail: <strong>só os cabeçalhos das colunas ou dados fictícios</strong>. Nunca envie dados reais dos seus clientes.</p>
+<a id="dorMail" class="btn btn-blue" style="min-height:46px;font-size:15px" href="mailto:wagner@wrgestao.com">Enviar um modelo da planilha</a>
+</div>
+</div>
+</div>
+</section>
+<script>
+(function(){
+var URL='https://docs.google.com/forms/d/e/1FAIpQLSdUt9HMbBkz-qvRaHqnD3fY8YpFBrcasmSQ92gXbRJqnl5hjw/formResponse';
+var E={nome:'entry.651465058',email:'entry.225167218',empresa:'entry.1193954084',erp:'entry.1220816051',dor:'entry.1501275217',hoje:'entry.183779939',preco:'entry.634943652',conversa:'entry.1563935503'};
+var f=document.getElementById('formDor'),err=document.getElementById('dorErro'),w=document.getElementById('fWhats');
+f.conversa.addEventListener('change',function(){w.style.display=/WhatsApp/.test(this.value)?'flex':'none';});
+f.addEventListener('submit',function(ev){
+ev.preventDefault();err.style.display='none';
+if(f.site.value)return;
+var nome=f.nome.value.trim(),email=f.email.value.trim(),dor=f.dor.value.trim();
+var msg=!nome?'Informe seu nome.':!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'Informe um e-mail válido.':dor.length<10?'Conte um pouco mais sobre a sua dor.':'';
+if(msg){err.textContent=msg;err.style.display='block';return;}
+var conv=f.conversa.value+(f.whats.value.trim()?' — '+f.whats.value.trim():'');
+var d=new FormData();
+d.append(E.nome,nome);d.append(E.email,email);d.append(E.empresa,f.empresa.value.trim());d.append(E.erp,f.erp.value.trim());
+d.append(E.dor,dor);d.append(E.hoje,f.hoje.value.trim());d.append(E.preco,f.preco.value);d.append(E.conversa,conv);
+var b=f.querySelector('button');b.disabled=true;b.textContent='Enviando…';
+var assunto='Modelo de planilha - '+nome;var corpo='Olá! Acabei de contar minha dor no site.\n\nSegue em anexo um MODELO da planilha (só cabeçalhos ou dados fictícios).\n\nResumo da dor: '+dor.slice(0,300)+'\n\n'+nome;
+document.getElementById('dorMail').href='mailto:wagner@wrgestao.com?subject='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
+fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display='none';document.getElementById('dorOk').style.display='block';})
+.catch(function(){b.disabled=false;b.textContent='Enviar minha dor';err.textContent='Não foi possível enviar agora. Tente de novo ou escreva para wagner@wrgestao.com.';err.style.display='block';});
+});
+})();
+</script>
 
 <section id="sobre" class="sec" style="background:var(--navy);color:#fff">
 <div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:center">
