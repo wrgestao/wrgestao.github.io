@@ -184,7 +184,7 @@ if(msg){err.textContent=msg;err.style.display='block';return;}
 var conv=f.conversa.value+(f.whats.value.trim()?' — '+f.whats.value.trim():'');
 var d=new FormData();
 d.append(E.nome,nome);d.append(E.email,email);d.append(E.empresa,f.empresa.value.trim());d.append(E.erp,f.erp.value.trim());
-d.append(E.dor,dor);d.append(E.hoje,f.hoje.value.trim());d.append(E.preco,f.preco.value);d.append(E.conversa,conv);
+d.append(E.dor,dor);d.append(E.hoje,f.hoje.value.trim());d.append(E.preco,f.preco.value);d.append(E.conversa,conv);d.append('entry.1449490068',window.wrOrigem?window.wrOrigem():'direto');if(window.wrTrack)window.wrTrack('lead','dor');
 var b=f.querySelector('button');b.disabled=true;b.textContent='Enviando…';
 var assunto='Modelo de planilha - '+nome;var corpo='Olá! Acabei de contar minha dor no site.\n\nSegue em anexo um MODELO da planilha (só cabeçalhos ou dados fictícios).\n\nResumo da dor: '+dor.slice(0,300)+'\n\n'+nome;
 document.getElementById('dorMail').href='mailto:contato@wrgestao.com?subject='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
@@ -222,6 +222,8 @@ fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display
 <span style="display:flex;align-items:center;gap:10px"><img src="/assets/wr-mono-branco.png" alt="" width="45" height="24" style="height:24px;width:auto"> © 2026 WR Gestão Tech · Do domínio ao resultado.</span>
 <span><a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="mailto:contato@wrgestao.com" style="color:#CBD5E1">contato@wrgestao.com</a></span>
 </div>
+<div class="wrap"><p style="margin:12px 0 0;font-size:12px;color:#64748B">Este site registra estatísticas anônimas de visitas e cliques para melhorar a experiência. Nenhum dado de vendas sai do seu computador.</p></div>
 </footer>
+<script src="/assets/track.js" defer></script>
 </body>
 </html>
