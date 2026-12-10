@@ -103,6 +103,7 @@
     if (/como-usar/.test(href)) return 'guia';
     if (/^mailto:/.test(href)) return 'email';
     if (/wa\.me|whatsapp/.test(href)) return 'whatsapp';
+    if (/instagram\.com/.test(href)) return 'instagram';
     if (/#dor$/.test(href)) return 'conte-sua-dor';
     if (/\/radarclientes\/?(\?|#|$)/.test(href)) return 'pagina-radar';
     return '';
