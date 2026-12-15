@@ -2,98 +2,224 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WR Rotina+ | Sua rotina. Seu controle. Seu crescimento.</title>
+<meta name="description" content="WR Rotina+: agenda inteligente, clientes, parceiros de negócios, deslocamentos e financeiro em um só aplicativo, no celular e no computador. Inscreva-se nos testes gratuitos.">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://wrgestao.com/rotina/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wrgestao.com/rotina/">
+<meta property="og:title" content="WR Rotina+ | Sua rotina. Seu controle. Seu crescimento.">
+<meta property="og:description" content="Agenda inteligente, clientes, parceiros, deslocamentos e financeiro em um só lugar. Testes gratuitos abertos.">
+<meta property="og:image" content="https://wrgestao.com/assets/og-wrgestao.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
-<title>WR Rotina+ | Sua rotina. Seu controle. Seu crescimento.</title>
-<meta name="description" content="WR Rotina+: agenda, clientes, parceiros de negócios, deslocamentos e controle financeiro em um só aplicativo, feito para o celular. Participe dos testes.">
-<link rel="canonical" href="https://wrgestao.com/rotina/">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#0F172A;--slate:#1E293B;--green:#16A34A;--green-btn:#15803D;--ice:#F8FAFC;--neutral:#64748B;--line:#E2E8F0}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;color:var(--slate);background:var(--ice);line-height:1.6}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-.hwrap{max-width:1160px;padding:0 24px}
-header.sitehdr{background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--slate);padding:0;color:#fff}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;color:var(--navy);background:#fff;line-height:1.6}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-0.02em;line-height:1.12;margin:0}
+a{color:var(--blue)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.mono{font-family:"JetBrains Mono",Consolas,monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;transition:background .15s}
+.btn-green{background:var(--green-btn);color:#fff}.btn-green:hover{background:#166534;color:#fff}
+.btn-ghost{border:2px solid #334155;color:#fff}.btn-ghost:hover{border-color:var(--blue);color:#fff}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:#CBD5E1}
+.eyebrow::before{content:"";width:4px;height:22px;border-radius:2px;background:var(--green)}
+.sec{padding:96px 0}
+.sec h2{font-size:40px}
+.lead{font-size:18px;color:#475569;max-width:720px;margin:16px 0 0}
+.card{border:1px solid var(--line);border-radius:18px;padding:28px;background:#fff}
+.grid{display:grid;gap:20px}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;color:#334155}
+.fl input,.fl textarea,.fl select{font:inherit;font-weight:400;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:var(--navy)}
+.fl textarea{resize:vertical}
+.fl input:focus,.fl textarea:focus,.fl select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.fl small{font-weight:400;font-size:13px;color:var(--neutral)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;color:#334155}
+.opts input[type=checkbox],.ck input{width:18px;height:18px;flex:0 0 18px;margin-top:3px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#334155;font-weight:400}
+.step{display:flex;flex-direction:column;gap:10px}
+.num{width:44px;height:44px;border-radius:50%;background:var(--green-btn);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+@media (max-width:760px){h1{font-size:40px!important}.sec{padding:72px 0}.sec h2{font-size:32px}}
+</style>
+<style id="std">
+:root{--navy:#0F172A;--slate:#1E293B;--green:#16A34A;--green-btn:#15803D;--blue:#2563EB;--ice:#F8FAFC;--neutral:#64748B;--line:#E2E8F0}
+header.sitehdr{background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--slate);padding:0;color:#fff;font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+header.sitehdr .wrap,footer.sitefoot .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 header.sitehdr .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;text-decoration:none;padding:0 18px}
 header.sitehdr .btn-green{background:var(--green-btn);color:#fff}
-header.sitehdr .btn-green:hover{background:#166534}
-header.sitehdr nav a{color:#CBD5E1;text-decoration:none;font-weight:600;font-size:15px}
+header.sitehdr .btn-green:hover{background:#166534;color:#fff}
+header.sitehdr nav a{color:#CBD5E1;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 header.sitehdr nav a:hover{color:#fff}
 header.sitehdr nav a.btn-green{color:#fff}
-@media (max-width:760px){.navlinks{display:none!important}}
-@media (max-width:430px){.hdr-cta{font-size:14px!important;padding:0 12px!important}.brandname{font-size:17px!important}}
-.hero{background:var(--navy);color:#fff;padding:56px 0 64px}
-.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 16px}
-.hero h1 span{color:#4ADE80}
-.hero p{font-size:18px;color:#CBD5E1;max-width:640px;margin:0 0 28px}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-block;padding:15px 26px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;text-align:center}
-.btn-p{background:var(--green-btn);color:#fff}
-.btn-p:hover{background:var(--green)}
-.btn-s{border:2px solid #94A3B8;color:#fff}
-.btn-s:hover{border-color:#fff}
-section{padding:48px 0}
-h2{color:var(--navy);font-size:26px;margin:0 0 24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
-.card h3{margin:8px 0 6px;font-size:18px;color:var(--navy)}
-.card p{margin:0;font-size:15px;color:var(--neutral)}
-.ico{font-size:28px}
-.cta{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center}
-.cta .btn-s{border-color:var(--navy);color:var(--navy)}
-.cta .btns{justify-content:center}
-.note{font-size:14px;color:var(--neutral);max-width:720px;margin:20px auto 0}
-footer{background:var(--navy);color:#94A3B8;padding:28px 0;font-size:14px}
-footer a{color:#CBD5E1}
+header.sitehdr .brandname{white-space:nowrap}
+header.sitehdr .navlinks{gap:20px!important}
+@media (max-width:980px){header.sitehdr .navlinks{display:none!important}}
+@media (max-width:430px){header.sitehdr .hdr-cta{font-size:14px!important;padding:0 12px!important}header.sitehdr .brandname{font-size:17px!important}}
+footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14px;border-top:1px solid var(--slate);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
 </style>
-<style>header.sitehdr nav a,header.sitehdr .brandname{white-space:nowrap}header.sitehdr .navlinks{gap:20px!important}@media (max-width:980px){header.sitehdr .navlinks{display:none!important}}</style>
 </head>
 <body>
 <header class="sitehdr">
-<div style="background:#0B1220;border-bottom:1px solid #1E293B"><div class="wrap hwrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px"><a href="mailto:contato@wrgestao.com" style="color:#94A3B8;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;min-height:40px">contato@wrgestao.com</a><span class="wr-soc"><style>.wr-soc{display:flex;align-items:center;gap:4px}.wr-soc a{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:40px;justify-content:center;padding:0 8px;color:#CBD5E1;text-decoration:none;font-weight:600;font-size:13px;border-radius:8px}.wr-soc a:hover{color:#fff;background:#1E293B}@media(max-width:560px){.wr-soc .wr-num{display:none}}</style><a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" aria-label="WhatsApp da WR Gestão Tech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span class="wr-num">(19) 98129-2312</span></a><a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" aria-label="Instagram @wrgestaotech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" aria-label="LinkedIn WR Gestão Tech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a></span></div></div>
+<div style="background:#0B1220;border-bottom:1px solid #1E293B"><div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px"><a href="mailto:contato@wrgestao.com" style="color:#94A3B8;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;min-height:40px">contato@wrgestao.com</a><span class="wr-soc"><style>.wr-soc{display:flex;align-items:center;gap:4px}.wr-soc a{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:40px;justify-content:center;padding:0 8px;color:#CBD5E1;text-decoration:none;font-weight:600;font-size:13px;border-radius:8px}.wr-soc a:hover{color:#fff;background:#1E293B}@media(max-width:560px){.wr-soc .wr-num{display:none}}</style><a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" aria-label="WhatsApp da WR Gestão Tech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span class="wr-num">(19) 98129-2312</span></a><a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" aria-label="Instagram @wrgestaotech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" aria-label="LinkedIn WR Gestão Tech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a></span></div></div>
 
-<div class="wrap hwrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px">
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px">
 <a href="/" style="display:flex;align-items:center;gap:12px;text-decoration:none" aria-label="WR Gestão Tech — início">
 <img src="/assets/wr-mono-branco.png" alt="" width="60" height="32" style="height:32px;width:auto">
 <span class="brandname" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:19px;color:#fff;white-space:nowrap">WR Gestão Tech</span>
 </a>
 <nav style="display:flex;align-items:center;gap:28px">
-<span class="navlinks" style="display:flex;gap:28px"><a href="/">Home</a><a href="/#produtos">Produtos</a><a href="/radarclientes/">RadarClientes PRO</a><a href="/#servicos">Serviços</a><a href="/#principios">Princípios</a><a href="/#dor">Conte sua dor</a><a href="/#sobre">Sobre</a><a href="/#contato">Contato</a></span>
+<span class="navlinks" style="display:flex;gap:28px"><a href="/">Home</a><a href="/#produtos">Produtos</a><a href="/#servicos">Serviços</a><a href="/#principios">Princípios</a><a href="/#dor">Conte sua dor</a><a href="/#sobre">Sobre</a><a href="/#contato">Contato</a></span>
 <a href="/rotina/" class="btn btn-green hdr-cta" style="min-height:42px;font-size:15px;padding:0 18px;white-space:nowrap">WR Rotina+</a>
 </nav>
 </div>
 </header>
-<main>
-<div class="hero"><div class="wrap">
-<h1>Sua rotina. Seu controle. <span>Seu crescimento.</span></h1>
-<p>Organize atendimentos, clientes, parceiros e finanças em um só aplicativo, simples de usar e pensado para o celular. Estamos abrindo vagas para a fase de testes.</p>
-<div class="btns">
-<a class="btn btn-p" href="https://docs.google.com/forms/d/e/1FAIpQLSfL3R6pvm5EkglD5Ybqbl9WKcZD_zKV-PbBYDSCTwCQvlJXtg/viewform" rel="noopener">QUERO PARTICIPAR DOS TESTES</a>
-<a class="btn btn-s" href="/rotina/demo/">CONHECER O APLICATIVO</a>
-</div></div></div>
-<section><div class="wrap">
-<h2>Tudo da sua rotina em um lugar</h2>
-<div class="grid">
-<div class="card"><div class="ico">📅</div><h3>Agenda</h3><p>Atendimentos do dia e da semana, com horários, serviços e lembretes.</p></div>
-<div class="card"><div class="ico">👥</div><h3>Clientes</h3><p>Cadastro simples com histórico de atendimentos de cada pessoa.</p></div>
-<div class="card"><div class="ico">🤝</div><h3>Parceiros de negócios</h3><p>Salões, espaços e parceiros onde você atende, sempre à mão.</p></div>
-<div class="card"><div class="ico">🚗</div><h3>Deslocamentos</h3><p>Endereços e rotas para planejar o trajeto até cada atendimento.</p></div>
-<div class="card"><div class="ico">💰</div><h3>Controle financeiro</h3><p>Receitas, despesas e cobranças organizadas para você ver o resultado.</p></div>
-</div></div></section>
-<section class="cta"><div class="wrap">
-<h2>Participe da fase de testes</h2>
-<p>Preencha a inscrição. As vagas são liberadas manualmente e cada participante recebe acesso por 14 dias.</p>
-<div class="btns">
-<a class="btn btn-p" href="https://docs.google.com/forms/d/e/1FAIpQLSfL3R6pvm5EkglD5Ybqbl9WKcZD_zKV-PbBYDSCTwCQvlJXtg/viewform" rel="noopener">QUERO PARTICIPAR DOS TESTES</a>
-<a class="btn btn-s" href="/rotina/demo/">CONHECER O APLICATIVO</a>
+
+<section style="background:var(--navy);color:#fff;padding:80px 0 104px;position:relative;overflow:hidden">
+<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:.35" preserveAspectRatio="none"><defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1E293B" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
+<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
+<div style="flex:1 1 520px;min-width:0">
+<p class="eyebrow" style="margin:0 0 22px">Carro-chefe · Testes gratuitos abertos</p>
+<h1 style="font-size:58px;color:#fff;font-weight:800">Sua rotina. Seu controle. Seu crescimento.</h1>
+<p style="margin:24px 0 36px;font-size:19px;color:#CBD5E1;max-width:600px">Organize agenda inteligente, clientes, parceiros de negócios, deslocamentos e financeiro em um só lugar, no celular e no computador. Estamos abrindo vagas para a fase de testes.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px">
+<a href="#inscricao" class="btn btn-green">Quero participar dos testes</a>
+<a href="/rotina/demo/" class="btn btn-ghost">Conhecer o aplicativo</a>
 </div>
-<p class="note">A demonstração é pública, usa dados fictícios e não exige licença. Compatível com os navegadores atuais do celular e do computador; recomendamos usar no celular.</p>
-<p class="note">Ao se inscrever, você concorda com o tratamento dos seus dados para a seleção dos testes, conforme a <a href="/privacidade/">Política de Privacidade</a>.</p>
-</div></section>
-</main>
-<footer><div class="wrap">© 2026 WR Gestão Tech · <a href="https://wrgestao.com/">Home</a> · <a href="/privacidade/">Política de Privacidade</a> · <a href="mailto:contato@wrgestao.com">contato@wrgestao.com</a></div></footer>
+</div>
+<div style="flex:1 1 380px;min-width:0">
+<div style="background:#0B1220;border:1px solid #334155;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45)">
+<div style="display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--slate)"><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span class="mono" style="margin-left:8px;font-size:12px;color:#64748B">agenda_hoje</span></div>
+<div class="mono" style="padding:20px 22px;font-size:14px;line-height:2;color:#CBD5E1">
+<div><span style="color:#64748B">›</span> 09:00 · Atendimento confirmado</div>
+<div><span style="color:#64748B">›</span> 11:30 · Deslocamento até o parceiro <span style="color:#94A3B8">rota pronta</span></div>
+<div><span style="color:#64748B">›</span> 14:00 · Cliente novo cadastrado (CEP)</div>
+<div><span style="color:#64748B">›</span> 16:00 · Horário livre, sem conflito</div>
+<div style="margin-top:10px;padding:12px 14px;border-radius:10px;background:#052E16;border:1px solid var(--green);color:#BBF7D0">Sinal recebido hoje: <strong style="color:#fff">R$ 150</strong></div>
+<div style="margin-top:8px;font-family:Inter,sans-serif;font-size:12px;color:#64748B">Exemplo ilustrativo</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="recursos" class="sec" style="background:var(--ice)">
+<div class="wrap">
+<h2>Tudo da sua rotina em um lugar</h2>
+<p class="lead">Pensado para profissionais autônomos que atendem clientes e precisam de controle sem complicação.</p>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:40px">
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Agenda inteligente</h3><p style="margin:0;color:#475569">Atendimentos do dia e da semana, com horários, serviços e sem conflitos.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--blue);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Clientes</h3><p style="margin:0;color:#475569">Cadastro simples, consulta de CEP e histórico de atendimentos de cada pessoa.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Parceiros de negócios</h3><p style="margin:0;color:#475569">Salões, espaços e parceiros onde você atende, sempre à mão.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--blue);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Deslocamentos</h3><p style="margin:0;color:#475569">Endereços e rotas para planejar o trajeto até cada atendimento.</p></div>
+<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Controle financeiro</h3><p style="margin:0;color:#475569">Sinal, despesas e relatórios para você ver o resultado do mês.</p></div>
+</div>
+<p style="margin:28px 0 0;font-size:15px;color:var(--neutral)">A <a href="/rotina/demo/">demonstração</a> é pública, usa dados fictícios e não exige cadastro.</p>
+</div>
+</section>
+
+<section id="como" class="sec">
+<div class="wrap">
+<h2>Como funciona o teste</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:40px;gap:32px">
+<div class="step"><div class="num">1</div><h3 style="font-size:22px">Inscreva-se</h3><p style="margin:0;color:#475569">Preencha o formulário abaixo. Leva cerca de 3 minutos.</p></div>
+<div class="step"><div class="num">2</div><h3 style="font-size:22px">Seleção manual</h3><p style="margin:0;color:#475569">As vagas são liberadas aos poucos. Entramos em contato com os selecionados.</p></div>
+<div class="step"><div class="num">3</div><h3 style="font-size:22px">14 dias de acesso</h3><p style="margin:0;color:#475569">Use no celular ou no computador, gratuitamente, e conte o que achou.</p></div>
+</div>
+</div>
+</section>
+
+<section id="inscricao" class="sec" style="background:var(--ice)">
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+<div style="flex:1 1 320px;min-width:0">
+<p class="eyebrow" style="margin:0 0 18px;color:var(--neutral)">Testes gratuitos</p>
+<h2>Quero participar dos testes</h2>
+<p class="lead">Estamos selecionando profissionais autônomos para testar gratuitamente uma ferramenta de organização de agenda, clientes e financeiro.</p>
+<div class="card" style="margin-top:28px;border-color:#BBF7D0">
+<h3 style="font-size:18px;margin-bottom:8px">Sem pegadinha</h3>
+<p style="margin:0;color:#475569">Preencher o formulário não garante vaga. Não pedimos CPF, dados bancários nem informações dos seus clientes, e não vendemos seus dados. Veja a <a href="/privacidade/">Política de Privacidade</a>.</p>
+</div>
+</div>
+<form id="formRot" class="card" style="flex:1 1 520px;min-width:0;display:grid;gap:18px" novalidate>
+<label class="fl">Nome *<input name="nome" required autocomplete="name"></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+<label class="fl">E-mail *<input name="email" type="email" required autocomplete="email"></label>
+<label class="fl">WhatsApp (opcional)<input name="whats" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999"><small>Com DDD. Use só se quiser contato por WhatsApp.</small></label>
+</div>
+<label class="fl">Área profissional *<select name="area" required><option value="">Selecione</option><option>Beleza e estética</option><option>Saúde e bem-estar</option><option>Educação e aulas particulares</option><option>Consultoria e serviços técnicos</option><option>Reparos e serviços domésticos</option><option>Fotografia e eventos</option><option value="__outro__">Outro</option></select></label>
+<label class="fl" id="areaOutroBox" style="display:none">Qual área?<input name="areaOutro"></label>
+<fieldset style="border:0;padding:0;margin:0" class="fl"><legend style="padding:0;margin-bottom:8px;font-weight:600;font-size:14px;color:#334155">Onde você realiza seus atendimentos? *</legend>
+<div class="opts" id="gOnde"><label><input type="checkbox" value="No meu espaço (salão, estúdio, consultório)"> No meu espaço (salão, estúdio, consultório)</label><label><input type="checkbox" value="Na casa/local do cliente"> Na casa/local do cliente</label><label><input type="checkbox" value="Online"> Online</label><label><input type="checkbox" value="Em espaço alugado ou coworking"> Em espaço alugado ou coworking</label><label><input type="checkbox" value="__outro__"> Outro</label></div>
+<input name="ondeOutro" placeholder="Outro: qual?" style="display:none;margin-top:8px;font:inherit;min-height:46px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px"></fieldset>
+<label class="fl">Quantidade de atendimentos por semana *<select name="atend" required><option value="">Selecione</option><option>1 a 5</option><option>6 a 10</option><option>11 a 20</option><option>21 a 30</option><option>Mais de 30</option></select></label>
+<fieldset style="border:0;padding:0;margin:0" class="fl"><legend style="padding:0;margin-bottom:8px;font-weight:600;font-size:14px;color:#334155">Como você organiza sua agenda atualmente? *</legend>
+<div class="opts" id="gAgenda"><label><input type="checkbox" value="Caderno/agenda de papel"> Caderno/agenda de papel</label><label><input type="checkbox" value="WhatsApp"> WhatsApp</label><label><input type="checkbox" value="Google Agenda"> Google Agenda</label><label><input type="checkbox" value="Planilha"> Planilha</label><label><input type="checkbox" value="Aplicativo específico"> Aplicativo específico</label><label><input type="checkbox" value="De cabeça"> De cabeça</label><label><input type="checkbox" value="__outro__"> Outro</label></div>
+<input name="agendaOutro" placeholder="Outro: qual?" style="display:none;margin-top:8px;font:inherit;min-height:46px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px"></fieldset>
+<label class="fl">Qual a sua principal dificuldade na gestão do trabalho? *<textarea name="dificuldade" rows="3" required></textarea><small>Não informe dados pessoais de clientes.</small></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+<label class="fl">Seu celular é *<select name="celular" required><option value="">Selecione</option><option>Android</option><option>iPhone</option><option>Uso os dois</option></select></label>
+<label class="fl">Disponibilidade para testar *<select name="disp" required><option value="">Selecione</option><option>Posso começar em até 7 dias</option><option>Posso começar em até 15 dias</option><option>Posso começar em até 30 dias</option><option>Ainda sem disponibilidade</option></select></label>
+</div>
+<div style="padding:16px;border-radius:12px;background:var(--ice);border:1px solid var(--line);font-size:13px;color:#475569;line-height:1.6"><strong style="color:var(--navy)">Aviso de privacidade.</strong> Usamos seus dados apenas para selecionar e contatar participantes dos testes do WR Rotina+ e, se você autorizar separadamente, enviar novidades. Responsável: WR Gestão Tech (wrgestao.com). Dúvidas ou pedidos de acesso, correção ou exclusão: <a href="mailto:wagner@wrgestao.com">wagner@wrgestao.com</a>. <a href="/privacidade/">Política de Privacidade</a>.</div>
+<label class="ck"><input type="checkbox" name="aceite"> <span>Concordo em ser contatado(a) sobre os testes do WR Rotina+ e li o aviso de privacidade. *</span></label>
+<label class="ck"><input type="checkbox" name="novidades"> <span>Autorizo receber novidades comerciais da WR Gestão Tech. Posso revogar quando quiser. (opcional)</span></label>
+<input name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<p id="rotErro" role="alert" style="margin:0;color:#B91C1C;font-size:14px;display:none"></p>
+<button type="submit" class="btn btn-green" style="border:0;cursor:pointer;font-family:inherit">Enviar inscrição</button>
+</form>
+<div id="rotOk" class="card" style="flex:1 1 520px;display:none;text-align:center;padding:48px 28px;border-color:var(--green)">
+<div style="font-size:40px;line-height:1">✅</div>
+<h3 style="font-size:24px;margin:16px 0 8px">Inscrição recebida, obrigado!</h3>
+<p style="margin:0;color:#475569">Vamos analisar as inscrições e entrar em contato com os selecionados pelo e-mail informado. Enquanto isso, conheça a <a href="/rotina/demo/">demonstração do aplicativo</a>.</p>
+</div>
+</div>
+</section>
+<script>
+(function(){
+var URL="https://docs.google.com/forms/d/e/1FAIpQLSfL3R6pvm5EkglD5Ybqbl9WKcZD_zKV-PbBYDSCTwCQvlJXtg/formResponse";
+var f=document.getElementById("formRot"),err=document.getElementById("rotErro");
+var ID={nome:"628807747",email:"1560861547",whats:"582890177",area:"1516389074",onde:"635566532",atend:"834706175",agenda:"1210576047",dif:"51773317",cel:"2101068173",disp:"1645951454",aceite:"1226125651",nov:"1869764782"};
+f.area.addEventListener("change",function(){document.getElementById("areaOutroBox").style.display=this.value==="__outro__"?"flex":"none";});
+function other(gid,input){var g=document.getElementById(gid);var o=g.querySelector("input[value=__outro__]");o.addEventListener("change",function(){input.style.display=o.checked?"block":"none";});}
+other("gOnde",f.ondeOutro);other("gAgenda",f.agendaOutro);
+function checked(gid){return Array.prototype.slice.call(document.getElementById(gid).querySelectorAll("input:checked")).map(function(i){return i.value;});}
+f.addEventListener("submit",function(ev){
+ev.preventDefault();err.style.display="none";
+if(f.site.value)return;
+var nome=f.nome.value.trim(),email=f.email.value.trim(),onde=checked("gOnde"),ag=checked("gAgenda"),dif=f.dificuldade.value.trim();
+var msg=!nome?"Informe seu nome.":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"Informe um e-mail válido.":!f.area.value?"Selecione a área profissional.":(f.area.value==="__outro__"&&!f.areaOutro.value.trim())?"Informe a sua área profissional.":!onde.length?"Informe onde você realiza seus atendimentos.":!f.atend.value?"Informe a quantidade de atendimentos por semana.":!ag.length?"Informe como você organiza sua agenda.":dif.length<5?"Conte a sua principal dificuldade.":!f.celular.value?"Informe se o celular é Android ou iPhone.":!f.disp.value?"Informe a disponibilidade para testar.":!f.aceite.checked?"Marque a concordância com o contato e o aviso de privacidade.":"";
+if(msg){err.textContent=msg;err.style.display="block";return;}
+var d=new FormData();
+function add(k,v){d.append("entry."+k,v);}
+add(ID.nome,nome);add(ID.email,email);if(f.whats.value.trim())add(ID.whats,f.whats.value.trim());
+if(f.area.value==="__outro__"){add(ID.area,"__other_option__");d.append("entry."+ID.area+".other_option_response",f.areaOutro.value.trim());}else add(ID.area,f.area.value);
+onde.forEach(function(v){if(v==="__outro__"){add(ID.onde,"__other_option__");d.append("entry."+ID.onde+".other_option_response",f.ondeOutro.value.trim());}else add(ID.onde,v);});
+add(ID.atend,f.atend.value);
+ag.forEach(function(v){if(v==="__outro__"){add(ID.agenda,"__other_option__");d.append("entry."+ID.agenda+".other_option_response",f.agendaOutro.value.trim());}else add(ID.agenda,v);});
+add(ID.dif,dif);add(ID.cel,f.celular.value);add(ID.disp,f.disp.value);
+add(ID.aceite,"Concordo em ser contatado(a) sobre os testes do WR Rotina+ e li o aviso de privacidade.");
+if(f.novidades.checked)add(ID.nov,"Autorizo receber novidades comerciais da WR Gestão Tech. Posso revogar quando quiser.");
+var b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Enviando…";
+fetch(URL,{method:"POST",mode:"no-cors",body:d}).then(function(){f.style.display="none";document.getElementById("rotOk").style.display="block";document.getElementById("inscricao").scrollIntoView();})
+.catch(function(){b.disabled=false;b.textContent="Enviar inscrição";err.textContent="Não foi possível enviar agora. Tente de novo ou escreva para contato@wrgestao.com.";err.style.display="block";});
+});
+})();
+</script>
+
+<footer class="sitefoot">
+<div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+<span style="display:flex;align-items:center;gap:10px"><img src="/assets/wr-mono-branco.png" alt="" width="45" height="24" style="height:24px;width:auto"> © 2026 WR Gestão Tech · Do domínio ao resultado.</span>
+<span><a href="/rotina/" style="color:#CBD5E1">WR Rotina+</a> · <a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="/privacidade/" style="color:#CBD5E1">Política de Privacidade</a> · <a href="mailto:contato@wrgestao.com" style="color:#CBD5E1">contato@wrgestao.com</a> · <a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" style="color:#CBD5E1">WhatsApp (19) 98129-2312</a> · <a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">Instagram @wrgestaotech</a> · <a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">LinkedIn</a></span>
+</div>
+
+</footer>
 </body>
 </html>
