@@ -535,7 +535,11 @@
           <small>Reserva pendente até registrar o sinal. Pagamento é simulado, sem confirmação bancária.</small>
         </div>
         <div class="feature-box"><h3>🚗 Custos do atendimento</h3><div class="form-row"><div class="form-group"><label for="agDeslocamento">Custo de transporte (R$)</label><input type="number" id="agDeslocamento" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div><div class="form-group"><label>Insumos (R$)</label><input type="number" id="agInsumos" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div></div><div class="form-row"><div class="form-group"><label>Repasse ao salão (R$)</label><input type="number" id="agComissao" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div><div class="form-group"><label for="agIntervalo">Tempo reservado após o serviço</label><select id="agIntervalo"><option value="0">Sem intervalo</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div></div></div>
-        <div class="form-group"><label>Local do Atendimento</label><select id="agTipoLocal" onchange="toggleEnderecoDomicilio()"><option value="salao">Parceiro de Negócios</option><option value="domicilio">Atendimento a Domicílio</option></select></div>
+        <div class="form-group"><label>Local do Atendimento</label><select id="agTipoLocal" onchange="toggleEnderecoDomicilio()"><option value="salao">Parceiro de Negócios</option><option value="domicilio">Atendimento a Domicílio</option><option value="online">Online (Google Meet)</option></select></div>
+        <div id="wrapMeet" style="display:none; background:#F8FAFC; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+          <a class="btn btn-outline btn-sm" style="margin-bottom:8px; text-decoration:none;" href="https://meet.google.com/new" target="_blank" rel="noopener">Gerar sala no Google Meet</a>
+          <div class="form-group" style="margin-bottom:0;"><label for="agMeetUrl">Link da sala Meet</label><input type="text" id="agMeetUrl" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://meet.google.com/xxx-xxxx-xxx" /></div>
+        </div>
         <div class="form-group" id="wrapSalaoSelect"><label>Parceiro de Negócios</label><select id="agSalao"></select></div>
 
         <div id="wrapEnderecoInput" style="display:none; background:#F8FAFC; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
@@ -994,10 +998,10 @@
           </div>
           <div class="appt-local">
             <div class="appt-local-text">
-              <span>${ag.tipo_local === "salao" ? "💇🏻‍♀️" : "🏠"}</span>
+              <span>${ag.tipo_local === "salao" ? "💇🏻‍♀️" : ag.tipo_local === "online" ? "📹" : "🏠"}</span>
               <span>${escAgenda(ag.local_texto)}${ag.tipo_local === 'salao' && ag.endereco_rota ? ' — ' + escAgenda(ag.endereco_rota) : ''}</span>
             </div>
-            <a class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px; flex-shrink:0;" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(rotaQuery)}" target="_blank" rel="noopener noreferrer">📍 Rota</a>
+            ${ag.tipo_local === 'online' ? (linkMeet(ag) && !ag.cancelado ? `<a class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px; flex-shrink:0; text-decoration:none;" href="${escAgenda(linkMeet(ag))}" target="_blank" rel="noopener noreferrer">📹 Entrar no Meet</a>` : '') : `<a class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px; flex-shrink:0;" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(rotaQuery)}" target="_blank" rel="noopener noreferrer">📍 Rota</a>`}
           </div>
           ${trajeto}
           ${ag.tipo_local === 'domicilio' && !ag.cancelado ? `<p><small>Taxa ao cliente: ${formatBRL(ag.taxa_deslocamento || 0)} · Custos diretos: ${formatBRL(custoDireto(ag))} · Margem antes dos custos fixos: ${formatBRL(ag.valor - custoDireto(ag))}</small></p>` : ''}
@@ -1016,6 +1020,11 @@
       `;
     }
 
+    function linkMeet(ag) {
+      const u = String(ag.meet_url || '').trim();
+      return ag.tipo_local === 'online' && u.startsWith('https://meet.google.com/') ? u : '';
+    }
+
     function syncGoogleCalendar(agId) {
       const ag = state.agendamentos.find(a => a.id === agId);
       const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente" };
@@ -1024,8 +1033,8 @@
       const hFim = (parts[1] || minutesToTime(timeToMinutes(parts[0]) + 60)).trim().replace(":", "") + "00";
       const dt = ag.data.replace(/-/g, "");
       const title = encodeURIComponent(`Make: ${cli.nome} (${ag.servico})`);
-      const loc = encodeURIComponent(ag.endereco_rota || ag.local_texto || "");
-      const details = encodeURIComponent(`Atendimento W Make PRO • Valor: ${formatBRL(ag.valor)}`);
+      const loc = encodeURIComponent(linkMeet(ag) || ag.endereco_rota || ag.local_texto || "");
+      const details = encodeURIComponent(`Atendimento W Make PRO • Valor: ${formatBRL(ag.valor)}` + (linkMeet(ag) ? `\nSala do Google Meet: ${linkMeet(ag)}` : ''));
       window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dt}T${hIni}/${dt}T${hFim}&location=${loc}&details=${details}`, "_blank");
     }
 
@@ -1111,6 +1120,7 @@
       const tipo = document.getElementById("agTipoLocal").value;
       document.getElementById("wrapSalaoSelect").style.display = tipo === "salao" ? "block" : "none";
       document.getElementById("wrapEnderecoInput").style.display = tipo === "domicilio" ? "block" : "none";
+      document.getElementById("wrapMeet").style.display = tipo === "online" ? "block" : "none";
       atualizarPreviaSinal();
     }
 
@@ -1311,8 +1321,12 @@
       const tipoLocal = document.getElementById("agTipoLocal").value;
       let localTexto = "";
       let enderecoRota = "";
+      const meetUrl = tipoLocal === "online" ? document.getElementById("agMeetUrl").value.trim() : "";
+      if (meetUrl && !meetUrl.startsWith("https://meet.google.com/")) return alert("O link da sala deve começar com https://meet.google.com/");
 
-      if (tipoLocal === "salao") {
+      if (tipoLocal === "online") {
+        localTexto = "Online (Google Meet)";
+      } else if (tipoLocal === "salao") {
         const salaoId = Number(document.getElementById("agSalao").value);
         const salaoObj = state.saloes.find(s => s.id === salaoId);
         localTexto = salaoObj ? salaoObj.nome : "Salão Parceiro";
@@ -1351,6 +1365,7 @@
         intervalo,
         historico:pago>0?[{data:new Date().toISOString(),valor:pago}]:[],
         tipo_local: tipoLocal,
+        meet_url: meetUrl,
         local_texto: localTexto,
         endereco_rota: enderecoRota
       });
@@ -1386,7 +1401,7 @@
     function confirmarWhatsApp(agId) {
       const ag = state.agendamentos.find(a => a.id === agId);
       const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente", whatsapp: "" };
-      const texto = `Oi ${cli.nome}! Confirmando seu horário de *${ag.servico}*${ag.extras_texto ? " (" + ag.extras_texto + ")" : ""} dia *${formatDateBR(ag.data)} (${ag.hora})* em *${ag.local_texto}*. Te espero!`;
+      const texto = `Oi ${cli.nome}! Confirmando seu horário de *${ag.servico}*${ag.extras_texto ? " (" + ag.extras_texto + ")" : ""} dia *${formatDateBR(ag.data)} (${ag.hora})* em *${ag.local_texto}*. Te espero!` + (linkMeet(ag) ? `\n\nLink da sala (Google Meet): ${linkMeet(ag)}` : "");
       window.open(`https://wa.me/${cli.whatsapp ? "55" + cli.whatsapp : ""}?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
@@ -1736,7 +1751,7 @@ async function loadAll() {
       valor: Number(r.valor), valor_base: r.valor_base, taxa_deslocamento: Number(r.taxa_deslocamento), distancia_km: r.distancia_km, origem_tipo: r.origem_tipo, tempo_viagem_min: r.tempo_viagem_min,
       status: r.status, recebido: Number(r.recebido), sinal_pct: Number(r.sinal_pct), sinal_exigido: Number(r.sinal_exigido), prazo_horas: r.prazo_horas,
       deslocamento: Number(r.deslocamento), insumos: Number(r.insumos), comissao: Number(r.comissao), intervalo: r.intervalo_min,
-      tipo_local: r.tipo_local, local_texto: r.local_texto || '', endereco_rota: r.endereco_rota || '', cancelado: r.cancelado, historico: r.historico || [], _pagSync: (r.historico || []).length
+      tipo_local: r.tipo_local, meet_url: r.meet_url || '', local_texto: r.local_texto || '', endereco_rota: r.endereco_rota || '', cancelado: r.cancelado, historico: r.historico || [], _pagSync: (r.historico || []).length
     }));
     s.despesas = emptyArr(ex).map(r => ({ id: n++, _u: r.id, descricao: r.descricao, categoria: r.categoria, valor: Number(r.valor), data: r.data }));
     state = s;
@@ -1767,7 +1782,7 @@ function buildRows() {
     appointments: state.agendamentos.map(a => {
       const [i, f] = String(a.hora || '').split('-').map(x => x.trim());
       const par = a.tipo_local === 'salao' ? state.saloes.find(x => x.nome === a.local_texto) : null;
-      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: a.status === 'pago' ? 'pago' : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
+      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: a.status === 'pago' ? 'pago' : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, meet_url: a.meet_url || null, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
     }),
     expenses: state.despesas.map(d => ({ id: d._u, user_id: uid, descricao: d.descricao, categoria: d.categoria, valor: num(d.valor), data: d.data }))
   };
