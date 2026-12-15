@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F172A" />
+  <title>WR Rotina+ — Teste Autenticado</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --navy: #0F172A;
+      --navy-light: #1E293B;
+      --green: #16A34A;
+      --green-soft: #DCFCE7;
+      --blue: #2563EB;
+      --blue-soft: #DBEAFE;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --border: #E2E8F0;
+      --muted: #64748B;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: #CBD5E1; color: var(--navy); display: flex; justify-content: center; min-height: 100vh; }
+
+    .app-shell {
+      width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh;
+      display: flex; flex-direction: column; position: relative;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.14); padding-bottom: 84px; overflow-x: hidden;
+    }
+
+    /* Header */
+    header { background: var(--navy); color: #FFFFFF; padding: 16px 16px 18px; border-bottom-left-radius: 20px; border-bottom-right-radius: 20px; position: sticky; top: 0; z-index: 20; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--navy-light); border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #FFFFFF; position: relative; flex-shrink: 0; }
+    .brand-icon::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); position: absolute; bottom: 6px; right: 6px; }
+    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.1; display: flex; align-items: center; gap: 6px; }
+    .pro-tag { background: var(--green); color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+    .brand-sub { font-size: 11px; color: #94A3B8; margin-top: 2px; }
+
+    .menu-trigger { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14); color: #FFFFFF; padding: 5px 10px 5px 6px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .avatar-mini { width: 28px; height: 28px; border-radius: 50%; background: var(--blue); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; overflow: hidden; flex-shrink: 0; }
+    .avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
+
+    .kpi-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-box { background: rgba(255,255,255,0.08); padding: 10px 8px; border-radius: 12px; text-align: center; }
+    .kpi-label { font-size: 10px; color: #CBD5E1; text-transform: uppercase; }
+    .kpi-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .kpi-val.green { color: #4ADE80; }
+    .kpi-val.amber { color: #FBBF24; }
+    .kpi-val.white { color: #FFFFFF; }
+
+    /* Drawer */
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 60; justify-content: flex-end; }
+    .drawer-backdrop.open { display: flex; }
+    .drawer-panel { width: 86%; max-width: 340px; background: #FFFFFF; height: 100%; display: flex; flex-direction: column; animation: slideLeft 0.2s ease-out; }
+    @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .drawer-profile { background: var(--navy); color: #FFFFFF; padding: 22px 18px; display: flex; align-items: center; gap: 12px; position: relative; }
+    .drawer-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--blue); border: 2px solid var(--green); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; overflow: hidden; flex-shrink: 0; }
+    .drawer-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .drawer-close { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,0.12); border: none; color: #FFFFFF; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; }
+    .drawer-menu { padding: 12px; flex: 1; overflow-y: auto; }
+    .drawer-group-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--muted); padding: 10px 10px 6px; }
+    .drawer-item { width: 100%; background: none; border: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 10px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--navy); cursor: pointer; text-align: left; }
+    .drawer-item:active { background: #F1F5F9; }
+    .drawer-item-left { display: flex; align-items: center; gap: 10px; }
+    .drawer-item-ico { width: 30px; height: 30px; border-radius: 8px; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+
+    /* Main & Calendário */
+    main { padding: 16px; flex: 1; }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .section-head h2 { font-size: 17px; font-weight: 700; }
+
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-month-title { font-size: 15px; font-weight: 700; text-transform: capitalize; }
+    .cal-nav-btn { background: #F1F5F9; border: none; width: 30px; height: 30px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day { aspect-ratio: 1 / 1; border-radius: 12px; border: 1px solid var(--border); background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .cal-day.empty { background: transparent; border: none; cursor: default; }
+    .cal-day.selected { border: 2px solid var(--blue); background: var(--blue-soft); }
+    .cal-ring { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+    .cal-ring-inner { width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }
+    .cal-day.selected .cal-ring-inner { background: #EFF6FF; }
+    .cal-legend { display: flex; justify-content: center; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .dot-leg { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    .back-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .back-btn { background: #FFFFFF; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+
+    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-primary { background: var(--blue); color: #FFFFFF; }
+    .btn-green { background: var(--green); color: #FFFFFF; }
+    .btn-navy { background: var(--navy); color: #FFFFFF; }
+    .btn-outline { background: #FFFFFF; color: var(--navy); border: 1px solid var(--border); }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; padding: 13px; font-size: 14px; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+    .appt-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .appt-time { font-size: 12px; font-weight: 700; color: var(--blue); background: var(--blue-soft); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 4px; }
+    .appt-client { font-size: 15px; font-weight: 700; }
+    .appt-service { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .appt-extras { font-size: 11px; color: #166534; background: var(--green-soft); padding: 3px 8px; border-radius: 6px; display: inline-block; margin-top: 4px; font-weight: 600; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+    .badge-paid { background: var(--green-soft); color: #166534; }
+    .badge-pending { background: var(--amber-soft); color: #92400E; }
+    .badge-serv { background: var(--blue-soft); color: #1E40AF; font-size: 10px; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+    .badge-prod { background: #F3E8FF; color: #6B21A8; font-size: 10px; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
+
+    .appt-local { font-size: 12px; color: #334155; background: #F1F5F9; padding: 7px 10px; border-radius: 8px; margin: 8px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .appt-local-text { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+    .appt-footer { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }
+    .appt-price { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .appt-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 70; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: #FFFFFF; width: 100%; max-width: 480px; border-top-left-radius: 22px; border-top-right-radius: 22px; padding: 20px 18px 28px; max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .close-btn { background: #F1F5F9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 16px; cursor: pointer; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: 1.1fr 1.9fr; gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: #FFFFFF; }
+    input[readonly] { background: #F8FAFC; color: #475569; }
+
+    .extras-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .extra-check { display: flex; align-items: center; justify-content: space-between; font-size: 13px; cursor: pointer; padding: 4px 2px; }
+    .extra-check input { width: 16px; height: 16px; margin-right: 8px; }
+
+    .pix-box { background: #F8FAFC; border: 1px dashed #94A3B8; border-radius: 12px; padding: 12px; text-align: center; margin: 12px 0; }
+    .pix-code { font-family: monospace; font-size: 12px; background: #FFFFFF; padding: 8px; border-radius: 8px; border: 1px solid var(--border); word-break: break-all; margin: 8px 0; }
+
+    .list-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .list-item:last-child { border-bottom: none; }
+
+    .pill-tabs { display: flex; gap: 6px; margin-bottom: 12px; background: #E2E8F0; padding: 4px; border-radius: 10px; }
+    .pill-tab { flex: 1; border: none; background: transparent; padding: 7px; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; color: var(--muted); }
+    .pill-tab.active { background: #FFFFFF; color: var(--navy); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    nav.bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: #FFFFFF; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px 10px; z-index: 30; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; }
+    .nav-btn span.ico { font-size: 18px; }
+    .nav-btn.active { color: var(--blue); }
+
+    .empty-state { text-align: center; padding: 24px 16px; color: var(--muted); font-size: 13px; }
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #FFFFFF; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 120; display: none; }
+    .cep-hint { font-size: 11px; color: var(--blue); margin-top: 3px; display: none; }
+    .demo-banner{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:11px 13px;border-radius:12px;font-size:12px;line-height:1.5;margin-bottom:12px}
+    .feature-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:10px 0}
+    .feature-box h3{font-size:14px;margin-bottom:8px}.feature-box small{display:block;color:#64748b;margin-top:5px}
+    .tag-demo{background:#fef3c7;color:#92400e;font-size:10px;border-radius:5px;padding:3px 6px;font-weight:700}
+  </style>
+  <style>
+    .auth-gate { position: fixed; inset: 0; z-index: 200; background: #0F172A; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+    .auth-gate[hidden] { display: none; }
+    .auth-card { background: #FFFFFF; width: 100%; max-width: 400px; border-radius: 18px; padding: 22px 18px; }
+    .auth-card form[hidden] { display: none; }
+    .auth-msg { font-size: 13px; min-height: 18px; margin: 8px 0; font-weight: 600; }
+    .auth-check { display: flex; gap: 8px; align-items: flex-start; font-size: 12px; font-weight: 400; margin: 6px 0 12px; }
+    .auth-check input { width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
+    .lic-ok { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+    .lic-bad { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+    .adm-row { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .adm-row:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="brand-title" style="color:#0F172A;font-size:22px;margin-bottom:4px;"><span>WR Rotina</span><span class="pro-tag">+</span></div>
+      <div style="font-size:12px;color:#64748B;margin-bottom:12px;">Teste fechado · acesso individual com licença</div>
+      <div class="pill-tabs" id="authTabs">
+        <button type="button" class="pill-tab active" id="tab_entrar" onclick="showGate('entrar')">Entrar</button>
+        <button type="button" class="pill-tab" id="tab_criar" onclick="showGate('criar')">Criar conta</button>
+        <button type="button" class="pill-tab" id="tab_recuperar" onclick="showGate('recuperar')">Esqueci a senha</button>
+      </div>
+      <p class="auth-msg" id="authMsg" role="status" aria-live="polite"></p>
+
+      <form id="f_entrar" onsubmit="authEntrar(event)">
+        <div class="form-group"><label for="aeEmail">E-mail</label><input id="aeEmail" type="email" autocomplete="username" required></div>
+        <div class="form-group"><label for="aeSenha">Senha</label><input id="aeSenha" type="password" autocomplete="current-password" required></div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+
+      <form id="f_criar" onsubmit="authCriar(event)" hidden>
+        <div class="form-group"><label for="acNome">Nome</label><input id="acNome" type="text" autocomplete="name" required></div>
+        <div class="form-group"><label for="acEmail">E-mail</label><input id="acEmail" type="email" autocomplete="username" required></div>
+        <div class="form-group"><label for="acSenha">Senha (mínimo 8 caracteres)</label><input id="acSenha" type="password" autocomplete="new-password" minlength="8" required></div>
+        <label class="auth-check"><input id="acAceite" type="checkbox" required><span>Entendo que este é um teste fechado, que devo usar dados fictícios sempre que possível e que meus dados ficam armazenados no Supabase, vinculados à minha conta.</span></label>
+        <button type="submit" class="btn btn-primary btn-block">Criar conta</button>
+        <p style="font-size:11px;color:#64748B;margin-top:8px;">A licença de teste é liberada individualmente pelo administrador.</p>
+      </form>
+
+      <form id="f_recuperar" onsubmit="authRecuperar(event)" hidden>
+        <div class="form-group"><label for="arEmail">E-mail da conta</label><input id="arEmail" type="email" autocomplete="username" required></div>
+        <button type="submit" class="btn btn-primary btn-block">Enviar link de recuperação</button>
+      </form>
+
+      <form id="f_nova" onsubmit="authNova(event)" hidden>
+        <div class="form-group"><label for="anSenha">Nova senha (mínimo 8 caracteres)</label><input id="anSenha" type="password" autocomplete="new-password" minlength="8" required></div>
+        <button type="submit" class="btn btn-green btn-block">Salvar nova senha</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <header>
+      <div class="header-top">
+        <div class="brand" onclick="goView('agenda')">
+          <div class="brand-icon">W</div>
+          <div>
+            <div class="brand-title"><span>WR Rotina</span><span class="pro-tag">+</span></div>
+            <div class="brand-sub" id="headerStudioName">Sua agenda e lucro na palma da mão</div>
+          </div>
+        </div>
+        <button class="menu-trigger" onclick="openDrawer()">
+          <div class="avatar-mini" id="headerAvatar">M</div>
+          <span>Menu ☰</span>
+        </button>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-box"><div class="kpi-label">Recebido</div><div class="kpi-val green" id="kpiRecebido">R$ 0,00</div></div>
+        <div class="kpi-box"><div class="kpi-label">A Receber</div><div class="kpi-val amber" id="kpiReceber">R$ 0,00</div></div>
+        <div class="kpi-box"><div class="kpi-label">Lucro Líq.</div><div class="kpi-val white" id="kpiLucro">R$ 0,00</div></div>
+      </div>
+    </header>
+
+    <!-- GAVETA LATERAL -->
+    <div class="drawer-backdrop" id="appDrawer" onclick="if(event.target===this) closeDrawer()">
+      <aside class="drawer-panel">
+        <div class="drawer-profile">
+          <button class="drawer-close" onclick="closeDrawer()">✕</button>
+          <div class="drawer-avatar" id="drawerAvatar">M</div>
+          <div>
+            <div style="font-size:15px; font-weight:700;" id="drawerUserName">Profissional Exemplo</div>
+            <div style="font-size:12px; color:#94A3B8;" id="drawerStudioSub">Modo Demonstração</div>
+          </div>
+        </div>
+        <div class="drawer-menu">
+          <div class="drawer-group-title">Cadastros</div>
+          <button class="drawer-item" onclick="openSubView('clientes')"><span class="drawer-item-left"><span class="drawer-item-ico">👩🏻</span><span>Cadastro de Clientes</span></span><span>›</span></button>
+          <button class="drawer-item" onclick="openSubView('parceiros')"><span class="drawer-item-left"><span class="drawer-item-ico">💇🏻‍♀️</span><span>Parceiros de Negócios</span></span><span>›</span></button>
+          <button class="drawer-item" onclick="openSubView('produtos')"><span class="drawer-item-left"><span class="drawer-item-ico">✨</span><span>Produtos, Serviços & Duração</span></span><span>›</span></button>
+          <div class="drawer-group-title">Financeiro</div>
+          <button class="drawer-item" onclick="openSubView('pagamento')"><span class="drawer-item-left"><span class="drawer-item-ico">💠</span><span>Chave Pix & Conta Bancária</span></span><span>›</span></button>
+          <div class="drawer-group-title">Conta & Expediente</div>
+          <button class="drawer-item" onclick="openSubView('perfil')"><span class="drawer-item-left"><span class="drawer-item-ico">📸</span><span>Perfil, Foto & Expediente</span></span><span>›</span></button>
+          <button class="drawer-item" onclick="openSubView('config')"><span class="drawer-item-left"><span class="drawer-item-ico">⚙️</span><span>Configurações & Backup</span></span><span>›</span></button>
+        </div>
+      </aside>
+    </div>
+
+    <main>
+      <!-- TELA 1: AGENDA + CALENDÁRIO VISUAL -->
+      <section id="view-agenda" class="view-pane active">
+          <div class="demo-banner lic-bad" id="licBanner">Carregando licença...</div>
+        <div class="section-head">
+          <h2>Minha Agenda</h2>
+          <button class="btn btn-primary btn-sm" onclick="abrirNovoAgendamentoData()">+ Agendar</button>
+        </div>
+
+        <div class="pill-tabs">
+          <button class="pill-tab active" id="modeCalBtn" onclick="setAgendaMode('calendario')">📅 Calendário</button>
+          <button class="pill-tab" id="modeListBtn" onclick="setAgendaMode('lista')">📋 Lista Geral</button>
+        </div>
+
+        <div id="agendaCalendarBox">
+          <div class="card">
+            <div class="cal-header">
+              <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+              <div class="cal-month-title" id="calMonthLabel">Dezembro 2026</div>
+              <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+            </div>
+            <div class="cal-weekdays"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-legend">
+              <span><i class="dot-leg" style="background:#16A34A;"></i>Livre</span>
+              <span><i class="dot-leg" style="background:#D97706;"></i>Parcial</span>
+              <span><i class="dot-leg" style="background:#DC2626;"></i>Cheio</span>
+            </div>
+          </div>
+
+          <div class="section-head" style="margin-top:14px;">
+            <h2 id="explodedDayTitle" style="font-size:15px;">Atendimentos do Dia</h2>
+            <button class="btn btn-outline btn-sm" onclick="abrirNovoAgendamentoData(selectedDate)">+ Encaixar neste dia</button>
+          </div>
+          <div id="explodedDayList"></div>
+        </div>
+
+        <div id="agendaListBox" style="display:none;">
+          <div class="pill-tabs">
+            <button class="pill-tab active" onclick="filterAgenda('todos', this)">Todos</button>
+            <button class="pill-tab" onclick="filterAgenda('pendente', this)">A Receber</button>
+            <button class="pill-tab" onclick="filterAgenda('pago', this)">Pagos</button>
+          <button class="pill-tab" onclick="filterAgenda('cancelado', this)">Cancelados</button>
+          </div>
+          <div id="agendaList"></div>
+        </div>
+      </section>
+
+      <!-- TELA 2: COMPRAS -->
+      <section id="view-despesas" class="view-pane">
+        <div class="section-head">
+          <h2>Insumos & Despesas</h2>
+          <button class="btn btn-navy btn-sm" onclick="openModal('modalDespesa')">+ Lançar Gasto</button>
+        </div>
+        <div class="card" style="background:#FFF1F2; border-color:#FECDD3;">
+          <div style="font-size:12px; color:#9F1239; font-weight:600;">Total de Despesas no Mês</div>
+          <div style="font-size:22px; font-weight:800; color:#881337; margin-top:2px;" id="totalDespesasCard">R$ 0,00</div>
+        </div>
+        <div class="card"><div id="despesasList"></div></div>
+      </section>
+
+      <!-- TELA 3: RELATÓRIOS -->
+      <section id="view-relatorios" class="view-pane">
+        <div class="section-head"><h2>Fechamento & Relatórios</h2></div>
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:10px;">Resumo Gerencial (DRE)</h3>
+          <div class="list-item"><span>(+) Faturamento Recebido</span><strong style="color:var(--green);" id="relRecebido">R$ 0,00</strong></div>
+          <div class="list-item"><span>(…) Valores A Receber</span><strong style="color:var(--amber);" id="relReceber">R$ 0,00</strong></div>
+          <div class="list-item"><span>(-) Insumos e Despesas</span><strong style="color:var(--red);" id="relDespesas">R$ 0,00</strong></div>
+          <div class="list-item" style="border-top:2px solid var(--navy); margin-top:4px; padding-top:12px;">
+            <strong>(=) Resultado Líquido Real</strong><strong style="font-size:17px;" id="relLucro">R$ 0,00</strong>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px; margin-bottom:10px;">Indicadores avançados</h3>
+          <div id="advancedKpis"></div>
+        </div>
+        <div class="card">
+          <button class="btn btn-green btn-block" onclick="exportCSV()" style="margin-bottom:8px;">Baixar Planilha Financeira (.CSV)</button>
+          <button class="btn btn-outline btn-block" onclick="exportBackupJSON()">Fazer Backup Completo (.JSON)</button>
+        </div>
+      <div class="card"><h3 style="font-size:15px;margin-bottom:10px">🤝 Resultado por parceiro</h3><div id="relParceiros" style="font-size:13px;line-height:1.7">Sem atendimentos vinculados.</div><small>Repasse estimado por comissão percentual ou valor fixo. Não representa pagamento efetivado.</small></div>
+</section>
+
+      <!-- SUBMENU: CLIENTES -->
+      <section id="view-clientes" class="view-pane">
+        <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Cadastro de Clientes</h2></div>
+        <div class="card">
+          <form onsubmit="salvarCliente(event)">
+            <div class="form-group"><label>Nome Completo</label><input type="text" id="cliNome" required placeholder="Ex: Mariana Silva" /></div>
+            <div class="form-row">
+              <div class="form-group"><label>WhatsApp</label><input type="tel" id="cliWhats" required placeholder="19999998888" /></div>
+              <div class="form-group"><label>Observação / Pele</label><input type="text" id="cliObs" placeholder="Ex: Pele oleosa..." /></div>
+            </div>
+            <h3 style="font-size:15px; margin:12px 0;">Endereço para atendimento a domicílio (opcional)</h3>
+            <div class="form-group"><label for="cliCep">CEP</label><input type="text" id="cliCep" inputmode="numeric" maxlength="9" placeholder="00000-000" oninput="onCepInput(this, 'cli')" /><div class="cep-hint" id="cliCepHint" role="status"></div><small>Digite os 8 números do CEP para preencher automaticamente, sem sair do aplicativo.</small></div>
+            <div class="form-group"><label for="cliRua">Rua / Logradouro</label><input id="cliRua" type="text" /></div>
+            <div class="form-group"><label for="cliNumero">Número</label><input id="cliNumero" type="text" /></div>
+            <div class="form-group"><label for="cliBairro">Bairro</label><input id="cliBairro" type="text" /></div>
+            <div class="form-group"><label for="cliCidade">Cidade / UF</label><input id="cliCidade" type="text" /></div>
+            <div class="form-group"><label for="cliComp">Complemento / Referência</label><input id="cliComp" type="text" /></div>
+            <button id="cliSubmit" type="submit" class="btn btn-primary btn-block">+ Salvar Cliente</button>
+            <button id="cliCancelar" type="button" class="btn btn-outline btn-block" hidden onclick="limparCadastroCliente()">Cancelar edição</button>
+            <details id="cliAlternativos" hidden><summary>Endereços alternativos</summary><p><small>Adicione uma casa de familiares, hotel ou local de evento.</small></p><div id="cliListaAlternativos"></div><div class="form-group"><label for="altRotulo">Nome do local</label><input id="altRotulo" type="text"></div><div class="form-group"><label for="altCep">CEP</label><input id="altCep" type="text" maxlength="9" inputmode="numeric" oninput="onCepInput(this, 'alt')"><div id="altCepHint" class="cep-hint" role="status"></div></div><div class="form-group"><label for="altRua">Rua</label><input id="altRua" type="text"></div><div class="form-group"><label for="altNumero">Número</label><input id="altNumero" type="text"></div><div class="form-group"><label for="altBairro">Bairro</label><input id="altBairro" type="text"></div><div class="form-group"><label for="altCidade">Cidade / UF</label><input id="altCidade" type="text"></div><div class="form-group"><label for="altComp">Complemento</label><input id="altComp" type="text"></div><button type="button" class="btn btn-outline btn-sm" onclick="adicionarAlternativo()">Adicionar endereço</button></details>
+          </form>
+        </div>
+        <div class="card"><div id="clientesList"></div></div>
+      </section>
+
+      <!-- SUBMENU: PARCEIROS & SALÕES (COM FORMATAÇÃO DE CEP) -->
+      <section id="view-parceiros" class="view-pane">
+        <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Parceiros de Negócios</h2></div>
+        <div class="card">
+          <form onsubmit="salvarSalao(event)">
+            <div class="form-group"><label>Tipo de parceria</label><select id="salTipo"><option value="estabelecimento">Espaço / estabelecimento</option><option value="indicacao">Indicação de clientes</option><option value="prestador">Prestador parceiro</option><option value="outro">Outro tipo</option></select></div><div class="form-row"><div class="form-group"><label>Comissão (%)</label><input type="number" min="0" max="100" step="0.1" id="salComissaoPct" value="0"></div><div class="form-group"><label>Repasse fixo (R$)</label><input type="number" min="0" step="0.01" id="salRepasseFixo" value="0"></div></div><div class="form-group"><label>Nome do parceiro / estabelecimento</label><input type="text" id="salNome" required placeholder="Ex: salão, imobiliária ou empresa parceira" /></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="salCep">CEP</label>
+                <input type="text" id="salCep" inputmode="numeric" maxlength="9" placeholder="13140-000" oninput="onCepInput(this, 'sal')" />
+                <div class="cep-hint" id="salCepHint" role="status"></div><small>Digite os 8 números do CEP para preencher automaticamente, sem sair do aplicativo.</small>
+              </div>
+              <div class="form-group">
+                <label>Número</label>
+                <input type="text" id="salNumero" required placeholder="Ex: 450" />
+              </div>
+            </div>
+            <div class="form-group"><label>Rua / Logradouro</label><input type="text" id="salRua" required placeholder="Digite a rua" /></div>
+            <div class="form-row">
+              <div class="form-group"><label>Bairro</label><input type="text" id="salBairro" required placeholder="Bairro..." /></div>
+              <div class="form-group"><label>Cidade / UF</label><input type="text" id="salCidade" placeholder="Paulínia - SP" /></div>
+            </div>
+            <div class="form-group"><label>Complemento / Referência (opcional)</label><input type="text" id="salComp" placeholder="Ex: Sala 2, próximo à praça..." /></div>
+            <button type="submit" class="btn btn-primary btn-block">+ Salvar Parceiro</button>
+          </form>
+        </div>
+        <div class="card"><div id="saloesList"></div></div>
+      </section>
+
+      <!-- SUBMENU: PRODUTOS, SERVIÇOS & DURAÇÃO -->
+      <section id="view-produtos" class="view-pane">
+        <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Produtos, Serviços & Duração</h2></div>
+        <div class="card">
+          <div class="pill-tabs" style="margin-bottom:14px;">
+            <button type="button" class="pill-tab active" id="tabCatServico" onclick="setCatalogoTipo('servico')">✨ Serviço (com Duração)</button>
+            <button type="button" class="pill-tab" id="tabCatProduto" onclick="setCatalogoTipo('produto')">💄 Produto / Adicional</button>
+          </div>
+          <form onsubmit="salvarItemCatalogo(event)">
+            <input type="hidden" id="catTipo" value="servico" />
+            <div class="form-group">
+              <label id="catNomeLabel">Nome do Serviço</label>
+              <input type="text" id="catNome" required placeholder="Ex: Corte, faxina ou esmaltação" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Preço de Venda (R$)</label>
+                <input type="number" step="0.01" id="catPreco" required placeholder="180,00" />
+              </div>
+              <div class="form-group" id="wrapCatDuracao">
+                <label>Duração (minutos)</label>
+                <input type="number" id="catDuracao" value="60" placeholder="60" />
+              </div>
+              <div class="form-group" id="wrapCatDetalhe" style="display:none;">
+                <label>Marca / Detalhe (opcional)</label>
+                <input type="text" id="catDetalhe" placeholder="Ex: Par reutilizável" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="catSubmitBtn">+ Salvar Serviço</button>
+          </form>
+        </div>
+
+        <div class="pill-tabs">
+          <button class="pill-tab active" onclick="filterCatalogo('todos', this)">Todos</button>
+          <button class="pill-tab" onclick="filterCatalogo('servico', this)">Serviços</button>
+          <button class="pill-tab" onclick="filterCatalogo('produto', this)">Produtos</button>
+        </div>
+        <div class="card"><div id="produtosList"></div></div>
+      </section>
+
+      <!-- SUBMENU: PIX & CONTA -->
+      <section id="view-pagamento" class="view-pane">
+        <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Chave Pix & Conta</h2></div>
+        <div class="card">
+          <form onsubmit="salvarPagamento(event)">
+            <div class="form-group"><label>Tipo de Chave Pix</label><select id="pixTipo"><option value="CPF / CNPJ MEI">CPF / CNPJ MEI</option><option value="Celular">Celular</option><option value="E-mail">E-mail</option></select></div>
+            <div class="form-group"><label>Sua Chave Pix</label><input type="text" id="pixChave" placeholder="Digite sua chave Pix..." /></div>
+            <div class="form-group"><label>Titular</label><input type="text" id="pixTitular" placeholder="Nome completo ou MEI" /></div>
+            <div class="form-group"><label>Banco</label><input type="text" id="bancoNome" placeholder="Ex: Nubank, Inter..." /></div>
+            <div class="form-row">
+              <div class="form-group"><label>Agência</label><input type="text" id="bancoAg" /></div>
+              <div class="form-group"><label>Conta</label><input type="text" id="bancoConta" /></div>
+            </div>
+            <button type="submit" class="btn btn-green btn-block">Salvar Dados</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SUBMENU: PERFIL & EXPEDIENTE -->
+      <section id="view-perfil" class="view-pane">
+        <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Perfil & Expediente</h2></div>
+        <div class="card">
+          <div style="display:flex; flex-direction:column; align-items:center; margin-bottom:14px;">
+            <div class="drawer-avatar" id="perfilPreview" style="width:76px; height:76px; font-size:28px; margin-bottom:10px;">M</div>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">📸 Escolher Foto<input type="file" accept="image/*" style="display:none;" onchange="uploadFotoPerfil(event)" /></label>
+          </div>
+          <form onsubmit="salvarPerfil(event)">
+            <div class="form-group"><label>Seu Nome</label><input type="text" id="perfNome" /></div>
+            <div class="form-group"><label for="perfProfissao">Área de atuação</label><select id="perfProfissao"><option value="beleza">Beleza e estética</option><option value="cabelos">Cabelos e barbearia</option><option value="unhas">Unhas</option><option value="limpeza">Limpeza e organização</option><option value="domiciliar">Serviços domiciliares</option><option value="outros">Outros serviços</option></select><small>Personalize seus serviços e preços no catálogo.</small></div><div class="form-group"><label>Negócio / Marca</label><input type="text" id="perfStudio" /></div>
+            <h4 style="font-size:13px; margin:10px 0 8px;">Horário de Atendimento (Capacidade do Calendário)</h4>
+            <div class="form-row">
+              <div class="form-group"><label>Início do Dia</label><input type="time" id="perfInicio" value="08:00" /></div>
+              <div class="form-group"><label>Fim do Dia</label><input type="time" id="perfFim" value="19:00" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Salvar Perfil & Expediente</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SUBMENU: CONFIG -->
+      <section id="view-config" class="view-pane">
+        <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Configurações</h2></div>
+        <div class="card">
+          <button class="btn btn-green btn-block" onclick="exportCSV()" style="margin-bottom:8px;">Exportar Planilha (.CSV)</button>
+          <button class="btn btn-outline btn-block" onclick="exportBackupJSON()" style="margin-bottom:8px;">Salvar Backup (.JSON)</button>
+          <button class="btn btn-danger-soft btn-block" onclick="sair()">Sair da conta</button>
+        </div>
+        <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Minha licença</h3><div class="demo-banner" id="licInfo">—</div></div>
+        <div class="card" id="adminCard" hidden><h3 style="font-size:15px;margin-bottom:8px">Administração de licenças</h3><div id="adminList"></div><button type="button" class="btn btn-outline btn-sm" onclick="adminCarregar()" style="margin-top:8px">Atualizar lista</button></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" id="nav-agenda" onclick="goView('agenda')"><span class="ico">📅</span><span>Agenda</span></button>
+      <button class="nav-btn" id="nav-clientes" onclick="goView('clientes')"><span class="ico">👩🏻</span><span>Clientes</span></button>
+      <button class="nav-btn" id="nav-despesas" onclick="goView('despesas')"><span class="ico">💄</span><span>Compras</span></button>
+      <button class="nav-btn" id="nav-relatorios" onclick="goView('relatorios')"><span class="ico">📊</span><span>Relatórios</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: NOVO AGENDAMENTO -->
+  <div class="modal-backdrop" id="modalAgendamento">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>Novo Atendimento</h3><button class="close-btn" onclick="closeModal('modalAgendamento')">✕</button></div>
+      <form onsubmit="salvarAgendamento(event)">
+        <div class="form-group"><label>Cliente</label><select id="agCliente" onchange="listarEnderecosCliente()" required></select></div>
+        <div class="form-group"><label>Serviço Principal</label><select id="agServico" onchange="recalcularAgendamento()"></select></div>
+
+        <div class="form-group" id="wrapAgProdutos" style="display:none;">
+          <label>Produtos / Adicionais Extras (soma no valor)</label>
+          <div class="extras-box" id="agProdutosCheckboxes"></div>
+        </div>
+
+        <div class="form-group"><label>Data</label><input type="date" id="agData" onchange="rotaMudarOrigem()" required /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Início</label><input type="time" id="agHora" onchange="calcularHoraFim();rotaMudarOrigem()" required /></div>
+          <div class="form-group"><label>Término</label><input type="time" id="agHoraFim" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="agValor">Serviço + extras, sem taxa (R$)</label><input type="number" step="0.01" id="agValor" oninput="atualizarPreviaSinal()" required /></div>
+          <div class="form-group"><label>Pagamento inicial</label><select id="agStatus"><option value="pendente">A receber</option><option value="pago">Integral recebido</option></select></div>
+        </div>
+
+        <div class="feature-box"><h3>💳 Sinal e reserva protegida <span class="tag-demo">DEMO</span></h3>
+          <div class="form-row"><div class="form-group"><label>Sinal exigido (%)</label><input type="number" id="agSinalPct" min="0" max="100" value="30" oninput="atualizarPreviaSinal()"></div><div class="form-group"><label>Valor do sinal</label><input id="agSinalPreview" readonly></div></div>
+          <div class="form-row"><div class="form-group"><label>Sinal recebido (R$)</label><input type="number" id="agSinalPago" min="0" step="0.01" value="0"></div><div class="form-group"><label>Prazo da reserva (horas)</label><input type="number" id="agPrazo" min="1" max="168" value="24"></div></div>
+          <small>Reserva pendente até registrar o sinal. Pagamento é simulado, sem confirmação bancária.</small>
+        </div>
+        <div class="feature-box"><h3>🚗 Custos do atendimento</h3><div class="form-row"><div class="form-group"><label for="agDeslocamento">Custo de transporte (R$)</label><input type="number" id="agDeslocamento" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div><div class="form-group"><label>Insumos (R$)</label><input type="number" id="agInsumos" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div></div><div class="form-row"><div class="form-group"><label>Repasse ao salão (R$)</label><input type="number" id="agComissao" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div><div class="form-group"><label for="agIntervalo">Tempo reservado após o serviço</label><select id="agIntervalo"><option value="0">Sem intervalo</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div></div></div>
+        <div class="form-group"><label>Local do Atendimento</label><select id="agTipoLocal" onchange="toggleEnderecoDomicilio()"><option value="salao">Parceiro de Negócios</option><option value="domicilio">Atendimento a Domicílio</option></select></div>
+        <div class="form-group" id="wrapSalaoSelect"><label>Parceiro de Negócios</label><select id="agSalao"></select></div>
+
+        <div id="wrapEnderecoInput" style="display:none; background:#F8FAFC; padding:10px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px;">
+          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:8px;" onclick="usarEnderecoCliente()">Usar endereço selecionado</button>
+          <div class="form-group"><label for="agEnderecoSalvo">Endereço da cliente</label><select id="agEnderecoSalvo"></select></div>
+          <p><small>Escolha um endereço salvo ou digite outro para este atendimento.</small></p>
+          <div style="background:#eff6ff;padding:12px;border-radius:12px;margin:10px 0"><strong>🚗 Deslocamento inteligente</strong><div class="form-group"><label>Origem do deslocamento</label><select id="rotaOrigem" onchange="rotaMudarOrigem()"><option value="gps">Localização atual (GPS)</option><option value="anterior">Atendimento anterior</option><option value="principal">Endereço principal</option><option value="outro">Outro endereço</option></select></div><div class="form-group" id="rotaEnderecoWrap" style="display:none"><label>Endereço de origem</label><input id="rotaEndereco" placeholder="Rua, número, cidade, estado"></div><div class="form-group"><label>Chave pessoal OpenRouteService (opcional; não compartilhe o arquivo preenchido)</label><input id="rotaApiKey" type="password" autocomplete="off" placeholder="Chave da API gratuita"></div><button type="button" class="btn btn-outline btn-sm" onclick="rotaCalcular()">Calcular / recalcular quilômetros</button> <button type="button" class="btn btn-outline btn-sm" onclick="rotaAbrirMapa()">Abrir Google Maps</button><p id="rotaMensagem" role="status" aria-live="polite" style="font-size:12px;margin-top:8px">O cálculo automático exige uma chave OpenRouteService e conexão. Km manual continua disponível.</p><small>GPS requer HTTPS e permissão. Não use chave exposta em produção.</small></div><div class="form-group"><label for="agDistancia">Distância estimada (km, informada por você)</label><input type="number" id="agDistancia" min="0" step="0.1" oninput="atualizarPreviaSinal()"></div>
+          <div class="form-group"><label for="agTaxaManual">Taxa combinada (R$, opcional)</label><input type="number" id="agTaxaManual" min="0" step="0.01" oninput="atualizarPreviaSinal()"></div>
+          <details><summary>Configurar faixas de deslocamento</summary><p><small>Valores iniciais ilustrativos. Acima de 20 km, informe a taxa combinada.</small></p><div class="form-group"><label for="taxa5">Até 5 km (R$)</label><input id="taxa5" type="number" min="0" step="0.01" oninput="atualizarPreviaSinal()"></div><div class="form-group"><label for="taxa10">Mais de 5 até 10 km (R$)</label><input id="taxa10" type="number" min="0" step="0.01" oninput="atualizarPreviaSinal()"></div><div class="form-group"><label for="taxa20">Mais de 10 até 20 km (R$)</label><input id="taxa20" type="number" min="0" step="0.01" oninput="atualizarPreviaSinal()"></div><button type="button" class="btn btn-outline btn-sm" onclick="salvarFaixas()">Salvar faixas</button></details>
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>CEP (opcional)</label>
+              <input type="text" id="domCep" maxlength="9" placeholder="13140-000" oninput="onCepInput(this, 'dom')" />
+              <div class="cep-hint" id="domCepHint">Buscando...</div>
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label>Número</label>
+              <input type="text" id="domNumero" placeholder="Ex: 14" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;"><label>Rua / Logradouro</label><input type="text" id="domRua" placeholder="Rua ou Condomínio..." /></div>
+          <div class="form-group" style="margin-bottom:0;"><label>Bairro</label><input type="text" id="domBairro" placeholder="Bairro..." /></div>
+          <div class="form-group"><label for="domCidade">Cidade / UF</label><input id="domCidade" type="text" /></div>
+          <div class="form-group"><label for="domComp">Complemento / Referência</label><input id="domComp" type="text" /></div>
+        </div>
+
+        <p id="agResumoPreco" aria-live="polite" style="margin:12px 0;"></p>
+        <button type="submit" class="btn btn-primary btn-block">Salvar Atendimento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: COBRANÇA -->
+  <div class="modal-backdrop" id="modalCobranca">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>Cobrança na Plataforma</h3><button class="close-btn" onclick="closeModal('modalCobranca')">✕</button></div>
+      <div id="cobrancaResumo" style="font-size:14px; margin-bottom:8px;"></div>
+      <div class="pix-box">
+        <div style="font-size:12px; font-weight:700;">CHAVE PIX PARA PAGAMENTO</div>
+        <div class="pix-code" id="pixPayload"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="copiarPix()">Copiar Chave Pix</button>
+      </div>
+      <button type="button" class="btn btn-navy btn-block" id="btnEnviarCobrancaWhats" style="margin-bottom:8px;">Enviar Cobrança no WhatsApp</button>
+      <button type="button" class="btn btn-green btn-block" id="btnConfirmarRecebimento">✓ Marcar como PAGO</button>
+    </div>
+  </div>
+
+  <!-- MODAL: DESPESA -->
+  <div class="modal-backdrop" id="modalDespesa">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>Lançar Insumo / Despesa</h3><button class="close-btn" onclick="closeModal('modalDespesa')">✕</button></div>
+      <form onsubmit="salvarDespesa(event)">
+        <div class="form-group"><label>Descrição</label><input type="text" id="despDesc" required placeholder="Ex: Base, Cílios, Uber..." /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Categoria</label><select id="despCat"><option value="Materiais e insumos">Materiais e insumos</option><option value="Deslocamento">Deslocamento / Uber</option><option value="Repasse ao parceiro">Repasse ao parceiro</option></select></div>
+          <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="despValor" required /></div>
+        </div>
+        <div class="form-group"><label>Data</label><input type="date" id="despData" required /></div>
+        <button type="submit" class="btn btn-navy btn-block">Salvar Despesa</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+  <script>
+/* WR Rotina+ — código-fonte legível (decodificado do arquivo de distribuição de teste) */
+    const DEMO_KEY = "wr_rotina_multisservicos_teste_v1";
+    const todayISO = new Date().toISOString().split("T")[0];
+
+    const defaultDemoState = {
+      perfil: {
+        profissao: "beleza",
+        nome: "Profissional Exemplo",
+        studio: "Meu negócio",
+        whats: "19999998888",
+        foto_url: "",
+        pix_tipo: "Celular",
+        pix_chave: "19999998888",
+        pix_titular: "Profissional Exemplo MEI",
+        banco_nome: "Nubank",
+        banco_ag: "0001",
+        banco_conta: "123456-7",
+        hora_inicio: "08:00",
+        hora_fim: "19:00"
+      },
+      clientes: [
+        { id: 1, nome: "Mariana Silva", whatsapp: "19991234567", obs: "Preferência de horário" },
+        { id: 2, nome: "Juliana Costa", whatsapp: "19998765432", obs: "Atendimento recorrente" },
+        { id: 3, nome: "Beatriz Almeida", whatsapp: "19993332211", obs: "Evento agendado" }
+      ],
+      saloes: [
+        {
+          id: 1,
+          nome: "Espaço Parceiro Centro",
+          cep: "13140-000",
+          rua: "Av. José Paulino",
+          numero: "450",
+          bairro: "Centro",
+          cidade: "Paulínia - SP",
+          complemento: "Sala 2",
+          endereco: "Av. José Paulino, 450 - Centro, Paulínia - SP (Sala 2)"
+        },
+        {
+          id: 2,
+          nome: "Parceiro de Serviços",
+          cep: "13140-234",
+          rua: "Rua Santa Cruz",
+          numero: "88",
+          bairro: "Nova Paulínia",
+          cidade: "Paulínia - SP",
+          complemento: "",
+          endereco: "Rua Santa Cruz, 88 - Nova Paulínia, Paulínia - SP"
+        }
+      ],
+      catalogo: [
+        { id: 1, tipo: "servico", nome: "Corte / Atendimento básico", duracao: 60, preco: 160, detalhe: "" },
+        { id: 2, tipo: "servico", nome: "Esmaltação / Serviço especial", duracao: 90, preco: 210, detalhe: "" },
+        { id: 3, tipo: "servico", nome: "Limpeza residencial", duracao: 120, preco: 280, detalhe: "" },
+        { id: 4, tipo: "servico", nome: "Pacote de atendimento", duracao: 180, preco: 450, detalhe: "" },
+        { id: 5, tipo: "produto", nome: "Material de apoio 3D", duracao: 0, preco: 35, detalhe: "Par reutilizável" },
+        { id: 6, tipo: "produto", nome: "Kit Retoque (Batom + Pó)", duracao: 0, preco: 45, detalhe: "Miniatura festa" }
+      ],
+      agendamentos: [
+        {
+          id: 101,
+          cliente_id: 1,
+          data: todayISO,
+          hora: "09:00 - 10:30",
+          servico: "Esmaltação / Serviço especial (90min)",
+          extras_texto: "",
+          valor: 210,
+          status: "pago",
+          tipo_local: "salao",
+          local_texto: "Espaço Parceiro Centro",
+          endereco_rota: "Av. José Paulino, 450 - Centro, Paulínia - SP"
+        },
+        {
+          id: 102,
+          cliente_id: 2,
+          data: todayISO,
+          hora: "14:00 - 16:00",
+          servico: "Limpeza residencial (120min)",
+          extras_texto: "+ Material de apoio 3D",
+          valor: 315,
+          status: "pendente",
+          tipo_local: "domicilio",
+          local_texto: "Domicílio: Cond. Villa Flora, 14 - Jd. América",
+          endereco_rota: "Cond. Villa Flora, 14 - Jardim América, Paulínia - SP"
+        },
+        {
+          id: 103,
+          cliente_id: 3,
+          data: todayISO,
+          hora: "16:30 - 18:30",
+          servico: "Limpeza residencial (120min)",
+          extras_texto: "",
+          valor: 280,
+          status: "pendente",
+          tipo_local: "salao",
+          local_texto: "Parceiro de Serviços",
+          endereco_rota: "Rua Santa Cruz, 88 - Nova Paulínia, Paulínia - SP"
+        }
+      ],
+      despesas: [
+        { id: 201, descricao: "Reposição Cílios + Cola Atelier", categoria: "Insumos Make", valor: 95.00, data: todayISO },
+        { id: 202, descricao: "Uber atendimento domicílio", categoria: "Deslocamento", valor: 34.50, data: todayISO }
+      ]
+    };
+
+    // Versão autenticada: sem dados de exemplo e sem armazenamento local; dados vêm do Supabase.
+    let storageAvailable = false, temporarySavedState = null;
+    function emptyState() { return { perfil: { profissao: 'beleza', nome: '', studio: '', whats: '', foto_url: '', pix_tipo: 'Celular', pix_chave: '', pix_titular: '', banco_nome: '', banco_ag: '', banco_conta: '', hora_inicio: '08:00', hora_fim: '19:00' }, clientes: [], saloes: [], catalogo: [], agendamentos: [], despesas: [] }; }
+    function persistState() { if (typeof scheduleSync === 'function') scheduleSync(); }
+    let state = emptyState();
+
+    let currentFilter = "todos";
+    let catalogoFilter = "todos";
+    let viewDate = new Date();
+    let selectedDate = todayISO;
+
+    function saveState() {
+      persistState();
+      renderAll();
+    }
+
+    function resetDemo() {
+      if (!confirm("Apagar os dados desta sessão de teste e restaurar exemplos? Exporte backup antes de continuar.")) return;
+      if (storageAvailable) { try { localStorage.removeItem(DEMO_KEY); } catch(e) { storageAvailable = false; } }
+      temporarySavedState = null;
+      state = JSON.parse(JSON.stringify(defaultDemoState));
+      selectedDate = todayISO;
+      renderAll();
+      showToast("Exemplo inicial restaurado!");
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}`;
+    }
+
+    function timeToMinutes(t) {
+      if (!t) return 0;
+      const [h, m] = t.split(":").map(Number);
+      return (h || 0) * 60 + (m || 0);
+    }
+
+    function minutesToTime(mins) {
+      const h = Math.floor(mins / 60) % 24;
+      const m = mins % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2600);
+    }
+
+    /* Consulta automática de CEP dentro do aplicativo. */
+    const cepRequests = {};
+    function onCepInput(input, prefix) {
+      const digits = input.value.replace(/\D/g, '').slice(0, 8);
+      input.value = digits.length > 5 ? digits.slice(0, 5) + '-' + digits.slice(5) : digits;
+      const hint = document.getElementById(prefix + 'CepHint');
+      clearTimeout(cepRequests[prefix]);
+      if (hint) { hint.style.display = digits.length === 8 ? 'block' : 'none'; hint.textContent = digits.length === 8 ? 'Consultando CEP...' : ''; }
+      if (digits.length === 8) cepRequests[prefix] = setTimeout(() => consultarCepInterno(prefix, digits), 300);
+    }
+    async function consultarCepInterno(prefix, cep) {
+      const hint = document.getElementById(prefix + 'CepHint');
+      const cepInput = document.getElementById(prefix + 'Cep');
+      try {
+        let dados;
+        try {
+          const resposta = await fetch('https://viacep.com.br/ws/' + cep + '/json/', {cache:'no-store'});
+          if (!resposta.ok) throw new Error('Serviço indisponível');
+          const v = await resposta.json();
+          if (v.erro) throw new Error('CEP não encontrado');
+          dados = {rua:v.logradouro, bairro:v.bairro, cidade:v.localidade, uf:v.uf};
+        } catch (erro) {
+          if (erro.message === 'CEP não encontrado') throw erro;
+          const resposta = await fetch('https://brasilapi.com.br/api/cep/v1/' + cep, {cache:'no-store'});
+          if (!resposta.ok) throw new Error(resposta.status===404?'CEP não encontrado':'Serviço de CEP indisponível');
+          const v = await resposta.json();
+          dados = {rua:v.street, bairro:v.neighborhood, cidade:v.city, uf:v.state};
+        }
+        if (!cepInput || cepInput.value.replace(/\D/g,'') !== cep) return;
+        const set = (sufixo, valor) => {const el=document.getElementById(prefix+sufixo);if(el && valor) el.value=valor;};
+        set('Rua',dados.rua);set('Bairro',dados.bairro);
+        set('Cidade',[dados.cidade,dados.uf].filter(Boolean).join(' / '));
+        if(hint){hint.textContent='✓ Endereço preenchido. Informe número e complemento.';hint.style.display='block';}
+        const numero=document.getElementById(prefix+'Numero');if(numero)numero.focus();
+      } catch(e) {
+        if (!cepInput || cepInput.value.replace(/\D/g,'') !== cep) return;
+        if(hint){hint.textContent='Não foi possível consultar o CEP. Preencha manualmente.';hint.style.display='block';}
+      }
+    }
+
+    /* Catálogo: Alternância Serviço vs Produto */
+    function setCatalogoTipo(tipo) {
+      document.getElementById("catTipo").value = tipo;
+      document.getElementById("tabCatServico").classList.toggle("active", tipo === "servico");
+      document.getElementById("tabCatProduto").classList.toggle("active", tipo === "produto");
+
+      const isServ = tipo === "servico";
+      document.getElementById("catNomeLabel").textContent = isServ ? "Nome do Serviço" : "Nome do Produto";
+      document.getElementById("catNome").placeholder = isServ ? "Ex: Maquiagem Blindada" : "Ex: Material de apoio";
+      document.getElementById("wrapCatDuracao").style.display = isServ ? "block" : "none";
+      document.getElementById("wrapCatDetalhe").style.display = isServ ? "none" : "block";
+      document.getElementById("catSubmitBtn").textContent = isServ ? "+ Salvar Serviço" : "+ Salvar Produto";
+    }
+
+    function filterCatalogo(tipo, btn) {
+      catalogoFilter = tipo;
+      btn.parentElement.querySelectorAll(".pill-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSubmenus();
+    }
+
+    /* Calendário Visual & Explosão do Dia */
+    function setAgendaMode(mode) {
+      document.getElementById("modeCalBtn").classList.toggle("active", mode === "calendario");
+      document.getElementById("modeListBtn").classList.toggle("active", mode === "lista");
+      document.getElementById("agendaCalendarBox").style.display = mode === "calendario" ? "block" : "none";
+      document.getElementById("agendaListBox").style.display = mode === "lista" ? "block" : "none";
+    }
+
+    function changeMonth(delta) {
+      viewDate.setMonth(viewDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function selectCalDay(isoDate) {
+      selectedDate = isoDate;
+      renderCalendar();
+      renderExplodedDay();
+    }
+
+    function getDayOccupiedMinutes(isoDate) {
+      return state.agendamentos
+        .filter(a => a.data === isoDate && !a.cancelado)
+        .reduce((total, ag) => {
+          const parts = (ag.hora || "").split("-");
+          if (parts.length === 2) {
+            return total + Math.max(30, timeToMinutes(parts[1].trim()) - timeToMinutes(parts[0].trim()));
+          }
+          return total + 60;
+        }, 0);
+    }
+
+    function renderCalendar() {
+      const year = viewDate.getFullYear();
+      const month = viewDate.getMonth();
+      document.getElementById("calMonthLabel").textContent = viewDate.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const capacityMins = Math.max(60, timeToMinutes(state.perfil.hora_fim) - timeToMinutes(state.perfil.hora_inicio));
+
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-day empty"></div>`;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const occ = getDayOccupiedMinutes(iso);
+        const pct = Math.min(100, Math.round((occ / capacityMins) * 100));
+        let ringColor = "#E2E8F0";
+        if (pct > 0 && pct < 45) ringColor = "#16A34A";
+        else if (pct >= 45 && pct < 85) ringColor = "#D97706";
+        else if (pct >= 85) ringColor = "#DC2626";
+
+        const bgRing = pct > 0 ? `conic-gradient(${ringColor} ${pct * 3.6}deg, #E2E8F0 0deg)` : `#F1F5F9`;
+
+        cells += `
+          <div class="cal-day ${selectedDate === iso ? "selected" : ""}" onclick="selectCalDay('${iso}')">
+            <div class="cal-ring" style="background:${bgRing};">
+              <div class="cal-ring-inner">${d}</div>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById("calGrid").innerHTML = cells;
+    }
+
+    function renderExplodedDay() {
+      const [y, m, d] = selectedDate.split("-");
+      document.getElementById("explodedDayTitle").textContent = `Agenda de ${d}/${m}/${y}`;
+      const list = state.agendamentos.filter(a => a.data === selectedDate && !a.cancelado).sort((a, b) => a.hora.localeCompare(b.hora));
+      const box = document.getElementById("explodedDayList");
+
+      if (!list.length) {
+        box.innerHTML = `<div class="empty-state">Dia livre! Toque em <strong>+ Encaixar neste dia</strong> para agendar.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(ag => renderApptCard(ag)).join("");
+    }
+
+    function abrirRotaMaps(endereco) {
+      if (!endereco) return showToast("Endereço não informado.");
+      window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(endereco)}`, "_blank");
+    }
+
+    function getPaid(ag){return Math.min(Number(ag.valor)||0,Math.max(0,ag.recebido != null ? Number(ag.recebido) : (ag.status === "pago" ? Number(ag.valor) : 0)));}
+    function getBalance(ag){return Math.max(0,(Number(ag.valor)||0)-getPaid(ag));}
+    function paymentState(ag){if(ag.cancelado)return "Cancelado";if(getBalance(ag)<0.01)return "Pago";if(getPaid(ag)>0)return "Sinal recebido";return "Aguardando sinal";}
+    function registrarParcial(id){
+      const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;
+      const restante=getBalance(ag), raw=prompt(`Saldo: ${formatBRL(restante)}. Quanto foi recebido? (DEMONSTRAÇÃO)`,restante.toFixed(2));
+      if(raw===null)return;const valor=Number(raw.replace(',','.'));
+      if(!Number.isFinite(valor)||valor<=0||valor>restante+0.001)return alert('Informe um valor positivo até o saldo restante.');
+      ag.recebido=Math.round((getPaid(ag)+valor)*100)/100;ag.status=getBalance(ag)<0.01?'pago':'pendente';
+      ag.historico=ag.historico||[];ag.historico.push({data:new Date().toISOString(),valor});saveState();showToast('Pagamento parcial registrado (simulação).');
+    }
+    function cancelarAtendimento(id){const ag=state.agendamentos.find(a=>a.id===id);if(!ag||!confirm('Cancelar este atendimento? O histórico financeiro será mantido.'))return;ag.cancelado=true;saveState();showToast('Atendimento cancelado.');}
+    function reagendarAtendimento(id){const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;const novaData=prompt('Nova data (AAAA-MM-DD):',ag.data);if(novaData===null)return;
+      const novoInicio=prompt('Novo horário de início (HH:MM):',(ag.hora||'09:00').split('-')[0].trim());if(novoInicio===null)return;
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(novaData)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(novoInicio))return alert('Data ou horário inválido.');
+      const duration=Math.max(30,timeToMinutes(ag.hora.split('-')[1].trim())-timeToMinutes(ag.hora.split('-')[0].trim()));const novoFim=minutesToTime(timeToMinutes(novoInicio)+duration);
+      const d = new Date(novaData + 'T00:00:00Z');
+      if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== novaData) return alert('Data inválida.');
+      if(temConflito(novaData,novoInicio,novoFim,id,ag.intervalo))return alert('Conflito com outro atendimento, incluindo intervalo.');
+      ag.data=novaData;ag.hora=`${novoInicio} - ${novoFim}`;selectedDate=novaData;saveState();showToast('Atendimento reagendado.');}
+    function temConflito(data,inicio,fim,ignoreId,intervalo=0){
+      const ini = timeToMinutes(inicio), end = timeToMinutes(fim);
+      if (!data || !inicio || !fim || !Number.isFinite(ini) || !Number.isFinite(end) || end <= ini) return true;
+      const base = Date.parse(data + 'T00:00:00Z') / 60000;
+      if (!Number.isFinite(base)) return true;
+      return state.agendamentos.some(a => {
+        if (a.cancelado || a.id === ignoreId) return false;
+        const p = (a.hora || '').split('-').map(x => timeToMinutes(x.trim()));
+        const dia = Date.parse(a.data + 'T00:00:00Z') / 60000;
+        return p.length === 2 && base + ini < dia + p[1] + (Number(a.intervalo)||0) && base + end + (Number(intervalo)||0) > dia + p[0];
+      });
+    }
+    function valorCampo(id){ return Math.max(0,Number(document.getElementById(id).value)||0); }
+    function custoDireto(a){ return (Number(a.deslocamento)||0)+(Number(a.insumos)||0)+(Number(a.comissao)||0); }
+    function faixasAtuais(){ return ['taxa5','taxa10','taxa20'].map(valorCampo); }
+    function abrirConfiguracaoTaxas(){
+      const faixas=state.faixasDomicilio || [0,15,30];
+      ['taxa5','taxa10','taxa20'].forEach((id,i)=>document.getElementById(id).value=faixas[i]);
+    }
+    function salvarFaixas(){ state.faixasDomicilio=faixasAtuais(); persistState(); atualizarPreviaSinal(); showToast('Faixas salvas neste protótipo.'); }
+    function precificarAtendimento(){
+      const domicilio=document.getElementById('agTipoLocal').value==='domicilio';
+      const km=domicilio&&document.getElementById('agDistancia').value!==''?valorCampo('agDistancia'):null;
+      const faixas=faixasAtuais();
+      const taxa=!domicilio?0:document.getElementById('agTaxaManual').value!==''?valorCampo('agTaxaManual'):km===null?0:km<=5?faixas[0]:km<=10?faixas[1]:km<=20?faixas[2]:null;
+      const base=valorCampo('agValor');
+      return {domicilio,km,taxa,base,total:Math.round((base+(taxa||0))*100)/100};
+    }
+    function escAgenda(v){ return String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+    function resumoDeslocamento(ag){
+      if (ag.cancelado) return '';
+      const ativos=state.agendamentos.filter(a=>!a.cancelado).sort((a,b)=>a.data.localeCompare(b.data)||a.hora.localeCompare(b.hora));
+      const next=ativos[ativos.findIndex(a=>a.id===ag.id)+1];
+      const intervalo=Number(ag.intervalo)||0;
+      const fim=(ag.hora||'').split('-')[1]?.trim();
+      const prox=next?.hora.split('-')[0].trim();
+      const diferenca=next && fim ? (Date.parse(next.data+'T00:00:00Z')-Date.parse(ag.data+'T00:00:00Z'))/60000+timeToMinutes(prox)-timeToMinutes(fim) : null;
+      const conflito=diferenca!==null&&diferenca<intervalo;
+      const local=next ? ' · Próximo: '+escAgenda(next.data===ag.data?prox:formatDateBR(next.data)+' às '+prox)+' — '+escAgenda(next.endereco_rota||next.local_texto) : '';
+      return '<p><small>Reserva após o serviço: '+intervalo+' min'+local+(conflito?' · <strong>Conflito: faltam '+(intervalo-diferenca)+' min</strong>':'')+'</small></p>';
+    }
+    function atualizarPreviaSinal(){
+      const p=precificarAtendimento(), pct=Math.min(100, Math.max(0, Number(document.getElementById('agSinalPct').value)||0));
+      const custo=custoDireto({deslocamento:valorCampo('agDeslocamento'),insumos:valorCampo('agInsumos'),comissao:valorCampo('agComissao')});
+      document.getElementById('agSinalPreview').value=p.taxa===null?'A definir':formatBRL(p.total*pct/100);
+      document.getElementById('agResumoPreco').textContent=p.taxa===null?'Acima de 20 km: taxa sob consulta. Informe o valor combinado.':('Taxa: '+formatBRL(p.taxa)+' · Total: '+formatBRL(p.total)+' · Margem antes dos custos fixos: '+formatBRL(p.total-custo)+(p.domicilio&&p.km===null?' · Distância não informada':'') );
+    }
+    function renderApptCard(ag) {
+      const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente" };
+      const isPaid = getBalance(ag) < 0.01 && !ag.cancelado;
+      const rotaQuery = ag.endereco_rota || ag.local_texto || '';
+      const trajeto = resumoDeslocamento(ag);
+      return `
+        <div class="card">
+          <div class="appt-top">
+            <div>
+              <span class="appt-time">${formatDateBR(ag.data)} • ${ag.hora}</span>
+              <div class="appt-client">${escAgenda(cli.nome)}</div>
+              <div class="appt-service">${escAgenda(ag.servico)}</div>
+              ${ag.extras_texto ? `<div class="appt-extras">${ag.extras_texto}</div>` : ""}
+            </div>
+            <span class="badge ${isPaid ? "badge-paid" : "badge-pending"}">${paymentState(ag)}</span>
+          </div>
+          <div class="appt-local">
+            <div class="appt-local-text">
+              <span>${ag.tipo_local === "salao" ? "💇🏻‍♀️" : "🏠"}</span>
+              <span>${escAgenda(ag.local_texto)}${ag.tipo_local === 'salao' && ag.endereco_rota ? ' — ' + escAgenda(ag.endereco_rota) : ''}</span>
+            </div>
+            <a class="btn btn-outline btn-sm" style="padding:4px 8px; font-size:11px; flex-shrink:0;" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(rotaQuery)}" target="_blank" rel="noopener noreferrer">📍 Rota</a>
+          </div>
+          ${trajeto}
+          ${ag.tipo_local === 'domicilio' && !ag.cancelado ? `<p><small>Taxa ao cliente: ${formatBRL(ag.taxa_deslocamento || 0)} · Custos diretos: ${formatBRL(custoDireto(ag))} · Margem antes dos custos fixos: ${formatBRL(ag.valor - custoDireto(ag))}</small></p>` : ''}
+          <p><small>Recebido: ${formatBRL(getPaid(ag))}${ag.cancelado ? ' · Histórico preservado' : ' · Saldo: ' + formatBRL(getBalance(ag))}</small></p>
+          <div class="appt-footer">
+            <div class="appt-price">${formatBRL(ag.valor)}</div>
+            <div class="appt-actions">
+              <button class="btn btn-outline btn-sm" onclick="syncGoogleCalendar(${ag.id})">📅 Google</button>
+              <button class="btn btn-outline btn-sm" onclick="confirmarWhatsApp(${ag.id})">Whats</button>
+              ${!isPaid && !ag.cancelado ? `<button class="btn btn-green btn-sm" onclick="abrirCobranca(${ag.id})">Cobrar</button>` : ""}
+              ${!ag.cancelado ? `<button type="button" class="btn btn-outline btn-sm" onclick="reagendarAtendimento(${ag.id})">Reagendar</button><button type="button" class="btn btn-danger-soft btn-sm" onclick="cancelarAtendimento(${ag.id})">Cancelar</button>` : ''}
+              ${!isPaid && !ag.cancelado ? `<button type="button" class="btn btn-outline btn-sm" onclick="registrarParcial(${ag.id})">Registrar pagamento</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncGoogleCalendar(agId) {
+      const ag = state.agendamentos.find(a => a.id === agId);
+      const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente" };
+      const parts = (ag.hora || "09:00").split("-");
+      const hIni = (parts[0] || "09:00").trim().replace(":", "") + "00";
+      const hFim = (parts[1] || minutesToTime(timeToMinutes(parts[0]) + 60)).trim().replace(":", "") + "00";
+      const dt = ag.data.replace(/-/g, "");
+      const title = encodeURIComponent(`Make: ${cli.nome} (${ag.servico})`);
+      const loc = encodeURIComponent(ag.endereco_rota || ag.local_texto || "");
+      const details = encodeURIComponent(`Atendimento W Make PRO • Valor: ${formatBRL(ag.valor)}`);
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dt}T${hIni}/${dt}T${hFim}&location=${loc}&details=${details}`, "_blank");
+    }
+
+    /* Navegação & Modais */
+    function openDrawer() { document.getElementById("appDrawer").classList.add("open"); }
+    function closeDrawer() { document.getElementById("appDrawer").classList.remove("open"); }
+
+    function goView(viewName) {
+      document.querySelectorAll(".view-pane").forEach(p => p.classList.remove("active"));
+      document.getElementById(`view-${viewName}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      const navBtn = document.getElementById(`nav-${viewName}`);
+      if (navBtn) navBtn.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openSubView(viewName) { closeDrawer(); goView(viewName); }
+    function openModal(id) { populateSelects(); document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function abrirNovoAgendamentoData(isoDate) {
+      document.getElementById('agData').form.reset();
+      populateSelects();
+      abrirConfiguracaoTaxas();
+      toggleEnderecoDomicilio();
+      document.getElementById("agData").value = isoDate || selectedDate || todayISO;
+      document.getElementById("agHora").value = "10:30";
+      document.getElementById("agSinalPago").value="0";
+      recalcularAgendamento();
+      document.getElementById("modalAgendamento").classList.add("open");
+    }
+
+    function calcularHoraFim() {
+      const ini = document.getElementById("agHora").value;
+      const sel = document.getElementById("agServico");
+      if (!ini || !sel.options.length) return;
+      const dur = Number(sel.options[sel.selectedIndex]?.getAttribute("data-dur") || 60);
+      document.getElementById("agHoraFim").value = minutesToTime(timeToMinutes(ini) + dur);
+    }
+
+    function recalcularAgendamento() {
+      const sel = document.getElementById("agServico");
+      const basePrice = Number(sel.options[sel.selectedIndex]?.getAttribute("data-price") || 0);
+      let extrasTotal = 0;
+      document.querySelectorAll("#agProdutosCheckboxes input[type='checkbox']:checked").forEach(cb => {
+        extrasTotal += Number(cb.getAttribute("data-price") || 0);
+      });
+      document.getElementById("agValor").value = (basePrice + extrasTotal).toFixed(2);
+      atualizarPreviaSinal();
+      calcularHoraFim();
+    }
+
+    function populateSelects() {
+      const clientesSelect = document.getElementById('agCliente');
+      clientesSelect.replaceChildren(...state.clientes.map(c => new Option(c.nome, c.id)));
+      listarEnderecosCliente();
+      document.getElementById("agSalao").innerHTML = state.saloes.map(s => `<option value="${s.id}">${escAgenda(s.nome)}</option>`).join("");
+
+      const servicos = state.catalogo.filter(i => i.tipo === "servico");
+      const produtos = state.catalogo.filter(i => i.tipo === "produto");
+
+      const selServ = document.getElementById("agServico");
+      selServ.innerHTML = servicos.map(s => `<option value="${escAgenda(s.nome)} (${Number(s.duracao)}min)" data-price="${Number(s.preco)}" data-dur="${Number(s.duracao)}">${escAgenda(s.nome)} (${Number(s.duracao)}min) — ${formatBRL(s.preco)}</option>`).join("");
+
+      const wrapProd = document.getElementById("wrapAgProdutos");
+      const boxProd = document.getElementById("agProdutosCheckboxes");
+      if (produtos.length) {
+        wrapProd.style.display = "block";
+        boxProd.innerHTML = produtos.map(p => `
+          <label class="extra-check">
+            <span style="display:flex; align-items:center;"><input type="checkbox" value="${escAgenda(p.nome)}" data-price="${Number(p.preco)}" onchange="recalcularAgendamento()" /> ${escAgenda(p.nome)}</span>
+            <strong>+ ${formatBRL(p.preco)}</strong>
+          </label>
+        `).join("");
+      } else {
+        wrapProd.style.display = "none";
+      }
+
+      if (!document.getElementById("despData").value) document.getElementById("despData").value = todayISO;
+    }
+
+    function toggleEnderecoDomicilio() {
+      const tipo = document.getElementById("agTipoLocal").value;
+      document.getElementById("wrapSalaoSelect").style.display = tipo === "salao" ? "block" : "none";
+      document.getElementById("wrapEnderecoInput").style.display = tipo === "domicilio" ? "block" : "none";
+      atualizarPreviaSinal();
+    }
+
+    /* Salvamentos Locais */
+    let clienteEmEdicao = null;
+    const camposEndereco = { Cep: 'cep', Rua: 'rua', Numero: 'numero', Bairro: 'bairro', Cidade: 'cidade', Comp: 'complemento' };
+    function campoCliente(sufixo) { return document.getElementById('cli' + sufixo); }
+    function lerEndereco(prefixo) {
+      return Object.fromEntries(Object.entries(camposEndereco).map(([sufixo, chave]) => [chave, document.getElementById(prefixo + sufixo).value.trim()]));
+    }
+    function textoEndereco(end) {
+      if (!end) return '';
+      return [end.rua, end.numero, end.bairro, end.cidade, end.complemento, end.cep ? 'CEP ' + end.cep : ''].filter(Boolean).join(', ');
+    }
+    function limparCadastroCliente() {
+      clienteEmEdicao = null;
+      campoCliente('Nome').form.reset();
+      campoCliente('CepHint').style.display = 'none';
+      campoCliente('Submit').textContent = '+ Salvar Cliente';
+      campoCliente('Cancelar').hidden = true;
+      campoCliente('Alternativos').hidden = true;
+      campoCliente('Alternativos').open = false;
+      document.getElementById('altCepHint').style.display = 'none';
+    }
+    function editarCliente(id) {
+      const c = state.clientes.find(item => item.id === id);
+      if (!c) return;
+      limparCadastroCliente();
+      clienteEmEdicao = id;
+      campoCliente('Nome').value = c.nome;
+      campoCliente('Whats').value = c.whatsapp || '';
+      campoCliente('Obs').value = c.obs || '';
+      Object.entries(camposEndereco).forEach(([sufixo, chave]) => { campoCliente(sufixo).value = c.endereco?.[chave] || ''; });
+      campoCliente('Submit').textContent = 'Salvar alterações';
+      campoCliente('Cancelar').hidden = false;
+      campoCliente('Alternativos').hidden = false;
+      mostrarAlternativos(c);
+      campoCliente('Nome').focus();
+    }
+    function salvarCliente(e) {
+      e.preventDefault();
+      const atual = state.clientes.find(c => c.id === clienteEmEdicao);
+      const valores = {
+        nome: campoCliente('Nome').value.trim(),
+        whatsapp: campoCliente('Whats').value.replace(/\D/g, ''),
+        obs: campoCliente('Obs').value.trim(),
+        endereco: lerEndereco('cli')
+      };
+      if (!valores.nome) { campoCliente('Nome').focus(); return; }
+      if (valores.endereco.cep && !/^\d{5}-\d{3}$/.test(valores.endereco.cep)) {
+        showToast('Informe um CEP com oito dígitos ou deixe o campo em branco.');
+        campoCliente('Cep').focus();
+        return;
+      }
+      if (atual) Object.assign(atual, valores);
+      else state.clientes.push({ id: Date.now(), ...valores });
+      limparCadastroCliente();
+      saveState();
+      showToast(atual ? 'Cadastro atualizado!' : 'Cliente salva!');
+    }
+    function mostrarAlternativos(c){
+      const lista=document.getElementById('cliListaAlternativos');
+      lista.replaceChildren(...(c.alternativos||[]).map(end=>{
+        const linha=document.createElement('p');
+        linha.append(document.createTextNode(end.rotulo+' — '+textoEndereco(end)+' '));
+        const remover=document.createElement('button');
+        remover.type='button'; remover.className='btn btn-danger-soft btn-sm'; remover.textContent='Remover';
+        remover.onclick=()=>{ if(confirm('Remover este endereço alternativo?')){c.alternativos=c.alternativos.filter(a=>a.id!==end.id); persistState(); mostrarAlternativos(c);} };
+        linha.append(remover); return linha;
+      }));
+    }
+    function adicionarAlternativo(){
+      const c=state.clientes.find(x=>x.id===clienteEmEdicao); if(!c) return;
+      const rotulo=document.getElementById('altRotulo').value.trim(), end=lerEndereco('alt');
+      if(!rotulo||!end.rua){ showToast('Informe um nome para o local e a rua.'); return; }
+      if(end.cep&&!/^\d{5}-\d{3}$/.test(end.cep)){ showToast('Informe um CEP com oito dígitos.'); return; }
+      c.alternativos=c.alternativos||[]; c.alternativos.push({id:Date.now(),rotulo,...end}); persistState();
+      document.getElementById('altRotulo').value=''; Object.keys(camposEndereco).forEach(k=>document.getElementById('alt'+k).value='');
+      document.getElementById('altCepHint').style.display='none'; mostrarAlternativos(c); showToast('Endereço adicionado.');
+    }
+    function listarEnderecosCliente(){
+      const c=state.clientes.find(x=>x.id===Number(document.getElementById('agCliente').value));
+      const op=[]; if(textoEndereco(c?.endereco))op.push(new Option('Principal','principal'));
+      for(const end of c?.alternativos||[])op.push(new Option(end.rotulo,String(end.id)));
+      document.getElementById('agEnderecoSalvo').replaceChildren(...(op.length?op:[new Option('Nenhum endereço salvo','')]));
+    }
+    function usarEnderecoCliente() {
+      const id = Number(document.getElementById('agCliente').value);
+      const c = state.clientes.find(item => item.id === id);
+      const escolha = document.getElementById('agEnderecoSalvo').value;
+      const end = escolha === 'principal' ? c?.endereco : c?.alternativos?.find(x => String(x.id) === escolha);
+      if (!textoEndereco(end)) { showToast('Escolha um endereço salvo ou preencha manualmente.'); return; }
+      Object.entries(camposEndereco).forEach(([sufixo, chave]) => { document.getElementById('dom' + sufixo).value = end[chave] || ''; });
+      document.getElementById('domCepHint').style.display = 'none';
+      showToast('Endereço do cliente copiado. Confira antes de salvar.');
+    }
+
+    function vinculosItem(lista, item) {
+      const ags = state.agendamentos || [];
+      if (lista === 'clientes') return ags.filter(a => a.cliente_id === item.id).length;
+      if (lista === 'saloes') return ags.filter(a => a.parceiro_id === item.id || (a.parceiro_id == null && a.tipo_local === 'salao' && a.local_texto === item.nome)).length;
+      if (lista === 'catalogo') return ags.filter(a => item.tipo === 'servico' ? String(a.servico || '').startsWith(item.nome + ' (') : String(a.extras_texto || '').includes(item.nome)).length;
+      return 0;
+    }
+    function excluirItem(lista, id) {
+      const item = (state[lista] || []).find(i => i.id === id);
+      if (!item) return;
+      const n = vinculosItem(lista, item);
+      if (n > 0) { showToast('Não é possível remover: há ' + n + ' atendimento(s) vinculado(s). Cancele/ajuste-os antes.'); return; }
+      if (!confirm('Remover este cadastro? Esta ação não pode ser desfeita.')) return;
+      state[lista] = state[lista].filter(i => i.id !== id);
+      saveState();
+      showToast("Removido.");
+    }
+
+    function salvarSalao(e) {
+      e.preventDefault();
+      const nome = document.getElementById("salNome").value.trim();
+      const cep = document.getElementById("salCep").value.trim();
+      const rua = document.getElementById("salRua").value.trim();
+      const numero = document.getElementById("salNumero").value.trim();
+      const bairro = document.getElementById("salBairro").value.trim();
+      const cidade = document.getElementById("salCidade").value.trim();
+      const comp = document.getElementById("salComp").value.trim();
+
+      const endCompleto = `${rua}, ${numero} - ${bairro}${cidade ? ", " + cidade : ""}${comp ? " (" + comp + ")" : ""}`;
+
+      state.saloes.push({
+        id: Date.now(),
+        nome,
+        tipo_parceria:document.getElementById("salTipo").value,
+        comissao_pct:Math.min(100,Math.max(0,Number(document.getElementById("salComissaoPct").value)||0)),
+        repasse_fixo:Math.max(0,Number(document.getElementById("salRepasseFixo").value)||0),
+        cep,
+        rua,
+        numero,
+        bairro,
+        cidade,
+        complemento: comp,
+        endereco: endCompleto
+      });
+      e.target.reset();
+      saveState();
+      showToast("Parceiro salvo com endereço completo!");
+    }
+
+    function salvarItemCatalogo(e) {
+      e.preventDefault();
+      const tipo = document.getElementById("catTipo").value;
+      const nome = document.getElementById("catNome").value.trim();
+      const preco = parseFloat(document.getElementById("catPreco").value);
+      const duracao = tipo === "servico" ? Number(document.getElementById("catDuracao").value || 60) : 0;
+      const detalhe = tipo === "produto" ? document.getElementById("catDetalhe").value.trim() : "";
+
+      state.catalogo.push({ id: Date.now(), tipo, nome, preco, duracao, detalhe });
+      e.target.reset();
+      setCatalogoTipo(tipo);
+      saveState();
+      showToast(tipo === "servico" ? "Serviço cadastrado!" : "Produto cadastrado!");
+    }
+
+    function salvarPagamento(e) {
+      e.preventDefault();
+      state.perfil.pix_tipo = document.getElementById("pixTipo").value;
+      state.perfil.pix_chave = document.getElementById("pixChave").value.trim();
+      state.perfil.pix_titular = document.getElementById("pixTitular").value.trim();
+      state.perfil.banco_nome = document.getElementById("bancoNome").value.trim();
+      state.perfil.banco_ag = document.getElementById("bancoAg").value.trim();
+      state.perfil.banco_conta = document.getElementById("bancoConta").value.trim();
+      saveState();
+      showToast("Chave Pix salva!");
+    }
+
+    function uploadFotoPerfil(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) { if (evt.target.result.length > 400000) { showToast("Foto muito grande (máx. ~300 KB)."); return; } state.perfil.foto_url = evt.target.result; saveState(); showToast("Foto atualizada!"); };
+      reader.readAsDataURL(file);
+    }
+
+    function salvarPerfil(e) {
+      e.preventDefault();
+      state.perfil.nome = document.getElementById("perfNome").value.trim() || "Profissional";
+      state.perfil.profissao = document.getElementById("perfProfissao").value;
+      state.perfil.studio = document.getElementById("perfStudio").value.trim() || "Sua agenda e lucro na palma da mão";
+      state.perfil.hora_inicio = document.getElementById("perfInicio").value || "08:00";
+      state.perfil.hora_fim = document.getElementById("perfFim").value || "19:00";
+      saveState();
+      showToast("Perfil e expediente salvos!");
+    }
+
+    function salvarAgendamento(e) {
+      e.preventDefault();
+      const tipoLocal = document.getElementById("agTipoLocal").value;
+      let localTexto = "";
+      let enderecoRota = "";
+
+      if (tipoLocal === "salao") {
+        const salaoId = Number(document.getElementById("agSalao").value);
+        const salaoObj = state.saloes.find(s => s.id === salaoId);
+        localTexto = salaoObj ? salaoObj.nome : "Salão Parceiro";
+        enderecoRota = salaoObj ? salaoObj.endereco : "";
+      } else {
+        const endStr = textoEndereco(lerEndereco('dom')) || 'Endereço não informado';
+        localTexto = `Domicílio: ${endStr}`;
+        enderecoRota = endStr;
+      }
+
+      const extrasMarcados = Array.from(document.querySelectorAll("#agProdutosCheckboxes input[type='checkbox']:checked")).map(cb => cb.value);
+      const extrasTexto = extrasMarcados.length ? `+ ${extrasMarcados.join(", ")}` : "";
+
+      const dataAg = document.getElementById("agData").value;
+      const ini=document.getElementById('agHora').value, fim=document.getElementById('agHoraFim').value;
+      const intervalo = Number(document.getElementById('agIntervalo').value);
+      if(temConflito(dataAg,ini,fim,null,intervalo))return alert('Horário indisponível: há conflito com outro atendimento ou com o tempo reservado para deslocamento.');
+      const preco = precificarAtendimento();
+      if (preco.taxa === null) return alert('Distância acima de 20 km: informe a taxa combinada, mesmo que seja zero.');
+      const total=preco.total,pct=Number(document.getElementById('agSinalPct').value),pago=document.getElementById('agStatus').value==='pago'?total:Number(document.getElementById('agSinalPago').value);
+      if(!Number.isFinite(total)||total<=0||!Number.isFinite(pago)||pago<0||pago>total||pct<0||pct>100)return alert('Revise os valores do serviço e do sinal.');
+      state.agendamentos.push({
+        id: Date.now(),
+        cliente_id: Number(document.getElementById("agCliente").value),
+        data: dataAg,
+        hora: `${document.getElementById("agHora").value} - ${document.getElementById("agHoraFim").value}`,
+        servico: document.getElementById("agServico").value,
+        extras_texto: extrasTexto,
+        valor: total, valor_base: preco.base, taxa_deslocamento: preco.taxa, distancia_km: preco.km, origem_tipo:document.getElementById("rotaOrigem").value, origem_endereco:rotaCalculada?.origem||"", tempo_viagem_min:rotaCalculada?.minutos??null,
+        status: pago>=total?'pago':'pendente',
+        recebido:pago, sinal_pct:pct, sinal_exigido:Math.round(total*pct)/100,
+        prazo_horas:Number(document.getElementById('agPrazo').value)||24,
+        deslocamento:Number(document.getElementById('agDeslocamento').value)||0,
+        insumos:Number(document.getElementById('agInsumos').value)||0,
+        comissao:Number(document.getElementById('agComissao').value)||0,
+        intervalo,
+        historico:pago>0?[{data:new Date().toISOString(),valor:pago}]:[],
+        tipo_local: tipoLocal,
+        local_texto: localTexto,
+        endereco_rota: enderecoRota
+      });
+
+      selectedDate = dataAg;
+      closeModal("modalAgendamento");
+      saveState();
+      showToast("Atendimento agendado!");
+    }
+
+    function salvarDespesa(e) {
+      e.preventDefault();
+      state.despesas.push({
+        id: Date.now(),
+        descricao: document.getElementById("despDesc").value.trim(),
+        categoria: document.getElementById("despCat").value,
+        valor: parseFloat(document.getElementById("despValor").value),
+        data: document.getElementById("despData").value
+      });
+      e.target.reset();
+      closeModal("modalDespesa");
+      saveState();
+      showToast("Despesa salva!");
+    }
+
+    function filterAgenda(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll("#agendaListBox .pill-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderAgenda();
+    }
+
+    function confirmarWhatsApp(agId) {
+      const ag = state.agendamentos.find(a => a.id === agId);
+      const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente", whatsapp: "" };
+      const texto = `Oi ${cli.nome}! Confirmando seu horário de *${ag.servico}*${ag.extras_texto ? " (" + ag.extras_texto + ")" : ""} dia *${formatDateBR(ag.data)} (${ag.hora})* em *${ag.local_texto}*. Te espero!`;
+      window.open(`https://wa.me/${cli.whatsapp ? "55" + cli.whatsapp : ""}?text=${encodeURIComponent(texto)}`, "_blank");
+    }
+
+    function abrirCobranca(agId) {
+      const ag = state.agendamentos.find(a => a.id === agId);
+      const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente", whatsapp: "" };
+      const chave = state.perfil.pix_chave || "Configure sua chave Pix no Menu";
+      const titular = state.perfil.pix_titular ? ` (${state.perfil.pix_titular})` : "";
+
+      document.getElementById("cobrancaResumo").innerHTML = `<strong>Cliente:</strong> ${escAgenda(cli.nome)}<br/><strong>Serviço:</strong> ${escAgenda(ag.servico)} ${escAgenda(ag.extras_texto || "")}<br/><strong>Valor:</strong> <span style="color:var(--green); font-weight:800;">${formatBRL(ag.valor)}</span>`;
+      document.getElementById("pixPayload").textContent = `${chave}${titular}`;
+
+      document.getElementById("btnEnviarCobrancaWhats").onclick = () => {
+        const msg = `Oi ${cli.nome}! Segue o Pix para pagamento de *${ag.servico}* (${formatBRL(ag.valor)}):
+
+*Chave Pix:* ${chave}${titular}`;
+        window.open(`https://wa.me/${cli.whatsapp ? "55" + cli.whatsapp : ""}?text=${encodeURIComponent(msg)}`, "_blank");
+      };
+
+      document.getElementById("btnConfirmarRecebimento").onclick = () => {
+        ag.recebido=Number(ag.valor);ag.status = "pago";
+        closeModal("modalCobranca");
+        saveState();
+        showToast("Pago!");
+      };
+      openModal("modalCobranca");
+    }
+
+    function copiarPix() {
+      navigator.clipboard.writeText(state.perfil.pix_chave || document.getElementById("pixPayload").textContent);
+      showToast("Chave Pix copiada!");
+    }
+
+    function renderPerfilUI() {
+      const inicial = (state.perfil.nome || "M").charAt(0).toUpperCase();
+      const avatarHTML = state.perfil.foto_url ? `<img src="${state.perfil.foto_url}" alt="Perfil" />` : inicial;
+      document.getElementById("headerAvatar").innerHTML = avatarHTML;
+      document.getElementById("drawerAvatar").innerHTML = avatarHTML;
+      document.getElementById("perfilPreview").innerHTML = avatarHTML;
+      document.getElementById("headerStudioName").textContent = state.perfil.studio || "Sua agenda e lucro na palma da mão";
+      document.getElementById("drawerUserName").textContent = state.perfil.nome || "Minha conta";
+      document.getElementById("drawerStudioSub").textContent = state.perfil.pix_chave ? `Pix: ${state.perfil.pix_chave}` : "Configure seu Pix";
+      document.getElementById("perfNome").value = state.perfil.nome;
+      document.getElementById("perfProfissao").value = state.perfil.profissao || "beleza";
+      document.getElementById("perfStudio").value = state.perfil.studio;
+      document.getElementById("perfInicio").value = state.perfil.hora_inicio;
+      document.getElementById("perfFim").value = state.perfil.hora_fim;
+      document.getElementById("pixTipo").value = state.perfil.pix_tipo;
+      document.getElementById("pixChave").value = state.perfil.pix_chave;
+      document.getElementById("pixTitular").value = state.perfil.pix_titular;
+      document.getElementById("bancoNome").value = state.perfil.banco_nome;
+      document.getElementById("bancoAg").value = state.perfil.banco_ag;
+      document.getElementById("bancoConta").value = state.perfil.banco_conta;
+    }
+
+    function renderAgenda() {
+      const list = state.agendamentos.filter(a => currentFilter === 'todos' || (currentFilter === 'cancelado' ? a.cancelado : !a.cancelado && (currentFilter === 'pago' ? getBalance(a)<0.01 : getBalance(a)>=0.01))).sort((a,b) => a.data.localeCompare(b.data) || a.hora.localeCompare(b.hora));
+      document.getElementById("agendaList").innerHTML = list.length ? list.map(ag => renderApptCard(ag)).join("") : `<div class="empty-state">Nenhum atendimento encontrado.</div>`;
+    }
+
+    function renderSubmenus() {
+      const listaClientes = document.getElementById('clientesList');
+      listaClientes.replaceChildren(...state.clientes.map(c => {
+        const item = document.createElement('div'); item.className = 'list-item';
+        const info = document.createElement('div');
+        const nome = document.createElement('strong'); nome.textContent = c.nome; info.append(nome);
+        const meta = document.createElement('div'); meta.style.cssText = 'font-size:12px;color:var(--muted)';
+        meta.textContent = 'Whats: ' + (c.whatsapp || '—') + (c.obs ? ' • ' + c.obs : ''); info.append(meta);
+        const endereco = textoEndereco(c.endereco);
+        if (endereco) { const linha = document.createElement('div'); linha.style.cssText = meta.style.cssText; linha.textContent = endereco; info.append(linha); }
+        const acoes = document.createElement('div'); acoes.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+        const editar = document.createElement('button'); editar.type = 'button'; editar.className = 'btn btn-outline btn-sm'; editar.textContent = 'Editar'; editar.onclick = () => editarCliente(c.id);
+        const excluir = document.createElement('button'); excluir.type = 'button'; excluir.className = 'btn btn-danger-soft btn-sm'; excluir.textContent = 'Excluir'; excluir.onclick = () => excluirItem('clientes', c.id);
+        acoes.append(editar, excluir); item.append(info, acoes); return item;
+      }));
+
+      document.getElementById("saloesList").innerHTML = state.saloes.map(s => `
+        <div class="list-item">
+          <div>
+            <strong>${escAgenda(s.nome)}</strong>
+            <div style="font-size:12px; color:var(--muted);">${escAgenda(s.endereco)}</div>
+            ${s.cep ? `<div style="font-size:11px; color:var(--blue); margin-top:2px;">CEP: ${escAgenda(s.cep)}</div>` : ""}
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="abrirRotaMaps('${escAgenda(String(s.endereco).replace(/['\\]/g, ""))}')">📍</button>
+            <button class="btn btn-danger-soft btn-sm" onclick="excluirItem('saloes', ${s.id})">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      const itensCat = state.catalogo.filter(i => catalogoFilter === "todos" || i.tipo === catalogoFilter);
+      document.getElementById("produtosList").innerHTML = itensCat.map(p => `
+        <div class="list-item">
+          <div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong>${escAgenda(p.nome)}</strong>
+              <span class="${p.tipo === "servico" ? "badge-serv" : "badge-prod"}">${p.tipo === "servico" ? "Serviço" : "Produto"}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;">
+              ${formatBRL(p.preco)} ${p.tipo === "servico" ? `• ${p.duracao} min` : (p.detalhe ? `• ${escAgenda(p.detalhe)}` : "")}
+            </div>
+          </div>
+          <button class="btn btn-danger-soft btn-sm" onclick="excluirItem('catalogo', ${p.id})">✕</button>
+        </div>
+      `).join("") || `<div class="empty-state">Nenhum item nesta categoria.</div>`;
+    }
+
+    function renderDespesas() {
+      document.getElementById("despesasList").innerHTML = state.despesas.map(d => `<div class="list-item"><div><strong>${escAgenda(d.descricao)}</strong><div style="font-size:12px; color:var(--muted);">${formatDateBR(d.data)} • ${escAgenda(d.categoria)}</div></div><strong style="color:var(--red);">- ${formatBRL(d.valor)}</strong></div>`).join("");
+    }
+
+    function renderRelatorioParceiros(){
+      const el=document.getElementById('relParceiros');if(!el)return;
+      const itens=state.saloes.map(p=>{
+        const ags=state.agendamentos.filter(a=>!a.cancelado&&a.tipo_local==='salao'&&(a.local_texto===p.nome));
+        const bruto=ags.reduce((v,a)=>v+(Number(a.valor)||0),0);
+        const repasse=ags.reduce((v,a)=>v+(Number(a.valor)||0)*(Number(p.comissao_pct)||0)/100+(Number(p.repasse_fixo)||0),0);
+        return {p,quant:ags.length,bruto,repasse};
+      }).filter(x=>x.quant);
+      el.replaceChildren();
+      if(!itens.length){el.textContent='Ainda não há atendimentos vinculados a parceiros.';return;}
+      itens.forEach(x=>{const row=document.createElement('div');row.style.padding='8px 0';row.style.borderBottom='1px solid #e2e8f0';
+        const nome=document.createElement('strong');nome.textContent=x.p.nome;row.append(nome);
+        const detalhe=document.createElement('div');detalhe.textContent=x.quant+' atendimento(s) • Receita '+formatBRL(x.bruto)+' • Repasse estimado '+formatBRL(x.repasse);row.append(detalhe);el.append(row);});
+    }
+    function renderKPIs() {
+      renderRelatorioParceiros();
+      const ativos=state.agendamentos.filter(a=>!a.cancelado);
+      const recebido=state.agendamentos.reduce((s,a)=>s+getPaid(a),0);
+      const receber=ativos.reduce((s,a)=>s+getBalance(a),0);
+      const despesas = state.despesas.reduce((s, d) => s + Number(d.valor), 0);
+      const lucro = recebido - despesas;
+
+      document.getElementById("kpiRecebido").textContent = formatBRL(recebido);
+      document.getElementById("kpiReceber").textContent = formatBRL(receber);
+      document.getElementById("kpiLucro").textContent = formatBRL(lucro);
+      document.getElementById("totalDespesasCard").textContent = formatBRL(despesas);
+      document.getElementById("relRecebido").textContent = formatBRL(recebido);
+      document.getElementById("relReceber").textContent = formatBRL(receber);
+      document.getElementById("relDespesas").textContent = formatBRL(despesas);
+      document.getElementById("relLucro").textContent = formatBRL(lucro);
+      const custos=ativos.reduce((s,a)=>s+(Number(a.deslocamento)||0)+(Number(a.insumos)||0)+(Number(a.comissao)||0),0);
+      const ticket=ativos.length?ativos.reduce((s,a)=>s+Number(a.valor||0),0)/ativos.length:0;
+      const aguardando=ativos.filter(a=>getPaid(a)<(Number(a.sinal_exigido)||0)).length;
+      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Indicadores ilustrativos. Custos diretos não são descontados novamente das despesas; evite lançar o mesmo gasto duas vezes.</small>`;
+    }
+
+    function exportCSV() {
+      const rows = [["Tipo", "Data", "Descricao", "Extras", "Local/Cat", "Status", "Valor"]];
+      state.agendamentos.forEach(a => {
+        const cli = state.clientes.find(c => c.id === a.cliente_id)?.nome || "Cliente";
+        rows.push(["Receita", a.data, `${cli} - ${a.servico}`, a.extras_texto || "", a.local_texto, a.status, Number(a.valor).toFixed(2)]);
+      });
+      state.despesas.forEach(d => rows.push(["Despesa", d.data, d.descricao, "", d.categoria, "pago", (-Number(d.valor)).toFixed(2)]));
+      const csv = "\uFEFF" + rows.map(r => r.map(v => { const t=String(v??""); const safe=/^[\s]*[=+@-]/.test(t)?String.fromCharCode(39)+t:t; return String.fromCharCode(34)+safe.replace(/"/g, String.fromCharCode(34,34))+String.fromCharCode(34); }).join(";")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "relatorio_w_make_pro.csv";
+      a.click();
+    }
+
+    function exportBackupJSON() {
+      if (!confirm("Exportar dados de demonstração? O arquivo pode conter informações digitadas. Guarde-o em local seguro.")) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, (k, v) => (k.startsWith("_") || /api[_-]?key|token|secret|authorization|senha|password/i.test(k)) ? undefined : v, 2)], { type: "application/json" }));
+      a.download = "backup_w_make_pro.json";
+      a.click();
+    }
+
+    function renderAll() {
+      renderPerfilUI();
+      renderKPIs();
+      renderCalendar();
+      renderExplodedDay();
+      renderAgenda();
+      renderSubmenus();
+      renderDespesas();
+    }
+
+
+let rotaCalculada=null;
+function rotaAnterior(){const d=document.getElementById('agData').value,h=document.getElementById('agHora').value||'23:59';return state.agendamentos.filter(a=>!a.cancelado&&a.data===d&&a.endereco_rota&&(a.hora||'').split('-')[1]?.trim()<=h).sort((a,b)=>(b.hora||'').localeCompare(a.hora||''))[0]||null;}
+function rotaMudarOrigem(){const sel=document.getElementById('rotaOrigem'),a=rotaAnterior(),op=sel.querySelector('[value="anterior"]');op.disabled=!a;op.textContent=a?'Atendimento anterior ('+a.hora+')':'Atendimento anterior (indisponível)';if(sel.value==='anterior'&&!a)sel.value='gps';document.getElementById('rotaEnderecoWrap').style.display=['principal','outro'].includes(sel.value)?'block':'none';rotaCalculada=null;}
+async function rotaGeocodificar(end,key){const u='https://api.openrouteservice.org/geocode/search?api_key='+encodeURIComponent(key)+'&text='+encodeURIComponent(end+', Brasil')+'&size=1';const r=await fetch(u);if(!r.ok)throw Error('Geocodificação falhou: HTTP '+r.status);const j=await r.json(),c=j.features?.[0]?.geometry?.coordinates;if(!c)throw Error('Endereço não encontrado: '+end);return c;}
+async function rotaGPS(){return new Promise((ok,fail)=>{if(!navigator.geolocation)return fail(Error('GPS indisponível'));navigator.geolocation.getCurrentPosition(p=>ok([p.coords.longitude,p.coords.latitude]),()=>fail(Error('Localização não autorizada ou indisponível')),{timeout:12000,enableHighAccuracy:true});});}
+async function rotaCalcular(){ if (!confirm("O cálculo consulta serviço externo e envia endereços para a API. Use somente dados fictícios. Continuar?")) return;const msg=document.getElementById('rotaMensagem'),key=document.getElementById('rotaApiKey').value.trim();if(document.getElementById('agTipoLocal').value!=='domicilio')return msg.textContent='Selecione atendimento domiciliar.';if(!key)return msg.textContent='Informe uma chave OpenRouteService ou preencha os km manualmente.';const dest=textoEndereco(lerEndereco('dom'));if(!dest||!lerEndereco('dom').cidade)return msg.textContent='Preencha o endereço completo da cliente.';const tipo=document.getElementById('rotaOrigem').value;try{msg.textContent='Calculando rota...';let origem='',coord;if(tipo==='gps'){coord=await rotaGPS();origem='GPS: '+coord[1].toFixed(5)+','+coord[0].toFixed(5);}else if(tipo==='anterior'){origem=rotaAnterior()?.endereco_rota||'';}else origem=document.getElementById('rotaEndereco').value.trim();if(!coord&&!origem)throw Error('Informe a origem.');if(!coord)coord=await rotaGeocodificar(origem,key);const fim=await rotaGeocodificar(dest,key);const url='https://api.openrouteservice.org/v2/directions/driving-car?start='+coord.join(',')+'&end='+fim.join(',');const r=await fetch(url,{headers:{Authorization:key}});if(!r.ok)throw Error('Serviço de rotas: HTTP '+r.status);const j=await r.json(),v=j.features?.[0]?.properties?.summary;if(!v||!Number.isFinite(v.distance)||!Number.isFinite(v.duration))throw Error('Rota não encontrada.');const km=Math.round(v.distance/100)/10,minutos=Math.ceil(v.duration/60);document.getElementById('agDistancia').value=km.toFixed(1);rotaCalculada={origem,km,minutos};atualizarPreviaSinal();msg.textContent='✅ '+km.toFixed(1).replace('.',',')+' km, aproximadamente '+minutos+' minutos. Taxa e sinal recalculados.';}catch(e){rotaCalculada=null;msg.textContent='⚠️ '+e.message+'. Você pode informar a distância manualmente.';}}
+function rotaAbrirMapa(){const dest=textoEndereco(lerEndereco('dom'));if(!dest)return alert('Informe o endereço de destino.');const tipo=document.getElementById('rotaOrigem').value;const origem=tipo==='gps'?'':tipo==='anterior'?(rotaAnterior()?.endereco_rota||''):document.getElementById('rotaEndereco').value.trim();window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving'+(origem?'&origin='+encodeURIComponent(origem):''),'_blank','noopener,noreferrer');}
+    renderAll();
+  
+</script>
+  <script>
+/* WR Rotina+ — camada autenticada (Supabase Auth + RLS). Somente a chave PUBLISHABLE é usada aqui. */
+const SUPABASE_URL = 'https://bkgvjuiadxgzjalfjvez.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t';
+const byId = id => document.getElementById(id);
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+
+let user = null, licenca = null, isAdmin = false, loading = false, syncing = false, dirty = false, syncTimer = null, recoveryMode = false;
+let snap = novoSnap();
+function novoSnap() { return { clients: new Map(), partners: new Map(), services: new Map(), appointments: new Map(), expenses: new Map(), perfil: '' }; }
+
+/* ---------- Tela de acesso ---------- */
+function gateMsg(t, err) { const m = byId('authMsg'); m.textContent = t || ''; m.style.color = err ? '#B91C1C' : '#166534'; }
+function showGate(mode) {
+  byId('authGate').hidden = false;
+  ['entrar', 'criar', 'recuperar', 'nova'].forEach(k => { byId('f_' + k).hidden = k !== mode; const t = byId('tab_' + k); if (t) t.classList.toggle('active', k === mode); });
+  byId('authTabs').hidden = mode === 'nova';
+  gateMsg('');
+}
+function hideGate() { byId('authGate').hidden = true; }
+
+async function authEntrar(e) {
+  e.preventDefault();
+  gateMsg('Entrando...');
+  const { error } = await sb.auth.signInWithPassword({ email: byId('aeEmail').value.trim(), password: byId('aeSenha').value });
+  byId('aeSenha').value = '';
+  if (error) gateMsg('E-mail ou senha inválidos, ou e-mail ainda não confirmado.', true);
+}
+async function authCriar(e) {
+  e.preventDefault();
+  const senha = byId('acSenha').value;
+  if (senha.length < 8) return gateMsg('A senha precisa ter ao menos 8 caracteres.', true);
+  if (!byId('acAceite').checked) return gateMsg('É necessário aceitar o aviso para continuar.', true);
+  gateMsg('Criando conta...');
+  const { data, error } = await sb.auth.signUp({ email: byId('acEmail').value.trim(), password: senha, options: { data: { nome: byId('acNome').value.trim() }, emailRedirectTo: location.origin + location.pathname } });
+  byId('acSenha').value = '';
+  if (error) return gateMsg('Não foi possível criar a conta: ' + error.message, true);
+  if (!data.session) gateMsg('Conta criada. Se pedido, confirme o e-mail e depois entre. A licença é liberada pelo administrador.');
+}
+async function authRecuperar(e) {
+  e.preventDefault();
+  const { error } = await sb.auth.resetPasswordForEmail(byId('arEmail').value.trim(), { redirectTo: location.origin + location.pathname });
+  if (error && /rate|seconds/i.test(error.message)) return gateMsg('Aguarde um momento antes de pedir outro link.', true);
+  gateMsg('Se o e-mail estiver cadastrado, enviaremos um link de recuperação.');
+}
+async function authNova(e) {
+  e.preventDefault();
+  const senha = byId('anSenha').value;
+  if (senha.length < 8) return gateMsg('A senha precisa ter ao menos 8 caracteres.', true);
+  const { data, error } = await sb.auth.updateUser({ password: senha });
+  byId('anSenha').value = '';
+  if (error) return gateMsg('Não foi possível salvar: ' + error.message, true);
+  recoveryMode = false;
+  history.replaceState(null, '', location.pathname);
+  await onSignedIn(data.user);
+  showToast('Senha atualizada.');
+}
+async function sair() { await sb.auth.signOut(); }
+
+sb.auth.onAuthStateChange((ev, session) => {
+  if (ev === 'PASSWORD_RECOVERY') { recoveryMode = true; showGate('nova'); return; }
+  if (ev === 'SIGNED_OUT') { setTimeout(onSignedOut, 0); return; }
+  if (session && !recoveryMode && ['SIGNED_IN', 'INITIAL_SESSION', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(ev)) {
+    if (!user || user.id !== session.user.id) setTimeout(() => onSignedIn(session.user), 0);
+  }
+  if (ev === 'INITIAL_SESSION' && !session) showGate('entrar');
+});
+
+async function onSignedIn(u) {
+  user = u;
+  hideGate();
+  await refreshLicenca();
+  await loadAll();
+  if (isAdmin) adminCarregar();
+}
+function onSignedOut() {
+  clearTimeout(syncTimer);
+  user = null; licenca = null; isAdmin = false; snap = novoSnap();
+  state = emptyState();
+  byId('adminCard').hidden = true;
+  renderAll();
+  showGate('entrar');
+}
+
+/* ---------- Licença (UI; a barreira real é a RLS no banco) ---------- */
+function licencaOk() {
+  if (!licenca) return false;
+  const now = Date.now();
+  return licenca.status === 'ativo' && !licenca.data_revogacao && now >= Date.parse(licenca.data_inicio) && now < Date.parse(licenca.data_vencimento);
+}
+async function refreshLicenca() {
+  const [l, a] = await Promise.all([sb.from('trial_access').select('*').eq('user_id', user.id).maybeSingle(), sb.rpc('is_admin')]);
+  licenca = l.data || null;
+  isAdmin = a.data === true;
+  const b = byId('licBanner'), c = byId('licInfo');
+  let txt, ok = licencaOk();
+  if (ok) {
+    const dias = Math.max(0, Math.ceil((Date.parse(licenca.data_vencimento) - Date.now()) / 86400000));
+    txt = '✅ Licença de teste ativa até ' + new Date(licenca.data_vencimento).toLocaleDateString('pt-BR') + ' (' + dias + ' dia(s)). Seus dados são salvos na sua conta.';
+  } else if (!licenca) txt = '⛔ Sua conta ainda não tem licença de teste. Você pode ver o app, mas não salvar dados. Solicite liberação ao administrador.';
+  else if (licenca.status === 'revogado' || licenca.data_revogacao) txt = '⛔ Sua licença foi revogada. Modo somente leitura.';
+  else txt = '⛔ Sua licença de teste venceu em ' + new Date(licenca.data_vencimento).toLocaleDateString('pt-BR') + '. Modo somente leitura; peça renovação ao administrador.';
+  [b, c].forEach(el => { if (!el) return; el.textContent = txt; el.classList.toggle('lic-ok', ok); el.classList.toggle('lic-bad', !ok); });
+}
+
+/* ---------- Carga ---------- */
+function emptyArr(r) { if (r.error) throw r.error; return r.data || []; }
+async function loadAll() {
+  loading = true;
+  try {
+    const [pf, cl, pa, sv, ap, ex] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      sb.from('clients').select('*').order('created_at'),
+      sb.from('partners').select('*').order('created_at'),
+      sb.from('services').select('*').order('created_at'),
+      sb.from('appointments').select('*').order('data').order('hora_inicio'),
+      sb.from('expenses').select('*').order('data')
+    ]);
+    if (pf.error) throw pf.error;
+    const s = emptyState();
+    const p = pf.data || {};
+    Object.assign(s.perfil, {
+      profissao: p.profissao || 'beleza', nome: p.nome || '', studio: p.studio || '', whats: p.whatsapp || '', foto_url: p.foto_url || '',
+      pix_tipo: p.pix_tipo || 'Celular', pix_chave: p.pix_chave || '', pix_titular: p.pix_titular || '', banco_nome: p.banco_nome || '', banco_ag: p.banco_ag || '', banco_conta: p.banco_conta || '',
+      hora_inicio: (p.hora_inicio || '08:00').slice(0, 5), hora_fim: (p.hora_fim || '19:00').slice(0, 5)
+    });
+    if (Array.isArray(p.faixas_domicilio) && p.faixas_domicilio.length === 3) s.faixasDomicilio = p.faixas_domicilio.map(Number);
+    let n = 1; const cmap = new Map(), pmap = new Map();
+    s.clientes = emptyArr(cl).map(r => { const id = n++; cmap.set(r.id, id); return { id, _u: r.id, nome: r.nome, whatsapp: r.whatsapp || '', obs: r.obs || '', endereco: r.endereco || {}, alternativos: r.alternativos || [] }; });
+    s.saloes = emptyArr(pa).map(r => {
+      const id = n++; pmap.set(r.id, id);
+      const endereco = `${r.rua || ''}, ${r.numero || ''} - ${r.bairro || ''}${r.cidade ? ', ' + r.cidade : ''}${r.complemento ? ' (' + r.complemento + ')' : ''}`;
+      return { id, _u: r.id, nome: r.nome, tipo_parceria: r.tipo_parceria, comissao_pct: Number(r.comissao_pct), repasse_fixo: Number(r.repasse_fixo), cep: r.cep || '', rua: r.rua || '', numero: r.numero || '', bairro: r.bairro || '', cidade: r.cidade || '', complemento: r.complemento || '', endereco };
+    });
+    s.catalogo = emptyArr(sv).map(r => ({ id: n++, _u: r.id, tipo: r.tipo, nome: r.nome, preco: Number(r.preco), duracao: r.duracao_min, detalhe: r.detalhe || '' }));
+    s.agendamentos = emptyArr(ap).map(r => ({
+      id: n++, _u: r.id, cliente_id: cmap.get(r.client_id), parceiro_id: pmap.get(r.partner_id),
+      data: r.data, hora: r.hora_inicio.slice(0, 5) + ' - ' + r.hora_fim.slice(0, 5), servico: r.servico, extras_texto: r.extras_texto || '',
+      valor: Number(r.valor), valor_base: r.valor_base, taxa_deslocamento: Number(r.taxa_deslocamento), distancia_km: r.distancia_km, origem_tipo: r.origem_tipo, tempo_viagem_min: r.tempo_viagem_min,
+      status: r.status, recebido: Number(r.recebido), sinal_pct: Number(r.sinal_pct), sinal_exigido: Number(r.sinal_exigido), prazo_horas: r.prazo_horas,
+      deslocamento: Number(r.deslocamento), insumos: Number(r.insumos), comissao: Number(r.comissao), intervalo: r.intervalo_min,
+      tipo_local: r.tipo_local, local_texto: r.local_texto || '', endereco_rota: r.endereco_rota || '', cancelado: r.cancelado, historico: r.historico || [], _pagSync: (r.historico || []).length
+    }));
+    s.despesas = emptyArr(ex).map(r => ({ id: n++, _u: r.id, descricao: r.descricao, categoria: r.categoria, valor: Number(r.valor), data: r.data }));
+    state = s;
+    const rows = buildRows();
+    snap = novoSnap();
+    ['clients', 'partners', 'services', 'appointments', 'expenses'].forEach(t => rows[t].forEach(r => snap[t].set(r.id, JSON.stringify(r))));
+    snap.perfil = JSON.stringify(perfilRow());
+  } catch (e) {
+    showToast('Falha ao carregar dados: ' + (e.message || e));
+  } finally { loading = false; }
+  selectedDate = todayISO;
+  renderAll();
+}
+
+/* ---------- Gravação (diff → upsert/delete) ---------- */
+const num = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
+function perfilRow() {
+  const p = state.perfil;
+  return { nome: p.nome || null, studio: p.studio || null, profissao: p.profissao || 'beleza', whatsapp: p.whats || null, foto_url: p.foto_url || null, pix_tipo: p.pix_tipo || null, pix_chave: p.pix_chave || null, pix_titular: p.pix_titular || null, banco_nome: p.banco_nome || null, banco_ag: p.banco_ag || null, banco_conta: p.banco_conta || null, hora_inicio: p.hora_inicio || '08:00', hora_fim: p.hora_fim || '19:00', faixas_domicilio: (state.faixasDomicilio || [0, 15, 30]).map(Number) };
+}
+function buildRows() {
+  ['clientes', 'saloes', 'catalogo', 'agendamentos', 'despesas'].forEach(k => state[k].forEach(x => { if (!x._u) x._u = crypto.randomUUID(); }));
+  const uid = user.id, cu = new Map(state.clientes.map(c => [c.id, c._u]));
+  return {
+    clients: state.clientes.map(c => ({ id: c._u, user_id: uid, nome: c.nome, whatsapp: c.whatsapp || null, obs: c.obs || null, endereco: c.endereco || {}, alternativos: c.alternativos || [] })),
+    partners: state.saloes.map(p => ({ id: p._u, user_id: uid, nome: p.nome, tipo_parceria: p.tipo_parceria || 'estabelecimento', comissao_pct: num(p.comissao_pct), repasse_fixo: num(p.repasse_fixo), cep: p.cep || null, rua: p.rua || null, numero: p.numero || null, bairro: p.bairro || null, cidade: p.cidade || null, complemento: p.complemento || null })),
+    services: state.catalogo.map(s => ({ id: s._u, user_id: uid, tipo: s.tipo, nome: s.nome, preco: num(s.preco), duracao_min: num(s.duracao), detalhe: s.detalhe || null })),
+    appointments: state.agendamentos.map(a => {
+      const [i, f] = String(a.hora || '').split('-').map(x => x.trim());
+      const par = a.tipo_local === 'salao' ? state.saloes.find(x => x.nome === a.local_texto) : null;
+      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: a.status === 'pago' ? 'pago' : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
+    }),
+    expenses: state.despesas.map(d => ({ id: d._u, user_id: uid, descricao: d.descricao, categoria: d.categoria, valor: num(d.valor), data: d.data }))
+  };
+}
+async function upsertTab(t, list, cur) {
+  const ch = list.filter(r => snap[t].get(r.id) !== cur.get(r.id));
+  if (!ch.length) return;
+  const { error } = await sb.from(t).upsert(ch, { onConflict: 'id' });
+  if (error) throw error;
+  ch.forEach(r => snap[t].set(r.id, cur.get(r.id)));
+}
+async function deleteTab(t, cur) {
+  const gone = [...snap[t].keys()].filter(id => !cur.has(id));
+  if (!gone.length) return;
+  const { error } = await sb.from(t).delete().in('id', gone);
+  if (error) throw error;
+  gone.forEach(id => snap[t].delete(id));
+}
+async function syncPayments() {
+  for (const a of state.agendamentos) {
+    const h = a.historico || [], done = a._pagSync ?? 0;
+    if (h.length <= done) continue;
+    const ins = h.slice(done).map((x, k) => ({ user_id: user.id, appointment_id: a._u, valor: num(x.valor), tipo: (done + k === 0 && num(a.recebido) < num(a.valor)) ? 'sinal' : 'pagamento' })).filter(r => r.valor > 0);
+    if (ins.length) { const { error } = await sb.from('payments_demo').insert(ins); if (error) throw error; }
+    a._pagSync = h.length;
+  }
+}
+async function doSync() {
+  const rows = buildRows(), cur = {};
+  ['clients', 'partners', 'services', 'appointments', 'expenses'].forEach(t => { cur[t] = new Map(rows[t].map(r => [r.id, JSON.stringify(r)])); });
+  for (const t of ['clients', 'partners', 'services']) await upsertTab(t, rows[t], cur[t]);
+  await deleteTab('appointments', cur.appointments);
+  await upsertTab('appointments', rows.appointments, cur.appointments);
+  for (const t of ['clients', 'partners', 'services']) await deleteTab(t, cur[t]);
+  await upsertTab('expenses', rows.expenses, cur.expenses);
+  await deleteTab('expenses', cur.expenses);
+  await syncPayments();
+  const pr = JSON.stringify(perfilRow());
+  if (pr !== snap.perfil) { const { error } = await sb.from('profiles').update(JSON.parse(pr)).eq('id', user.id); if (error) throw error; snap.perfil = pr; }
+}
+function scheduleSync() {
+  if (!user || loading) return;
+  if (!licencaOk()) { showToast('Licença inválida: alterações não são salvas.'); loadAll(); return; }
+  dirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(runSync, 300);
+}
+async function runSync() {
+  if (syncing) { dirty = true; return; }
+  syncing = true;
+  try { do { dirty = false; await doSync(); } while (dirty); }
+  catch (e) { await handleSyncError(e); }
+  finally { syncing = false; }
+}
+async function handleSyncError(e) {
+  const msg = String(e && e.message || e);
+  if (e && (e.status === 401 || /JWT|not authenticated|session/i.test(msg))) { showToast('Sessão encerrada. Entre novamente.'); await sb.auth.signOut(); return; }
+  if (e && (e.code === '42501' || /row-level security|permission denied/i.test(msg))) { showToast('Operação bloqueada: licença inválida ou sem permissão.'); await refreshLicenca(); await loadAll(); return; }
+  showToast('Falha ao salvar: ' + msg);
+  await loadAll();
+}
+
+/* ---------- Administração de licenças (só admins; protegido por RPC no banco) ---------- */
+async function adminCarregar() {
+  const card = byId('adminCard'); card.hidden = false;
+  const box = byId('adminList'); box.replaceChildren();
+  const { data, error } = await sb.rpc('admin_listar_usuarios');
+  if (error) { box.textContent = 'Sem permissão ou erro: ' + error.message; return; }
+  (data || []).forEach(u => {
+    const row = document.createElement('div'); row.className = 'adm-row';
+    const t = document.createElement('div');
+    const venc = u.data_vencimento ? new Date(u.data_vencimento).toLocaleDateString('pt-BR') : '—';
+    t.textContent = (u.nome || '(sem nome)') + ' · ' + u.email + ' · ' + (u.status || 'sem licença') + ' · vence ' + venc;
+    const acts = document.createElement('div'); acts.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:6px';
+    const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = label; b.onclick = fn; acts.append(b); };
+    mk(u.status ? 'Reiniciar 14 dias' : 'Conceder 14 dias', 'btn-outline', () => adminAcao('admin_conceder_licenca', u.user_id, { p_dias: 14 }));
+    if (u.status) mk('Renovar +14 dias', 'btn-outline', () => adminAcao('admin_renovar_licenca', u.user_id, { p_dias: 14 }));
+    if (u.status === 'ativo') mk('Revogar', 'btn-danger-soft', () => { if (confirm('Revogar a licença de ' + u.email + '?')) adminAcao('admin_revogar_licenca', u.user_id, {}); });
+    row.append(t, acts); box.append(row);
+  });
+}
+async function adminAcao(fn, uid, extra) {
+  const { error } = await sb.rpc(fn, { p_user: uid, ...extra });
+  if (error) showToast('Erro: ' + error.message); else showToast('Licença atualizada.');
+  await adminCarregar();
+  await refreshLicenca();
+}
+
+  </script>
+</body>
+</html>
