@@ -396,9 +396,10 @@
         <div class="back-bar"><button class="back-btn" onclick="goView('agenda')">← Voltar</button><h2>Chave Pix & Conta</h2></div>
         <div class="card">
           <form onsubmit="salvarPagamento(event)">
-            <div class="form-group"><label>Tipo de Chave Pix</label><select id="pixTipo"><option value="CPF / CNPJ MEI">CPF / CNPJ MEI</option><option value="Celular">Celular</option><option value="E-mail">E-mail</option></select></div>
+            <div class="form-group"><label>Tipo de Chave Pix</label><select id="pixTipo"><option value="CPF / CNPJ MEI">CPF ou CNPJ</option><option value="Celular">Celular</option><option value="E-mail">E-mail</option><option value="Chave aleatória">Chave aleatória</option></select></div>
             <div class="form-group"><label>Sua Chave Pix</label><input type="text" id="pixChave" placeholder="Digite sua chave Pix..." /></div>
-            <div class="form-group"><label>Titular</label><input type="text" id="pixTitular" placeholder="Nome completo ou MEI" /></div>
+            <div class="form-group"><label>Nome do recebedor (máx. 25 letras)</label><input type="text" id="pixTitular" maxlength="25" placeholder="Nome completo ou MEI" /></div>
+            <div class="form-group"><label>Cidade do recebedor (máx. 15 letras)</label><input type="text" id="pixCidade" maxlength="15" placeholder="Ex: Paulínia" /></div>
             <div class="form-group"><label>Banco</label><input type="text" id="bancoNome" placeholder="Ex: Nubank, Inter..." /></div>
             <div class="form-row">
               <div class="form-group"><label>Agência</label><input type="text" id="bancoAg" /></div>
@@ -517,9 +518,11 @@
       <div class="modal-header"><h3>Cobrança na Plataforma</h3><button class="close-btn" onclick="closeModal('modalCobranca')">✕</button></div>
       <div id="cobrancaResumo" style="font-size:14px; margin-bottom:8px;"></div>
       <div class="pix-box">
-        <div style="font-size:12px; font-weight:700;">CHAVE PIX PARA PAGAMENTO</div>
+        <div style="font-size:12px; font-weight:700;" id="pixTitulo">PIX</div>
+        <div id="pixQR" style="width:220px; max-width:100%; margin:8px auto; background:#fff;"></div>
         <div class="pix-code" id="pixPayload"></div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="copiarPix()">Copiar Chave Pix</button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCopiarPix" onclick="copiarPix()">Copiar código Pix</button>
+        <div style="font-size:11px; color:#64748B; margin-top:8px;">O pagamento cai direto na sua conta. Confira o comprovante no seu banco antes de marcar como PAGO.</div>
       </div>
       <button type="button" class="btn btn-navy btn-block" id="btnEnviarCobrancaWhats" style="margin-bottom:8px;">Enviar Cobrança no WhatsApp</button>
       <button type="button" class="btn btn-green btn-block" id="btnConfirmarRecebimento">✓ Marcar como PAGO</button>
@@ -542,6 +545,8 @@
     </div>
   </div>
 
+  <script src="../scripts/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k"></script>
+  <script src="../scripts/pix.js" integrity="sha384-fFD6zJBjZQMKLTAk/pucv9dviBPMD9H4w0Ne6ji3fGDUeRnrPowWPw7YX3gF1cRn"></script>
   <script>
 /* WR Rotina+ — código-fonte legível (decodificado do arquivo de distribuição de teste) */
     const DEMO_KEY = "wr_rotina_multisservicos_teste_v1";
@@ -557,6 +562,7 @@
         pix_tipo: "Celular",
         pix_chave: "19999998888",
         pix_titular: "Profissional Exemplo MEI",
+        pix_cidade: "Paulinia",
         banco_nome: "Nubank",
         banco_ag: "0001",
         banco_conta: "123456-7",
@@ -1220,9 +1226,12 @@
 
     function salvarPagamento(e) {
       e.preventDefault();
-      state.perfil.pix_tipo = document.getElementById("pixTipo").value;
-      state.perfil.pix_chave = document.getElementById("pixChave").value.trim();
+      const _chv = document.getElementById("pixChave").value.trim(), _tp = document.getElementById("pixTipo").value;
+      if (_chv) { const _k = WRPix.normalizeKey(_tp, _chv); if (!_k.ok) { showToast(_k.erro); return; } }
+      state.perfil.pix_tipo = _tp;
+      state.perfil.pix_chave = _chv;
       state.perfil.pix_titular = document.getElementById("pixTitular").value.trim();
+      state.perfil.pix_cidade = document.getElementById("pixCidade").value.trim();
       state.perfil.banco_nome = document.getElementById("bancoNome").value.trim();
       state.perfil.banco_ag = document.getElementById("bancoAg").value.trim();
       state.perfil.banco_conta = document.getElementById("bancoConta").value.trim();
@@ -1333,19 +1342,35 @@
       window.open(`https://wa.me/${cli.whatsapp ? "55" + cli.whatsapp : ""}?text=${encodeURIComponent(texto)}`, "_blank");
     }
 
+    let pixAtual = "";
     function abrirCobranca(agId) {
       const ag = state.agendamentos.find(a => a.id === agId);
       const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: "Cliente", whatsapp: "" };
-      const chave = state.perfil.pix_chave || "Configure sua chave Pix no Menu";
-      const titular = state.perfil.pix_titular ? ` (${state.perfil.pix_titular})` : "";
+      const pf = state.perfil;
+      const pago = getPaid(ag), saldo = getBalance(ag), sinalFalta = Math.max(0, (Number(ag.sinal_exigido) || 0) - pago);
+      const sinal = sinalFalta > 0.009 && saldo > 0.009;
+      const cobrar = Math.round((sinal ? Math.min(sinalFalta, saldo) : saldo) * 100) / 100;
+      const rotulo = sinal ? "Sinal" : "Saldo";
+      const txid = "WRR" + String(ag.id).replace(/[^A-Za-z0-9]/g, "").slice(0, 20);
+      const r = cobrar > 0 ? WRPix.build({ tipo: pf.pix_tipo, chave: pf.pix_chave, nome: pf.pix_titular, cidade: pf.pix_cidade, valor: cobrar, txid }) : { ok: false, erro: "Nada a cobrar: atendimento já quitado." };
+      pixAtual = r.ok ? r.payload : "";
 
-      document.getElementById("cobrancaResumo").innerHTML = `<strong>Cliente:</strong> ${escAgenda(cli.nome)}<br/><strong>Serviço:</strong> ${escAgenda(ag.servico)} ${escAgenda(ag.extras_texto || "")}<br/><strong>Valor:</strong> <span style="color:var(--green); font-weight:800;">${formatBRL(ag.valor)}</span>`;
-      document.getElementById("pixPayload").textContent = `${chave}${titular}`;
+      document.getElementById("cobrancaResumo").innerHTML = `<strong>Cliente:</strong> ${escAgenda(cli.nome)}<br/><strong>Serviço:</strong> ${escAgenda(ag.servico)} ${escAgenda(ag.extras_texto || "")}<br/><strong>Total:</strong> ${formatBRL(ag.valor)}<br/><strong>${rotulo} a cobrar:</strong> <span style="color:var(--green); font-weight:800;">${formatBRL(cobrar)}</span>`;
+      document.getElementById("pixTitulo").textContent = r.ok ? `PIX · ${rotulo.toUpperCase()} ${formatBRL(cobrar)}` : "PIX";
+      const qr = document.getElementById("pixQR"), cod = document.getElementById("pixPayload");
+      document.getElementById("btnCopiarPix").style.display = r.ok ? "" : "none";
+      if (r.ok) {
+        const q = qrcode(0, "M"); q.addData(pixAtual); q.make();
+        qr.innerHTML = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
+        qr.style.display = "";
+        cod.textContent = pixAtual;
+      } else {
+        qr.innerHTML = ""; qr.style.display = "none";
+        cod.textContent = r.erro + (cobrar > 0 ? " Configure sua chave, nome e cidade em Menu › Chave Pix." : "");
+      }
 
       document.getElementById("btnEnviarCobrancaWhats").onclick = () => {
-        const msg = `Oi ${cli.nome}! Segue o Pix para pagamento de *${ag.servico}* (${formatBRL(ag.valor)}):
-
-*Chave Pix:* ${chave}${titular}`;
+        const msg = r.ok ? `Oi ${cli.nome}! Segue o Pix (copia e cola) para pagamento de *${ag.servico}* — ${rotulo.toLowerCase()} de ${formatBRL(cobrar)}:\n\n${pixAtual}` : `Oi ${cli.nome}! Segue o Pix para pagamento de *${ag.servico}* (${formatBRL(cobrar)}):\n\n*Chave Pix:* ${pf.pix_chave || ""}${pf.pix_titular ? " (" + pf.pix_titular + ")" : ""}`;
         window.open(`https://wa.me/${cli.whatsapp ? "55" + cli.whatsapp : ""}?text=${encodeURIComponent(msg)}`, "_blank");
       };
 
@@ -1359,8 +1384,9 @@
     }
 
     function copiarPix() {
-      navigator.clipboard.writeText(state.perfil.pix_chave || document.getElementById("pixPayload").textContent);
-      showToast("Chave Pix copiada!");
+      if (!pixAtual) { showToast("Configure sua chave Pix primeiro."); return; }
+      navigator.clipboard.writeText(pixAtual);
+      showToast("Código Pix copiado!");
     }
 
     function renderPerfilUI() {
@@ -1380,6 +1406,7 @@
       document.getElementById("pixTipo").value = state.perfil.pix_tipo;
       document.getElementById("pixChave").value = state.perfil.pix_chave;
       document.getElementById("pixTitular").value = state.perfil.pix_titular;
+      document.getElementById("pixCidade").value = state.perfil.pix_cidade || "";
       document.getElementById("bancoNome").value = state.perfil.banco_nome;
       document.getElementById("bancoAg").value = state.perfil.banco_ag;
       document.getElementById("bancoConta").value = state.perfil.banco_conta;
