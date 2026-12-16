@@ -164,6 +164,7 @@
     .feature-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin:10px 0}
     .feature-box h3{font-size:14px;margin-bottom:8px}.feature-box small{display:block;color:#64748b;margin-top:5px}
     .tag-demo{background:#fef3c7;color:#92400e;font-size:10px;border-radius:5px;padding:3px 6px;font-weight:700}
+    .card.appt-solicitado { border: 2px solid var(--amber); background: var(--amber-soft); }
   </style>
   <style>
     .auth-gate { position: fixed; inset: 0; z-index: 200; background: #0F172A; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
@@ -309,7 +310,7 @@
             <button class="pill-tab active" onclick="filterAgenda('todos', this)">Todos</button>
             <button class="pill-tab" onclick="filterAgenda('pendente', this)">A Receber</button>
             <button class="pill-tab" onclick="filterAgenda('pago', this)">Pagos</button>
-          <button class="pill-tab" onclick="filterAgenda('cancelado', this)">Cancelados</button>
+          <button class="pill-tab" onclick="filterAgenda('cancelado', this)">Cancelados</button><button class="pill-tab" onclick="loadAll()" title="Buscar novas solicitações">🔄 Atualizar</button>
           </div>
           <div id="agendaList"></div>
         </div>
@@ -481,6 +482,17 @@
               <div class="form-group"><label>Fim do Dia</label><input type="time" id="perfFim" value="19:00" /></div>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Salvar Perfil & Expediente</button>
+          </form>
+        </div>
+        <div class="card">
+          <h4 style="font-size:13px; margin:0 0 10px;">🔗 Link público de agendamento</h4>
+          <form onsubmit="salvarAgendaPublica(event)">
+            <div class="form-group"><label for="pubSlug">Seu endereço público</label><input type="text" id="pubSlug" maxlength="40" placeholder="meu-estudio" autocapitalize="none" spellcheck="false" /><small>3 a 40 caracteres: letras minúsculas, números e hífen.</small></div>
+            <div class="form-group"><label for="pubBio">Apresentação (aparece para clientes)</label><textarea id="pubBio" maxlength="500" rows="3" style="width:100%"></textarea></div>
+            <label style="display:flex; gap:8px; align-items:center; margin-bottom:6px;"><input type="checkbox" id="pubAtiva" style="width:auto" /> Ativar autoagendamento</label>
+            <small style="display:block; margin-bottom:10px;">Com o link ativo, ficam públicos: nome do estúdio, foto, apresentação, seus serviços e preços e os horários ocupados (sem dados de clientes). Sua chave Pix aparece para a cliente só depois que você aprova o horário dela.</small>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-bottom:8px;">Salvar link público</button>
+            <button type="button" class="btn btn-outline btn-block" onclick="copiarLinkAgenda()">Copiar Link da Minha Agenda</button>
           </form>
         </div>
       </section>
@@ -915,7 +927,7 @@
 
     function getPaid(ag){return Math.min(Number(ag.valor)||0,Math.max(0,ag.recebido != null ? Number(ag.recebido) : (ag.status === "pago" ? Number(ag.valor) : 0)));}
     function getBalance(ag){return Math.max(0,(Number(ag.valor)||0)-getPaid(ag));}
-    function paymentState(ag){if(ag.cancelado)return "Cancelado";if(getBalance(ag)<0.01)return "Pago";if(getPaid(ag)>0)return "Sinal recebido";return "Aguardando sinal";}
+    function paymentState(ag){if(ag.cancelado)return "Cancelado";if(ag.status==="solicitado")return "Solicitado";if(getBalance(ag)<0.01)return "Pago";if(getPaid(ag)>0)return "Sinal recebido";return "Aguardando sinal";}
     function registrarParcial(id){
       const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;
       const restante=getBalance(ag), raw=prompt(`Saldo: ${formatBRL(restante)}. Quanto foi recebido? (DEMONSTRAÇÃO)`,restante.toFixed(2));
@@ -986,7 +998,7 @@
       const rotaQuery = ag.endereco_rota || ag.local_texto || '';
       const trajeto = resumoDeslocamento(ag);
       return `
-        <div class="card">
+        <div class="card${ag.status === 'solicitado' && !ag.cancelado ? ' appt-solicitado' : ''}">
           <div class="appt-top">
             <div>
               <span class="appt-time">${formatDateBR(ag.data)} • ${ag.hora}</span>
@@ -1009,11 +1021,12 @@
           <div class="appt-footer">
             <div class="appt-price">${formatBRL(ag.valor)}</div>
             <div class="appt-actions">
+              ${ag.status === 'solicitado' && !ag.cancelado ? `<button type="button" class="btn btn-green btn-sm" onclick="aprovarSolicitacao(${ag.id})">Aprovar Horário</button><button type="button" class="btn btn-danger-soft btn-sm" onclick="recusarSolicitacao(${ag.id})">Recusar</button>` : `
               <button class="btn btn-outline btn-sm" onclick="syncGoogleCalendar(${ag.id})">📅 Google</button>
               <button class="btn btn-outline btn-sm" onclick="confirmarWhatsApp(${ag.id})">Whats</button>
               ${!isPaid && !ag.cancelado ? `<button class="btn btn-green btn-sm" onclick="abrirCobranca(${ag.id})">Cobrar</button>` : ""}
               ${!ag.cancelado ? `<button type="button" class="btn btn-outline btn-sm" onclick="reagendarAtendimento(${ag.id})">Reagendar</button><button type="button" class="btn btn-danger-soft btn-sm" onclick="cancelarAtendimento(${ag.id})">Cancelar</button>` : ''}
-              ${!isPaid && !ag.cancelado ? `<button type="button" class="btn btn-outline btn-sm" onclick="registrarParcial(${ag.id})">Registrar pagamento</button>` : ''}
+              ${!isPaid && !ag.cancelado ? `<button type="button" class="btn btn-outline btn-sm" onclick="registrarParcial(${ag.id})">Registrar pagamento</button>` : ''}`}
             </div>
           </div>
         </div>
@@ -1466,6 +1479,10 @@
       document.getElementById("perfStudio").value = state.perfil.studio;
       document.getElementById("perfInicio").value = state.perfil.hora_inicio;
       document.getElementById("perfFim").value = state.perfil.hora_fim;
+      const _pub = state.perfil._pub || {};
+      document.getElementById("pubSlug").value = _pub.slug || "";
+      document.getElementById("pubBio").value = _pub.bio || "";
+      document.getElementById("pubAtiva").checked = !!_pub.ativa;
       document.getElementById("pixTipo").value = state.perfil.pix_tipo;
       document.getElementById("pixChave").value = state.perfil.pix_chave;
       document.getElementById("pixTitular").value = state.perfil.pix_titular;
@@ -1534,7 +1551,7 @@
     function renderRelatorioParceiros(){
       const el=document.getElementById('relParceiros');if(!el)return;
       const itens=state.saloes.map(p=>{
-        const ags=state.agendamentos.filter(a=>!a.cancelado&&a.tipo_local==='salao'&&(a.local_texto===p.nome));
+        const ags=state.agendamentos.filter(a=>!a.cancelado&&a.status!=='solicitado'&&a.tipo_local==='salao'&&(a.local_texto===p.nome));
         const bruto=ags.reduce((v,a)=>v+(Number(a.valor)||0),0);
         const repasse=ags.reduce((v,a)=>v+(Number(a.valor)||0)*(Number(p.comissao_pct)||0)/100+(Number(p.repasse_fixo)||0),0);
         return {p,quant:ags.length,bruto,repasse};
@@ -1547,7 +1564,7 @@
     }
     function renderKPIs() {
       renderRelatorioParceiros();
-      const ativos=state.agendamentos.filter(a=>!a.cancelado);
+      const ativos=state.agendamentos.filter(a=>!a.cancelado&&a.status!=='solicitado');
       const recebido=state.agendamentos.reduce((s,a)=>s+getPaid(a),0);
       const receber=ativos.reduce((s,a)=>s+getBalance(a),0);
       const despesas = state.despesas.reduce((s, d) => s + Number(d.valor), 0);
@@ -1736,6 +1753,7 @@ async function loadAll() {
       pix_tipo: p.pix_tipo || 'Celular', pix_chave: p.pix_chave || '', pix_titular: p.pix_titular || '', pix_cidade: p.pix_cidade || '', banco_nome: p.banco_nome || '', banco_ag: p.banco_ag || '', banco_conta: p.banco_conta || '',
       hora_inicio: (p.hora_inicio || '08:00').slice(0, 5), hora_fim: (p.hora_fim || '19:00').slice(0, 5)
     });
+    s.perfil._pub = { slug: p.slug || '', ativa: !!p.agenda_publica_ativa, bio: p.bio_publica || '' };
     if (Array.isArray(p.faixas_domicilio) && p.faixas_domicilio.length === 3) s.faixasDomicilio = p.faixas_domicilio.map(Number);
     let n = 1; const cmap = new Map(), pmap = new Map();
     s.clientes = emptyArr(cl).map(r => { const id = n++; cmap.set(r.id, id); return { id, _u: r.id, nome: r.nome, whatsapp: r.whatsapp || '', obs: r.obs || '', endereco: r.endereco || {}, alternativos: r.alternativos || [] }; });
@@ -1749,7 +1767,7 @@ async function loadAll() {
       id: n++, _u: r.id, cliente_id: cmap.get(r.client_id), parceiro_id: pmap.get(r.partner_id),
       data: r.data, hora: r.hora_inicio.slice(0, 5) + ' - ' + r.hora_fim.slice(0, 5), servico: r.servico, extras_texto: r.extras_texto || '',
       valor: Number(r.valor), valor_base: r.valor_base, taxa_deslocamento: Number(r.taxa_deslocamento), distancia_km: r.distancia_km, origem_tipo: r.origem_tipo, tempo_viagem_min: r.tempo_viagem_min,
-      status: r.status, recebido: Number(r.recebido), sinal_pct: Number(r.sinal_pct), sinal_exigido: Number(r.sinal_exigido), prazo_horas: r.prazo_horas,
+      status: r.status, _token: r.public_token, recebido: Number(r.recebido), sinal_pct: Number(r.sinal_pct), sinal_exigido: Number(r.sinal_exigido), prazo_horas: r.prazo_horas,
       deslocamento: Number(r.deslocamento), insumos: Number(r.insumos), comissao: Number(r.comissao), intervalo: r.intervalo_min,
       tipo_local: r.tipo_local, meet_url: r.meet_url || '', local_texto: r.local_texto || '', endereco_rota: r.endereco_rota || '', cancelado: r.cancelado, historico: r.historico || [], _pagSync: (r.historico || []).length
     }));
@@ -1782,7 +1800,7 @@ function buildRows() {
     appointments: state.agendamentos.map(a => {
       const [i, f] = String(a.hora || '').split('-').map(x => x.trim());
       const par = a.tipo_local === 'salao' ? state.saloes.find(x => x.nome === a.local_texto) : null;
-      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: a.status === 'pago' ? 'pago' : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, meet_url: a.meet_url || null, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
+      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: ['pago','solicitado'].includes(a.status) ? a.status : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, meet_url: a.meet_url || null, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
     }),
     expenses: state.despesas.map(d => ({ id: d._u, user_id: uid, descricao: d.descricao, categoria: d.categoria, valor: num(d.valor), data: d.data }))
   };
@@ -1840,6 +1858,64 @@ async function handleSyncError(e) {
   if (e && (e.status === 401 || /JWT|not authenticated|session/i.test(msg))) { showToast('Sessão encerrada. Entre novamente.'); await sb.auth.signOut(); return; }
   if (e && (e.code === '42501' || /row-level security|permission denied/i.test(msg))) { showToast('Operação bloqueada: licença inválida ou sem permissão.'); await refreshLicenca(); await loadAll(); return; }
   showToast('Falha ao salvar: ' + msg);
+  await loadAll();
+}
+
+/* ---------- Versão Cliente: link público e solicitações ---------- */
+async function salvarAgendaPublica(e) {
+  e.preventDefault();
+  if (!user) return;
+  const slug = byId('pubSlug').value.trim().toLowerCase(), bio = byId('pubBio').value.trim(), ativa = byId('pubAtiva').checked;
+  if (slug && !/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)) return showToast('Endereço inválido: use letras minúsculas, números e hífen.');
+  if (ativa && !slug) return showToast('Defina o endereço público antes de ativar.');
+  const { error } = await sb.from('profiles').update({ slug: slug || null, bio_publica: bio || null, agenda_publica_ativa: ativa }).eq('id', user.id);
+  if (error) return showToast(error.code === '23505' ? 'Esse endereço já está em uso. Escolha outro.' : 'Falha ao salvar: ' + error.message);
+  state.perfil._pub = { slug, bio, ativa };
+  showToast('Link público salvo!');
+}
+async function copiarLinkAgenda() {
+  const p = state.perfil._pub || {};
+  if (!p.slug) return showToast('Salve seu endereço público primeiro.');
+  const url = location.origin + '/rotina/agendar/?p=' + encodeURIComponent(p.slug);
+  try { await navigator.clipboard.writeText(url); showToast(p.ativa ? 'Link copiado!' : 'Link copiado. Ative o autoagendamento para ele funcionar.'); }
+  catch (e) { prompt('Copie o link da sua agenda:', url); }
+}
+async function aprovarSolicitacao(id) {
+  const ag = state.agendamentos.find(a => a.id === id);
+  if (!user || !ag || ag.status !== 'solicitado' || ag.cancelado) return;
+  if (!licencaOk()) return showToast('Licença inválida: alterações não são salvas.');
+  const patch = { status: 'pendente' };
+  if (ag.tipo_local === 'online' && !ag.meet_url) {
+    const u = prompt('Link do Google Meet deste atendimento (opcional):', '');
+    if (u === null) return;
+    if (u.trim()) {
+      if (!u.trim().startsWith('https://meet.google.com/')) return alert('O link da sala deve começar com https://meet.google.com/');
+      patch.meet_url = u.trim();
+    }
+  } else if (!confirm('Aprovar este horário?')) return;
+  const win = window.open('about:blank', '_blank');
+  const { data, error } = await sb.from('appointments').update(patch).eq('id', ag._u).eq('status', 'solicitado').eq('cancelado', false).select('public_token');
+  if (error || !data || !data.length) { if (win) win.close(); showToast(error ? 'Falha ao aprovar: ' + error.message : 'Esta solicitação já foi respondida.'); return loadAll(); }
+  const cli = state.clientes.find(c => c.id === ag.cliente_id) || { nome: '' }, pf = state.perfil;
+  let fone = String(cli.whatsapp || '').replace(/\D/g, '');
+  if (fone.length === 10 || fone.length === 11) fone = '55' + fone;
+  let msg = `Oi ${cli.nome}! Seu horário de *${ag.servico}* está confirmado: *${formatDateBR(ag.data)} (${ag.hora})*.\n\nDetalhes do seu horário: ${location.origin}/rotina/meu-horario/?t=${data[0].public_token}`;
+  if (pf.pix_chave) {
+    const r = WRPix.build({ tipo: pf.pix_tipo, chave: pf.pix_chave, nome: pf.pix_titular, cidade: pf.pix_cidade, valor: getBalance(ag), txid: 'WRR' + ag.id });
+    msg += r.ok ? `\n\nPix copia e cola (${formatBRL(getBalance(ag))}):\n${r.payload}` : `\n\nChave Pix: ${pf.pix_chave}`;
+  }
+  const url = 'https://wa.me/' + fone + '?text=' + encodeURIComponent(msg);
+  if (win) { win.opener = null; win.location.href = url; } else location.href = url;
+  showToast('Horário aprovado.');
+  await loadAll();
+}
+async function recusarSolicitacao(id) {
+  const ag = state.agendamentos.find(a => a.id === id);
+  if (!user || !ag || ag.status !== 'solicitado' || ag.cancelado) return;
+  if (!licencaOk()) return showToast('Licença inválida: alterações não são salvas.');
+  if (!confirm('Recusar esta solicitação? O horário volta a ficar livre.')) return;
+  const { error } = await sb.from('appointments').update({ cancelado: true }).eq('id', ag._u).eq('status', 'solicitado');
+  showToast(error ? 'Falha ao recusar: ' + error.message : 'Solicitação recusada.');
   await loadAll();
 }
 
