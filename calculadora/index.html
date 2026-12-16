@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de preço por hora para MEI e autônomos | WR Gestão Tech</title>
+<meta name="description" content="Calcule grátis o valor mínimo da sua hora, o preço mínimo por atendimento e quanto você perde com furos na agenda. Sem cadastro.">
+<meta name="theme-color" content="#0F172A">
+<link rel="canonical" href="https://wrgestao.com/calculadora/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wrgestao.com/calculadora/">
+<meta property="og:title" content="Calculadora de preço por hora para MEI e autônomos | WR Gestão Tech">
+<meta property="og:description" content="Calcule grátis o valor mínimo da sua hora, o preço mínimo por atendimento e quanto você perde com furos na agenda. Sem cadastro.">
+<meta property="og:image" content="https://wrgestao.com/assets/og-wrgestao.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/rotina/app/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/rotina/app/icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="WR Rotina+" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,system-ui,sans-serif;color:var(--navy);background:#fff;line-height:1.6}
+h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,sans-serif;letter-spacing:-0.02em;line-height:1.12;margin:0}
+a{color:var(--blue)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.mono{font-family:"JetBrains Mono",Consolas,monospace;font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;transition:background .15s}
+.btn-green{background:var(--green-btn);color:#fff}.btn-green:hover{background:#166534;color:#fff}
+.btn-ghost{border:2px solid #334155;color:#fff}.btn-ghost:hover{border-color:var(--blue);color:#fff}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:14px;color:#CBD5E1}
+.eyebrow::before{content:"";width:4px;height:22px;border-radius:2px;background:var(--green)}
+.sec{padding:96px 0}
+.sec h2{font-size:40px}
+.lead{font-size:18px;color:#475569;max-width:720px;margin:16px 0 0}
+.card{border:1px solid var(--line);border-radius:18px;padding:28px;background:#fff}
+.grid{display:grid;gap:20px}
+.tag{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.fl{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;color:#334155}
+.fl input,.fl textarea,.fl select{font:inherit;font-weight:400;font-size:16px;min-height:46px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:var(--navy)}
+.fl textarea{resize:vertical}
+.fl input:focus,.fl textarea:focus,.fl select:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:var(--blue)}
+.fl small{font-weight:400;font-size:13px;color:var(--neutral)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.opts label{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;color:#334155}
+.fl .opts input[type=checkbox],.ck input{width:18px;height:18px;min-height:0;flex:0 0 18px;margin:3px 0 0;padding:0;border:revert}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#334155;font-weight:400}
+.step{display:flex;flex-direction:column;gap:10px}
+.num{width:44px;height:44px;border-radius:50%;background:var(--green-btn);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+@media (max-width:760px){h1{font-size:40px!important}.sec{padding:72px 0}.sec h2{font-size:32px}}
+</style>
+<style id="std">
+:root{--navy:#0F172A;--slate:#1E293B;--green:#16A34A;--green-btn:#15803D;--blue:#2563EB;--ice:#F8FAFC;--neutral:#64748B;--line:#E2E8F0}
+header.sitehdr{background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--slate);padding:0;color:#fff;font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+header.sitehdr .wrap,footer.sitefoot .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+header.sitehdr .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:700;text-decoration:none;padding:0 18px}
+header.sitehdr .btn-green{background:var(--green-btn);color:#fff}
+header.sitehdr .btn-green:hover{background:#166534;color:#fff}
+header.sitehdr nav a{color:#CBD5E1;text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+header.sitehdr nav a:hover{color:#fff}
+header.sitehdr nav a.btn-green{color:#fff}
+header.sitehdr .brandname{white-space:nowrap}
+header.sitehdr .navlinks{gap:20px!important}
+@media (max-width:980px){header.sitehdr .navlinks{display:none!important}}
+@media (max-width:430px){header.sitehdr .hdr-cta{font-size:14px!important;padding:0 12px!important}header.sitehdr .brandname{font-size:17px!important}}
+footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14px;border-top:1px solid var(--slate);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
+</style>
+</head>
+<body>
+<header class="sitehdr">
+<div style="background:#0B1220;border-bottom:1px solid #1E293B"><div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px"><a href="mailto:contato@wrgestao.com" style="color:#94A3B8;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;min-height:40px">contato@wrgestao.com</a><span class="wr-soc"><style>.wr-soc{display:flex;align-items:center;gap:4px}.wr-soc a{display:inline-flex;align-items:center;gap:6px;min-height:40px;min-width:40px;justify-content:center;padding:0 8px;color:#CBD5E1;text-decoration:none;font-weight:600;font-size:13px;border-radius:8px}.wr-soc a:hover{color:#fff;background:#1E293B}@media(max-width:560px){.wr-soc .wr-num{display:none}}</style><a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" aria-label="WhatsApp da WR Gestão Tech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg><span class="wr-num">(19) 98129-2312</span></a><a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" aria-label="Instagram @wrgestaotech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a><a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" aria-label="LinkedIn WR Gestão Tech"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a></span></div></div>
+
+<div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px">
+<a href="/" style="display:flex;align-items:center;gap:12px;text-decoration:none" aria-label="WR Gestão Tech — início">
+<img src="/assets/wr-mono-branco.png" alt="" width="60" height="32" style="height:32px;width:auto">
+<span class="brandname" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:19px;color:#fff;white-space:nowrap">WR Gestão Tech</span>
+</a>
+<nav style="display:flex;align-items:center;gap:28px">
+<span class="navlinks" style="display:flex;gap:28px"><a href="/">Home</a><a href="/#produtos">Produtos</a><a href="/#servicos">Serviços</a><a href="/#principios">Princípios</a><a href="/#dor">Conte sua dor</a><a href="/#sobre">Sobre</a><a href="/#contato">Contato</a></span>
+<a href="/rotina/" class="btn btn-green hdr-cta" style="min-height:42px;font-size:15px;padding:0 18px;white-space:nowrap">WR Rotina+</a>
+</nav>
+</div>
+</header>
+
+<style>
+.chero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.chero h1{font-size:44px;color:#fff;font-weight:800}
+.chero p.s{color:#CBD5E1;margin:16px 0 0;font-size:18px;max-width:680px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;padding-top:32px;padding-bottom:64px}
+.cg .card{display:grid;gap:16px;min-width:0}
+.cg h2{font-size:22px}
+.res{position:sticky;top:130px}
+.kp{border-radius:14px;padding:16px;background:var(--navy);color:#CBD5E1;font-size:14px}
+.kp b{display:block;font-size:30px;color:#4ADE80;font-family:"Plus Jakarta Sans",sans-serif;overflow-wrap:anywhere}
+.kp.loss b{color:#FCA5A5}
+.cta{min-height:62px;padding:12px 16px;text-align:center;line-height:1.3;font-size:16px;background:var(--green-btn);color:#fff!important}
+.nota{font-size:13px;color:var(--neutral);margin:0}
+@media (max-width:860px){.cg{grid-template-columns:1fr;padding-left:16px!important;padding-right:16px!important}.cg .card{padding:20px}.res{position:static}.chero h1{font-size:30px!important}}
+</style>
+<section class="chero"><div class="wrap">
+<p class="eyebrow" style="margin:0 0 16px">Ferramenta grátis · sem cadastro</p>
+<h1>Calculadora de hora e lucro para MEI e autônomos</h1>
+<p class="s">Descubra o mínimo que você precisa cobrar por hora e por atendimento. O cálculo roda no seu celular: nenhum valor digitado é enviado.</p>
+</div></section>
+<div class="wrap cg">
+<form class="card" id="f" onsubmit="return false">
+<h2>Seus números</h2>
+<label class="fl">Quanto quer tirar líquido por mês (R$)<input id="liq" type="number" inputmode="decimal" min="0" value="3000"></label>
+<label class="fl">Dias de trabalho por semana<input id="dias" type="number" inputmode="decimal" min="1" max="7" value="5"></label>
+<label class="fl">Horas de trabalho por dia<input id="horas" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="8"></label>
+<label class="fl">Atendimentos por dia<input id="atd" type="number" inputmode="decimal" min="0.5" step="0.5" value="4"></label>
+<h2 style="margin-top:8px">Custos fixos por mês (R$)</h2>
+<label class="fl">DAS MEI<input id="das" type="number" inputmode="decimal" min="0" value="90"><small>Confira o valor da sua guia.</small></label>
+<label class="fl">Internet e telefone<input id="net" type="number" inputmode="decimal" min="0" value="120"></label>
+<label class="fl">Aluguel ou cadeira<input id="alu" type="number" inputmode="decimal" min="0" value="600"></label>
+<label class="fl">Produtos e outros fixos<input id="prod" type="number" inputmode="decimal" min="0" value="300"></label>
+<h2 style="margin-top:8px">Por atendimento</h2>
+<label class="fl">Deslocamento + insumo médio (R$)<input id="var" type="number" inputmode="decimal" min="0" value="15"></label>
+<label class="fl">Sinal que você cobraria (%)<input id="sinal" type="number" inputmode="decimal" min="0" max="100" value="30"></label>
+</form>
+<div class="card res" aria-live="polite">
+<h2>Seu resultado</h2>
+<p id="erro" role="alert" style="display:none;margin:0;color:#B91C1C">Confira os campos: dias de 1 a 7, horas até 24, atendimentos maior que zero e nenhum valor negativo.</p>
+<div id="out" style="display:grid;gap:12px">
+<div class="kp">Valor mínimo da hora<b id="rH"></b>cobre sua retirada + custos fixos</div>
+<div class="kp">Preço mínimo por atendimento<b id="rA"></b>já inclui deslocamento e insumo</div>
+<div class="kp loss">Você perde no mês com 3 furos sem sinal<b id="rF"></b><span id="rS"></span></div>
+</div>
+<a class="btn cta" href="https://wrgestao.com/rotina/#inscricao">Controlar isso automaticamente no celular — Testar WR Rotina+ Grátis</a>
+<p class="nota">Estimativa com 52 semanas ÷ 12 meses e agenda cheia. Não inclui férias, outros impostos além do DAS informado nem taxas de cartão. Não substitui orientação contábil.</p>
+</div>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},n=function(i){return parseFloat($(i).value)||0};
+var R=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
+function calc(){
+ var d=n("dias"),h=n("horas"),a=n("atd"),s=n("sinal");
+ var neg=["liq","das","net","alu","prod","var","sinal"].some(function(i){return n(i)<0});
+ var ok=!neg&&d>=1&&d<=7&&h>0&&h<=24&&a>0&&s<=100;
+ $("erro").style.display=ok?"none":"block";$("out").style.display=ok?"grid":"none";
+ if(!ok)return;
+ var dm=d*52/12,base=n("liq")+n("das")+n("net")+n("alu")+n("prod");
+ var hora=base/(dm*h),preco=base/(dm*a)+n("var"),perda=3*(preco-n("var"));
+ var rec=Math.min(perda,3*preco*s/100);
+ $("rH").textContent=R(hora);$("rA").textContent=R(preco);$("rF").textContent=R(perda);
+ $("rS").textContent="Com "+s+"% de sinal (não devolvido na falta), você seguraria "+R(rec)+" e a perda cairia para "+R(perda-rec)+".";
+}
+$("f").addEventListener("input",calc);calc();
+})();
+</script>
+
+<footer class="sitefoot">
+<div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+<span style="display:flex;align-items:center;gap:10px"><img src="/assets/wr-mono-branco.png" alt="" width="45" height="24" style="height:24px;width:auto"> © 2026 WR Gestão Tech · Do domínio ao resultado.</span>
+<span><a href="/rotina/" style="color:#CBD5E1">WR Rotina+</a> · <a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="/privacidade/" style="color:#CBD5E1">Política de Privacidade</a> · <a href="mailto:contato@wrgestao.com" style="color:#CBD5E1">contato@wrgestao.com</a> · <a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" style="color:#CBD5E1">WhatsApp (19) 98129-2312</a> · <a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">Instagram @wrgestaotech</a> · <a href="https://linktr.ee/wrgestaotech" target="_blank" rel="noopener" style="color:#CBD5E1">Linktree</a> · <a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">LinkedIn</a></span>
+</div>
+
+</footer>
+<script src="/assets/track.js" defer></script>
+<script src="/assets/menu.js" defer></script>
+</body>
+</html>
