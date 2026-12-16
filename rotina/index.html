@@ -84,46 +84,52 @@ footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14
 </div>
 </header>
 
-<section style="background:var(--navy);color:#fff;padding:80px 0 104px;position:relative;overflow:hidden">
-<svg aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;opacity:.35" preserveAspectRatio="none"><defs><pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#1E293B" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/></svg>
-<div class="wrap" style="position:relative;display:flex;flex-wrap:wrap;gap:56px;align-items:center">
-<div style="flex:1 1 520px;min-width:0">
-<p class="eyebrow" style="margin:0 0 22px">Carro-chefe · Testes gratuitos abertos</p>
-<h1 style="font-size:58px;color:#fff;font-weight:800">Sua rotina. Seu controle. Seu crescimento.</h1>
-<p style="margin:24px 0 36px;font-size:19px;color:#CBD5E1;max-width:600px">Organize agenda inteligente, clientes, parceiros de negócios, deslocamentos e financeiro em um só lugar, no celular e no computador. Estamos abrindo vagas para a fase de testes.</p>
-<div style="display:flex;flex-wrap:wrap;gap:14px">
-<a href="#inscricao" class="btn btn-green">Quero participar dos testes</a>
-<a href="/rotina/demo/" class="btn btn-ghost">Conhecer o aplicativo</a>
-</div>
-</div>
-<div style="flex:1 1 380px;min-width:0">
-<div style="background:#0B1220;border:1px solid #334155;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45)">
-<div style="display:flex;gap:6px;padding:12px 14px;border-bottom:1px solid var(--slate)"><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span style="width:10px;height:10px;border-radius:50%;background:#334155"></span><span class="mono" style="margin-left:8px;font-size:12px;color:#64748B">agenda_hoje</span></div>
-<div class="mono" style="padding:20px 22px;font-size:14px;line-height:2;color:#CBD5E1">
-<div><span style="color:#64748B">›</span> 09:00 · Atendimento confirmado</div>
-<div><span style="color:#64748B">›</span> 11:30 · Deslocamento até o parceiro <span style="color:#94A3B8">rota pronta</span></div>
-<div><span style="color:#64748B">›</span> 14:00 · Cliente novo cadastrado (CEP)</div>
-<div><span style="color:#64748B">›</span> 16:00 · Horário livre, sem conflito</div>
-<div style="margin-top:10px;padding:12px 14px;border-radius:10px;background:#052E16;border:1px solid var(--green);color:#BBF7D0">Sinal recebido hoje: <strong style="color:#fff">R$ 150</strong></div>
-<div style="margin-top:8px;font-family:Inter,sans-serif;font-size:12px;color:#64748B">Exemplo ilustrativo</div>
-</div>
-</div>
-</div>
-</div>
-</section>
+<style>
+.hero2{background:var(--navy);color:#fff;padding:56px 0 80px;overflow:hidden}
+.hero2 .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:28px 48px;grid-template-areas:"txt phone" "cta phone";align-items:center}
+.hero2 .txt{grid-area:txt;align-self:end}.hero2 .ctas{grid-area:cta;align-self:start}.hero2 .phonebox{grid-area:phone}
+.hero2 h1{font-size:54px;color:#fff;font-weight:800}
+.hero2 .sub{margin:20px 0 0;font-size:19px;color:#CBD5E1;max-width:560px}
+.ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:580px}
+.ctas .btn{font-size:14px;padding:8px 12px;text-align:center;line-height:1.25;min-height:58px;letter-spacing:.02em}
+.ctas small{grid-column:1/-1;color:#94A3B8;font-size:13px}
+.phone{width:264px;margin:0 auto;background:#0B1220;border:8px solid #1E293B;border-radius:38px;padding:14px 12px 18px;box-shadow:0 30px 70px rgba(0,0,0,.5),0 0 0 1px #334155}
+.phone .notch{width:84px;height:6px;border-radius:9px;background:#1E293B;margin:0 auto 14px}
+.phone .scr{background:#F8FAFC;border-radius:22px;padding:14px;color:#0F172A;font-size:12px;display:grid;gap:9px}
+.phone .top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.phone .kpi{background:#0F172A;color:#fff;border-radius:14px;padding:12px}.phone .kpi b{display:block;font-size:22px;color:#4ADE80}
+.phone .ap{background:#fff;border:1px solid #E2E8F0;border-left:4px solid #16A34A;border-radius:12px;padding:9px 10px;line-height:1.35}
+.phone .ap.on{border-left-color:#2563EB}.phone .ap span{display:block;color:#64748B}
+.phone .ruby{background:#DCFCE7;border-radius:12px;padding:9px 10px;line-height:1.35}
+.phone .ex{text-align:center;color:#94A3B8;font-size:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:32px}
+.feature{display:flex;gap:16px;align-items:flex-start;padding:20px}
+.feature h3{font-size:18px;margin-bottom:6px}.feature p{margin:0;color:#475569;font-size:15px;line-height:1.5}
+.fico{flex:0 0 48px;height:48px;border-radius:14px;background:#DCFCE7;display:flex;align-items:center;justify-content:center;font-size:25px}
+.feature:nth-child(even) .fico{background:#DBEAFE}
+@media (max-width:860px){.hero2{padding:36px 0 56px}.hero2 .wrap{grid-template-columns:1fr;grid-template-areas:"txt" "cta" "phone";gap:24px}.hero2 h1{font-size:34px!important}.hero2 .wrap{padding:0 18px}.fgrid{grid-template-columns:1fr}}
+</style>
+<section class="hero2"><div class="wrap">
+<div class="txt"><p class="eyebrow" style="margin:0 0 18px">WR Rotina+ · Carro-chefe · Testes gratuitos abertos</p>
+<h1>Sua rotina, sua agenda e seu lucro no piloto automático</h1>
+<p class="sub">Agenda, clientes, cobranças por Pix e lucro real em um app feito para quem atende por conta própria.</p></div>
+<div class="ctas"><a class="btn btn-green" href="https://docs.google.com/forms/d/e/1FAIpQLSfL3R6pvm5EkglD5Ybqbl9WKcZD_zKV-PbBYDSCTwCQvlJXtg/viewform" target="_blank" rel="noopener">QUERO PARTICIPAR DOS TESTES</a><a class="btn btn-ghost" href="/rotina/demo/">TESTAR DEMONSTRAÇÃO INTERATIVA</a><small>14 dias grátis para selecionados · A demonstração usa dados fictícios, sem cadastro</small></div>
+<div class="phonebox"><div class="phone" role="img" aria-label="Ilustração do app WR Rotina+ no celular"><div class="notch"></div><div class="scr">
+<div class="top"><span>WR Rotina+</span><span>Hoje</span></div>
+<div class="kpi">Lucro líquido da semana<b>R$ 1.240</b></div>
+<div class="ap"><strong>09:00 · Maquiagem social</strong><span>No estúdio · Pago via Pix</span></div>
+<div class="ap on"><strong>14:30 · Consultoria online</strong><span>📹 Entrar no Meet</span></div>
+<div class="ap"><strong>17:00 · Novo pedido pelo link</strong><span>🔗 Aguardando sua aprovação</span></div>
+<div class="ruby">🐶 <strong>Ruby:</strong> 3 clientes não voltam há 45 dias. Que tal chamar hoje?</div>
+<div class="ex">Exemplo ilustrativo</div>
+</div></div></div>
+</div></section>
 
-<section id="recursos" class="sec" style="background:var(--ice)">
+<section id="recursos" class="sec" style="background:var(--ice);padding:64px 0">
 <div class="wrap">
-<h2>Tudo da sua rotina em um lugar</h2>
-<p class="lead">Pensado para profissionais autônomos que atendem clientes e precisam de controle sem complicação.</p>
-<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:40px">
-<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Agenda inteligente</h3><p style="margin:0;color:#475569">Atendimentos do dia e da semana, com horários, serviços e sem conflitos.</p></div>
-<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--blue);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Clientes</h3><p style="margin:0;color:#475569">Cadastro simples, consulta de CEP e histórico de atendimentos de cada pessoa.</p></div>
-<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Parceiros de negócios</h3><p style="margin:0;color:#475569">Salões, espaços e parceiros onde você atende, sempre à mão.</p></div>
-<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--blue);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Deslocamentos</h3><p style="margin:0;color:#475569">Endereços e rotas para planejar o trajeto até cada atendimento.</p></div>
-<div class="card"><div style="width:40px;height:4px;border-radius:2px;background:var(--green);margin-bottom:18px"></div><h3 style="font-size:20px;margin-bottom:8px">Controle financeiro</h3><p style="margin:0;color:#475569">Sinal, despesas e relatórios para você ver o resultado do mês.</p></div>
-</div>
-<p style="margin:28px 0 0;font-size:15px;color:var(--neutral)">A <a href="/rotina/demo/">demonstração</a> é pública, usa dados fictícios e não exige cadastro.</p>
+<h2>Tudo o que você ganha em um só app</h2>
+<div class="fgrid"><div class="card feature"><span class="fico" aria-hidden="true">📅</span><div><h3>Agenda Inteligente + Google Meet</h3><p>Horários ocupados à vista, sala online no atendimento e envio para o Google Agenda em um toque.</p></div></div><div class="card feature"><span class="fico" aria-hidden="true">🔗</span><div><h3>Link Público de Autoagendamento</h3><p>Sua vitrine para a cliente pedir horário sozinha, com comprovante individual e Pix Copia e Cola.</p></div></div><div class="card feature"><span class="fico" aria-hidden="true">🐶</span><div><h3>Ruby IA (Consultora de Negócio)</h3><p>Nossa mascote cocker spaniel analisa os números da semana e entrega 3 dicas práticas para lucrar mais.</p></div></div><div class="card feature"><span class="fico" aria-hidden="true">🎯</span><div><h3>Radar de Reativação & Recibo Digital</h3><p>Veja quem sumiu, chame no WhatsApp com 1 toque e gere recibo em imagem (.PNG).</p></div></div><div class="card feature"><span class="fico" aria-hidden="true">💼</span><div><h3>Parceiros, Deslocamentos & Caixa Real</h3><p>Repasses de salões, custos de deslocamento e o lucro líquido real.</p></div></div></div>
+<p style="margin:24px 0 0;font-size:15px;color:var(--neutral)">Quer ver funcionando? <a href="/rotina/demo/">Abra a demonstração interativa</a>.</p>
 </div>
 </section>
 
