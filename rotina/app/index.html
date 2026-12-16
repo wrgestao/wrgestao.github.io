@@ -179,6 +179,36 @@
     .adm-row { padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
     .adm-row:last-child { border-bottom: none; }
   </style>
+  <style id="wr-desktop">
+    @media (min-width: 1024px) {
+      body { background: var(--bg); }
+      .app-shell { max-width: none; box-shadow: none; padding: 0 0 32px 224px; }
+      header { border-radius: 0 0 20px 20px; padding: 16px 28px 18px; }
+      .kpi-strip { max-width: 900px; }
+      main { width: 100%; max-width: 1280px; margin: 0 auto; padding: 22px 28px; }
+      nav.bottom-nav { left: 0; top: 0; bottom: 0; width: 224px; max-width: none; display: flex; flex-direction: column; gap: 6px; padding: 24px 12px; border-top: 0; border-right: 1px solid var(--border); }
+      .nav-btn { flex-direction: row; gap: 12px; padding: 12px 14px; border-radius: 12px; font-size: 14px; text-align: left; }
+      .nav-btn:hover { background: #F1F5F9; }
+      .nav-btn.active { background: var(--blue-soft); }
+      .view-pane { max-width: 760px; margin: 0 auto; }
+      #view-agenda, #view-clientes, #view-relatorios { max-width: none; }
+      #agendaCalendarBox:not([style*="none"]) { display: grid !important; grid-template-columns: minmax(360px, 500px) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
+      #agendaCalendarBox > .card { grid-column: 1; grid-row: 1 / span 2; }
+      #agendaCalendarBox > .section-head { grid-column: 2; grid-row: 1; margin-top: 0 !important; }
+      #agendaCalendarBox > #explodedDayList { grid-column: 2; grid-row: 2; }
+      #view-clientes.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr auto; column-gap: 24px; align-items: start; }
+      #view-clientes > * { grid-column: 1 / -1; }
+      #view-clientes > #wiAbrir { grid-column: 1; grid-row: 2; }
+      #view-clientes > .card:has(form) { grid-column: 1; grid-row: 3; }
+      #view-clientes > #wrRadar { grid-column: 2; grid-row: 2 / span 3; }
+      #view-clientes > .card:has(#clientesList) { grid-row: 5; }
+      #view-relatorios.active { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+      #view-relatorios > .back-bar, #view-relatorios > .section-head, #view-relatorios > .wr-resumo, #view-relatorios > .demo-banner { grid-column: 1 / -1; }
+      #rubyFab { right: 28px !important; bottom: 28px !important; }
+      .modal-backdrop { align-items: center; padding: 24px; }
+      .modal-sheet { max-width: 540px; border-radius: 22px; }
+    }
+  </style>
 </head>
 <body>
   <div class="auth-gate" id="authGate">
