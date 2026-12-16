@@ -152,7 +152,7 @@ footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14
 <p class="lead">Estamos selecionando profissionais autônomos para testar gratuitamente uma ferramenta de organização de agenda, clientes e financeiro.</p>
 <div class="card" style="margin-top:28px;border-color:#BBF7D0">
 <h3 style="font-size:18px;margin-bottom:8px">Sem pegadinha</h3>
-<p style="margin:0;color:#475569">Preencher o formulário não garante vaga. Não pedimos CPF, dados bancários nem informações dos seus clientes, e não vendemos seus dados. Veja a <a href="/privacidade/">Política de Privacidade</a> e os <a href="/termos">Termos de Teste</a>.</p>
+<p style="margin:0;color:#475569">Preencher o formulário não garante vaga. Não pedimos CPF, dados bancários nem informações dos seus clientes, e não vendemos seus dados. Veja a <a href="/privacidade/">Política de Privacidade</a> e os <a href="/termos">Termos de Uso</a>.</p>
 </div>
 </div>
 <form id="formRot" class="card" style="flex:1 1 520px;min-width:0;display:grid;gap:18px" novalidate>
@@ -215,7 +215,7 @@ add(ID.dif,dif);add(ID.cel,f.celular.value);add(ID.disp,f.disp.value);
 add(ID.aceite,"Concordo em ser contatado(a) sobre os testes do WR Rotina+ e li o aviso de privacidade.");
 if(f.novidades.checked)add(ID.nov,"Autorizo receber novidades comerciais da WR Gestão Tech. Posso revogar quando quiser.");
 var b=f.querySelector("button[type=submit]");b.disabled=true;b.textContent="Enviando…";
-fetch(URL,{method:"POST",mode:"no-cors",body:d}).then(function(){f.style.display="none";document.getElementById("rotOk").style.display="block";document.getElementById("inscricao").scrollIntoView();})
+fetch(URL,{method:"POST",mode:"no-cors",body:d}).then(function(){if(window.wrTrack)window.wrTrack("inscricao","rotina");f.style.display="none";document.getElementById("rotOk").style.display="block";document.getElementById("inscricao").scrollIntoView();})
 .catch(function(){b.disabled=false;b.textContent="Enviar inscrição";err.textContent="Não foi possível enviar agora. Tente de novo ou escreva para contato@wrgestao.com.";err.style.display="block";});
 });
 })();
@@ -228,5 +228,6 @@ fetch(URL,{method:"POST",mode:"no-cors",body:d}).then(function(){f.style.display
 </div>
 
 </footer>
+<script src="/assets/track.js" defer></script>
 </body>
 </html>
