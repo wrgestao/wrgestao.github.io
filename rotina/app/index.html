@@ -273,6 +273,7 @@
       <!-- TELA 1: AGENDA + CALENDÁRIO VISUAL -->
       <section id="view-agenda" class="view-pane active">
           <div class="demo-banner lic-bad" id="licBanner">Carregando licença...</div>
+          <a class="btn btn-green btn-block btn-assinar" target="_blank" rel="noopener" style="display:none;margin-bottom:12px;text-decoration:none;text-align:center">Assinar WR Rotina+ PRO</a>
         <div class="section-head">
           <h2>Minha Agenda</h2>
           <button class="btn btn-primary btn-sm" onclick="abrirNovoAgendamentoData()">+ Agendar</button>
@@ -506,7 +507,7 @@
           <button class="btn btn-outline btn-block" onclick="exportBackupJSON()" style="margin-bottom:8px;">Salvar Backup (.JSON)</button>
           <button class="btn btn-danger-soft btn-block" onclick="sair()">Sair da conta</button>
         </div>
-        <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Minha licença</h3><div class="demo-banner" id="licInfo">—</div></div>
+        <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Minha licença</h3><div class="demo-banner" id="licInfo">—</div><a class="btn btn-green btn-block btn-assinar" target="_blank" rel="noopener" style="display:none;margin-top:8px;text-decoration:none;text-align:center">Assinar WR Rotina+ PRO</a></div>
         <div class="card" id="adminCard" hidden><h3 style="font-size:15px;margin-bottom:8px">Administração de licenças</h3><div id="adminList"></div><button type="button" class="btn btn-outline btn-sm" onclick="adminCarregar()" style="margin-top:8px">Atualizar lista</button></div>
       </section>
     </main>
@@ -1713,6 +1714,21 @@ function onSignedOut() {
 }
 
 /* ---------- Licença (UI; a barreira real é a RLS no banco) ---------- */
+// Link público do checkout Kiwify (https://pay.kiwify.com.br/...). Vazio = botão oculto.
+const KIWIFY_CHECKOUT_URL = 'https://pay.kiwify.com.br/k5OZGct';
+function atualizarBotaoAssinar() {
+  let mostrar = false;
+  if (KIWIFY_CHECKOUT_URL && user && !isAdmin && licenca) {
+    const resta = Date.parse(licenca.data_vencimento) - Date.now();
+    const pago = licenca.plano && licenca.plano !== 'trial';
+    const renovaSozinha = pago && ['order_approved', 'subscription_renewed'].includes(licenca.ultimo_evento) && licencaOk();
+    mostrar = (!licencaOk() || resta < 5 * 86400000) && !renovaSozinha;
+  }
+  document.querySelectorAll('.btn-assinar').forEach(a => {
+    a.style.display = mostrar ? 'block' : 'none';
+    if (mostrar) { const u = new URL(KIWIFY_CHECKOUT_URL); u.searchParams.set('email', user.email || ''); a.href = u.href; }
+  });
+}
 function licencaOk() {
   if (!licenca) return false;
   const now = Date.now();
@@ -1731,6 +1747,7 @@ async function refreshLicenca() {
   else if (licenca.status === 'revogado' || licenca.data_revogacao) txt = '⛔ Sua licença foi revogada. Modo somente leitura.';
   else txt = '⛔ Sua licença de teste venceu em ' + new Date(licenca.data_vencimento).toLocaleDateString('pt-BR') + '. Modo somente leitura; peça renovação ao administrador.';
   [b, c].forEach(el => { if (!el) return; el.textContent = txt; el.classList.toggle('lic-ok', ok); el.classList.toggle('lic-bad', !ok); });
+  atualizarBotaoAssinar();
 }
 
 /* ---------- Carga ---------- */
