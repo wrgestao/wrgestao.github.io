@@ -1241,9 +1241,23 @@
       if (lista === 'catalogo') return ags.filter(a => item.tipo === 'servico' ? String(a.servico || '').startsWith(item.nome + ' (') : String(a.extras_texto || '').includes(item.nome)).length;
       return 0;
     }
+    function excluirCliente(item) {
+      const ags = state.agendamentos.filter(a => a.cliente_id === item.id);
+      const pagos = ags.filter(a => getPaid(a) > 0 || (a.historico || []).some(h => Number(h.valor) > 0)).length;
+      if (pagos) { showToast('Não é possível remover: há ' + pagos + ' atendimento(s) com recebimento registrado.'); return; }
+      const ativos = ags.filter(a => !a.cancelado).length;
+      let msg = 'Remover este cliente?';
+      if (ags.length) msg += ' ' + ags.length + ' atendimento(s) sem recebimento serão apagados junto' + (ativos ? ', sendo ' + ativos + ' AINDA NÃO CANCELADO(S)' : '') + '.';
+      if (!confirm(msg + ' Esta ação não pode ser desfeita.')) return;
+      state.agendamentos = state.agendamentos.filter(a => a.cliente_id !== item.id);
+      state.clientes = state.clientes.filter(c => c.id !== item.id);
+      saveState();
+      showToast('Cliente removido.');
+    }
     function excluirItem(lista, id) {
       const item = (state[lista] || []).find(i => i.id === id);
       if (!item) return;
+      if (lista === 'clientes') return excluirCliente(item);
       const n = vinculosItem(lista, item);
       if (n > 0) { showToast('Não é possível remover: há ' + n + ' atendimento(s) vinculado(s). Cancele/ajuste-os antes.'); return; }
       if (!confirm('Remover este cadastro? Esta ação não pode ser desfeita.')) return;
@@ -1313,12 +1327,22 @@
       showToast("Chave Pix salva!");
     }
 
-    function uploadFotoPerfil(e) {
-      const file = e.target.files[0];
+    async function uploadFotoPerfil(e) {
+      const input = e.target, file = input.files[0];
+      input.value = '';
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) { if (evt.target.result.length > 400000) { showToast("Foto muito grande (máx. ~300 KB)."); return; } state.perfil.foto_url = evt.target.result; saveState(); showToast("Foto atualizada!"); };
-      reader.readAsDataURL(file);
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        await new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; img.src = url; });
+        const lado = Math.min(img.naturalWidth, img.naturalHeight), px = Math.min(480, lado);
+        const c = document.createElement('canvas'); c.width = c.height = px;
+        const g = c.getContext('2d'); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, px, px);
+        g.drawImage(img, (img.naturalWidth - lado) / 2, (img.naturalHeight - lado) / 2, lado, lado, 0, 0, px, px);
+        state.perfil.foto_url = c.toDataURL('image/jpeg', 0.82);
+        saveState(); showToast('Foto atualizada!');
+      } catch { showToast('Não consegui abrir essa imagem. Tente uma foto em JPG ou PNG.'); }
+      finally { URL.revokeObjectURL(url); }
     }
 
     function salvarPerfil(e) {
