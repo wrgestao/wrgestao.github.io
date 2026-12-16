@@ -986,7 +986,7 @@
       const dt = ag.data.replace(/-/g, "");
       const title = encodeURIComponent(`Make: ${cli.nome} (${ag.servico})`);
       const loc = encodeURIComponent(linkMeet(ag) || ag.endereco_rota || ag.local_texto || "");
-      const details = encodeURIComponent(`Atendimento W Make PRO • Valor: ${formatBRL(ag.valor)}` + (linkMeet(ag) ? `\nSala do Google Meet: ${linkMeet(ag)}` : ''));
+      const details = encodeURIComponent(`Atendimento WR Rotina+ • Valor: ${formatBRL(ag.valor)}` + (linkMeet(ag) ? `\nSala do Google Meet: ${linkMeet(ag)}` : ''));
       window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dt}T${hIni}/${dt}T${hFim}&location=${loc}&details=${details}`, "_blank");
     }
 
