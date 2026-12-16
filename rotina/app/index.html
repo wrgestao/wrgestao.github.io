@@ -190,7 +190,7 @@
         <button type="button" class="pill-tab" id="tab_criar" onclick="showGate('criar')">Criar conta</button>
         <button type="button" class="pill-tab" id="tab_recuperar" onclick="showGate('recuperar')">Esqueci a senha</button>
       </div>
-        <p style="font-size:11px;text-align:center;margin:8px 0">Ao usar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de Teste</a> e a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
+        <p style="font-size:11px;text-align:center;margin:8px 0">Ao usar, você concorda com os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
       <p class="auth-msg" id="authMsg" role="status" aria-live="polite"></p>
 
       <form id="f_entrar" onsubmit="authEntrar(event)">
@@ -1634,9 +1634,10 @@ function rotaAbrirMapa(){const dest=textoEndereco(lerEndereco('dom'));if(!dest)r
 const SUPABASE_URL = 'https://bkgvjuiadxgzjalfjvez.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t';
 const byId = id => document.getElementById(id);
+const viaConvite = /(^#|&)type=invite(&|$)/.test(location.hash);
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
-let user = null, licenca = null, isAdmin = false, loading = false, syncing = false, dirty = false, syncTimer = null, recoveryMode = false;
+let user = null, licenca = null, isAdmin = false, loading = false, syncing = false, dirty = false, syncTimer = null, recoveryMode = viaConvite;
 let snap = novoSnap();
 function novoSnap() { return { clients: new Map(), partners: new Map(), services: new Map(), appointments: new Map(), expenses: new Map(), perfil: '' }; }
 
@@ -1689,6 +1690,7 @@ async function authNova(e) {
 async function sair() { await sb.auth.signOut(); }
 
 sb.auth.onAuthStateChange((ev, session) => {
+  if (viaConvite && recoveryMode && session && ['SIGNED_IN', 'INITIAL_SESSION'].includes(ev)) { showGate('nova'); return; }
   if (ev === 'PASSWORD_RECOVERY') { recoveryMode = true; showGate('nova'); return; }
   if (ev === 'SIGNED_OUT') { setTimeout(onSignedOut, 0); return; }
   if (session && !recoveryMode && ['SIGNED_IN', 'INITIAL_SESSION', 'TOKEN_REFRESHED', 'USER_UPDATED'].includes(ev)) {
