@@ -238,9 +238,9 @@
         </button>
       </div>
       <div class="kpi-strip">
-        <div class="kpi-box"><div class="kpi-label">Recebido</div><div class="kpi-val green" id="kpiRecebido">R$ 0,00</div></div>
-        <div class="kpi-box"><div class="kpi-label">A Receber</div><div class="kpi-val amber" id="kpiReceber">R$ 0,00</div></div>
-        <div class="kpi-box"><div class="kpi-label">Lucro Líq.</div><div class="kpi-val white" id="kpiLucro">R$ 0,00</div></div>
+        <div class="kpi-box"><div class="kpi-label">Entrou</div><div class="kpi-val green" id="kpiRecebido">R$ 0,00</div></div>
+        <div class="kpi-box"><div class="kpi-label">Falta receber</div><div class="kpi-val amber" id="kpiReceber">R$ 0,00</div></div>
+        <div class="kpi-box"><div class="kpi-label">Sobrou pra você</div><div class="kpi-val white" id="kpiLucro">R$ 0,00</div></div>
       </div>
     </header>
 
@@ -335,13 +335,14 @@
       <section id="view-relatorios" class="view-pane">
         <div class="section-head"><h2>Fechamento & Relatórios</h2></div>
         <div class="card">
-          <h3 style="font-size:15px; margin-bottom:10px;">Resumo Gerencial (DRE)</h3>
-          <div class="list-item"><span>(+) Faturamento Recebido</span><strong style="color:var(--green);" id="relRecebido">R$ 0,00</strong></div>
-          <div class="list-item"><span>(…) Valores A Receber</span><strong style="color:var(--amber);" id="relReceber">R$ 0,00</strong></div>
-          <div class="list-item"><span>(-) Insumos e Despesas</span><strong style="color:var(--red);" id="relDespesas">R$ 0,00</strong></div>
+          <h3 style="font-size:15px; margin-bottom:10px;">Seu mês</h3>
+          <div class="list-item"><span>(+) Entrou</span><strong style="color:var(--green);" id="relRecebido">R$ 0,00</strong></div>
+          <div class="list-item"><span>(…) Falta receber</span><strong style="color:var(--amber);" id="relReceber">R$ 0,00</strong></div>
+          <div class="list-item"><span>(-) Gastei<small style="display:block;color:#64748b">compras + transporte, insumos e comissão</small></span><strong style="color:var(--red);" id="relDespesas">R$ 0,00</strong></div>
           <div class="list-item" style="border-top:2px solid var(--navy); margin-top:4px; padding-top:12px;">
-            <strong>(=) Resultado Líquido Real</strong><strong style="font-size:17px;" id="relLucro">R$ 0,00</strong>
+            <strong>(=) Sobrou pra você</strong><strong style="font-size:17px;" id="relLucro">R$ 0,00</strong>
           </div>
+          <small style="display:block;margin-top:8px;color:#64748b">Esse valor não desconta impostos (MEI/DAS, ISS, IR). Separe essa parte e, na dúvida, fale com seu contador.</small>
         </div>
         <div class="card">
           <h3 style="font-size:15px; margin-bottom:10px;">Indicadores avançados</h3>
@@ -1567,15 +1568,19 @@
     function renderKPIs() {
       renderRelatorioParceiros();
       const ativos=state.agendamentos.filter(a=>!a.cancelado&&a.status!=='solicitado');
-      const recebido=state.agendamentos.reduce((s,a)=>s+getPaid(a),0);
+      const agora=new Date(), mes=agora.getFullYear()+'-'+String(agora.getMonth()+1).padStart(2,'0');
+      const hojeLocal=mes+'-'+String(agora.getDate()).padStart(2,'0');
+      const noMes=x=>String(x.data||'').startsWith(mes);
+      const recebido=state.agendamentos.filter(noMes).reduce((s,a)=>s+getPaid(a),0);
       const receber=ativos.reduce((s,a)=>s+getBalance(a),0);
-      const despesas = state.despesas.reduce((s, d) => s + Number(d.valor), 0);
+      const compras = state.despesas.filter(noMes).reduce((s, d) => s + Number(d.valor), 0);
+      const despesas = compras + ativos.filter(a=>noMes(a)&&(a.data<=hojeLocal||getPaid(a)>0)).reduce((s,a)=>s+custoDireto(a),0);
       const lucro = recebido - despesas;
 
       document.getElementById("kpiRecebido").textContent = formatBRL(recebido);
       document.getElementById("kpiReceber").textContent = formatBRL(receber);
       document.getElementById("kpiLucro").textContent = formatBRL(lucro);
-      document.getElementById("totalDespesasCard").textContent = formatBRL(despesas);
+      document.getElementById("totalDespesasCard").textContent = formatBRL(compras);
       document.getElementById("relRecebido").textContent = formatBRL(recebido);
       document.getElementById("relReceber").textContent = formatBRL(receber);
       document.getElementById("relDespesas").textContent = formatBRL(despesas);
@@ -1583,7 +1588,7 @@
       const custos=ativos.reduce((s,a)=>s+(Number(a.deslocamento)||0)+(Number(a.insumos)||0)+(Number(a.comissao)||0),0);
       const ticket=ativos.length?ativos.reduce((s,a)=>s+Number(a.valor||0),0)/ativos.length:0;
       const aguardando=ativos.filter(a=>getPaid(a)<(Number(a.sinal_exigido)||0)).length;
-      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Indicadores ilustrativos. Custos diretos não são descontados novamente das despesas; evite lançar o mesmo gasto duas vezes.</small>`;
+      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Transporte, insumos e comissão do atendimento já entram em Gastei. Não lance o mesmo gasto de novo em Compras.</small>`;
     }
 
     function exportCSV() {
@@ -1596,7 +1601,7 @@
       const csv = "\uFEFF" + rows.map(r => r.map(v => { const t=String(v??""); const safe=/^[\s]*[=+@-]/.test(t)?String.fromCharCode(39)+t:t; return String.fromCharCode(34)+safe.replace(/"/g, String.fromCharCode(34,34))+String.fromCharCode(34); }).join(";")).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-      a.download = "relatorio_w_make_pro.csv";
+      a.download = "relatorio_wr_rotina.csv";
       a.click();
     }
 
@@ -1604,7 +1609,7 @@
       if (!confirm("Exportar dados de demonstração? O arquivo pode conter informações digitadas. Guarde-o em local seguro.")) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, (k, v) => (k.startsWith("_") || /api[_-]?key|token|secret|authorization|senha|password/i.test(k)) ? undefined : v, 2)], { type: "application/json" }));
-      a.download = "backup_w_make_pro.json";
+      a.download = "backup_wr_rotina.json";
       a.click();
     }
 
@@ -1967,7 +1972,7 @@ async function adminAcao(fn, uid, extra) {
 
   </script>
   <script src="../scripts/reativacao-1.js" integrity="sha384-/eH0qVpLe+FnlZKzhT4p9c3RFDZoctlWCnAUFtEgJ22zRIviMPYj4FOKrUK27yJq"></script>
-  <script src="../scripts/ruby-3.js" data-modo="app" integrity="sha384-VPFzFV2IHj6LcexLO/xDt8TEjzypf6jTTsp8JrAazSfY9j2UhqZrvmXEaezM6q83"></script>
+  <script src="../scripts/ruby-4.js" data-modo="app" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
 </body>
 </html>
