@@ -944,7 +944,7 @@
               <span class="appt-time">${formatDateBR(ag.data)} • ${ag.hora}</span>
               <div class="appt-client">${escAgenda(cli.nome)}</div>
               <div class="appt-service">${escAgenda(ag.servico)}</div>
-              ${ag.extras_texto ? `<div class="appt-extras">${ag.extras_texto}</div>` : ""}
+              ${ag.extras_texto ? `<div class="appt-extras">${escAgenda(ag.extras_texto)}</div>` : ""}
             </div>
             <span class="badge ${isPaid ? "badge-paid" : "badge-pending"}">${paymentState(ag)}</span>
           </div>
