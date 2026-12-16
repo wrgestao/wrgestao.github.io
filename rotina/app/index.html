@@ -274,6 +274,8 @@
       <section id="view-agenda" class="view-pane active">
           <div class="demo-banner lic-bad" id="licBanner">Carregando licença...</div>
           <a class="btn btn-green btn-block btn-assinar" target="_blank" rel="noopener" style="display:none;margin-bottom:12px;text-decoration:none;text-align:center">Assinar WR Rotina+</a>
+          <a class="btn btn-outline btn-block btn-pedir-teste" href="/rotina/?utm_source=app-sem-licenca#inscricao" target="_blank" rel="noopener" style="display:none;margin-bottom:12px;text-decoration:none;text-align:center">Pedir 14 dias de teste grátis</a>
+          <div class="card" id="onboard" hidden></div>
         <div class="section-head">
           <h2>Minha Agenda</h2>
           <button class="btn btn-primary btn-sm" onclick="abrirNovoAgendamentoData()">+ Agendar</button>
@@ -1494,7 +1496,7 @@
 
     function renderPerfilUI() {
       const inicial = (state.perfil.nome || "M").charAt(0).toUpperCase();
-      const avatarHTML = state.perfil.foto_url ? `<img src="${state.perfil.foto_url}" alt="Perfil" />` : inicial;
+      const avatarHTML = state.perfil.foto_url ? `<img src="${escAgenda(state.perfil.foto_url)}" alt="Perfil" />` : inicial;
       document.getElementById("headerAvatar").innerHTML = avatarHTML;
       document.getElementById("drawerAvatar").innerHTML = avatarHTML;
       document.getElementById("perfilPreview").innerHTML = avatarHTML;
@@ -1666,6 +1668,7 @@ const byId = id => document.getElementById(id);
 const viaConvite = /(^#|&)type=invite(&|$)/.test(location.hash);
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
+let licencaErro = false;
 let user = null, licenca = null, isAdmin = false, loading = false, syncing = false, dirty = false, syncTimer = null, recoveryMode = viaConvite;
 let snap = novoSnap();
 function novoSnap() { return { clients: new Map(), partners: new Map(), services: new Map(), appointments: new Map(), expenses: new Map(), perfil: '' }; }
@@ -1749,7 +1752,10 @@ function onSignedOut() {
 const KIWIFY_CHECKOUT_URL = 'https://pay.kiwify.com.br/k5OZGct';
 function atualizarBotaoAssinar() {
   let mostrar = false;
-  if (KIWIFY_CHECKOUT_URL && user && !isAdmin && licenca) {
+  const semLicenca = !!user && !isAdmin && !licenca && !licencaErro;
+  document.querySelectorAll('.btn-pedir-teste').forEach(a => { a.style.display = semLicenca ? 'block' : 'none'; });
+  if (KIWIFY_CHECKOUT_URL && semLicenca) mostrar = true;
+  else if (KIWIFY_CHECKOUT_URL && user && !isAdmin && licenca) {
     const resta = Date.parse(licenca.data_vencimento) - Date.now();
     const pago = licenca.plano && licenca.plano !== 'trial';
     const renovaSozinha = pago && ['order_approved', 'subscription_renewed'].includes(licenca.ultimo_evento) && licencaOk();
@@ -1768,15 +1774,16 @@ function licencaOk() {
 async function refreshLicenca() {
   const [l, a] = await Promise.all([sb.from('trial_access').select('*').eq('user_id', user.id).maybeSingle(), sb.rpc('is_admin')]);
   licenca = l.data || null;
+  licencaErro = !!l.error;
   isAdmin = a.data === true;
   const b = byId('licBanner'), c = byId('licInfo');
   let txt, ok = licencaOk();
   if (ok) {
     const dias = Math.max(0, Math.ceil((Date.parse(licenca.data_vencimento) - Date.now()) / 86400000));
     txt = '✅ Licença de teste ativa até ' + new Date(licenca.data_vencimento).toLocaleDateString('pt-BR') + ' (' + dias + ' dia(s)). Seus dados são salvos na sua conta.';
-  } else if (!licenca) txt = '⛔ Sua conta ainda não tem licença de teste. Você pode ver o app, mas não salvar dados. Solicite liberação ao administrador.';
+  } else if (!licenca) txt = '⛔ Sua conta está criada, mas o acesso ainda não foi liberado. Peça os 14 dias de teste grátis ou assine para começar a usar.';
   else if (licenca.status === 'revogado' || licenca.data_revogacao) txt = '⛔ Sua licença foi revogada. Modo somente leitura.';
-  else txt = '⛔ Sua licença de teste venceu em ' + new Date(licenca.data_vencimento).toLocaleDateString('pt-BR') + '. Modo somente leitura; peça renovação ao administrador.';
+  else txt = '⛔ Sua licença de teste venceu em ' + new Date(licenca.data_vencimento).toLocaleDateString('pt-BR') + '. Seus dados estão guardados, em modo somente leitura. Assine para continuar usando.';
   [b, c].forEach(el => { if (!el) return; el.textContent = txt; el.classList.toggle('lic-ok', ok); el.classList.toggle('lic-bad', !ok); });
   atualizarBotaoAssinar();
 }
@@ -1832,6 +1839,71 @@ async function loadAll() {
   selectedDate = todayISO;
   renderAll();
 }
+
+/* ---------- Novos pedidos do link público ---------- */
+let ultimaChecagem = 0;
+function podeRecarregar() {
+  if (!user || loading || syncing || dirty || recoveryMode || document.hidden) return false;
+  if (document.querySelector('.modal-backdrop.open')) return false;
+  const el = document.activeElement;
+  if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
+  return byId('view-agenda').classList.contains('active');
+}
+async function checarSolicitacoes() {
+  if (!podeRecarregar() || Date.now() - ultimaChecagem < 15000) return;
+  ultimaChecagem = Date.now();
+  const uid = user.id;
+  const { data, error } = await sb.from('appointments').select('id').eq('status', 'solicitado').eq('cancelado', false);
+  if (error || !data || !podeRecarregar() || user.id !== uid) return;
+  const tem = new Set(state.agendamentos.map(a => a._u));
+  const n = data.filter(r => !tem.has(r.id)).length;
+  if (!n) return;
+  const dia = selectedDate;
+  await loadAll();
+  selectedDate = dia; renderAll();
+  showToast(n === 1 ? '🔔 Chegou um novo pedido de horário!' : '🔔 Chegaram ' + n + ' novos pedidos de horário!');
+}
+document.addEventListener('visibilitychange', checarSolicitacoes);
+window.addEventListener('focus', checarSolicitacoes);
+setInterval(checarSolicitacoes, 90000);
+
+/* ---------- Primeiros passos ---------- */
+function renderOnboard() {
+  const box = byId('onboard');
+  if (!box) return;
+  const chave = 'wrr_onboard_oculto_' + (user ? user.id : '');
+  let oculto = false;
+  try { oculto = localStorage.getItem(chave) === '1'; } catch (e) {}
+  const pub = state.perfil._pub || {};
+  const passos = [
+    ['Cadastre seu primeiro serviço', state.catalogo.some(i => i.tipo === 'servico'), 'produtos'],
+    ['Configure sua chave Pix (de preferência aleatória)', !!state.perfil.pix_chave, 'pagamento'],
+    ['Crie e ative o link da sua agenda', !!(pub.slug && pub.ativa), 'perfil'],
+    ['Receba ou registre o primeiro horário', state.agendamentos.length > 0, '']
+  ];
+  const feitos = passos.filter(p => p[1]).length;
+  box.hidden = !user || loading || !licencaOk() || oculto || feitos === passos.length;
+  box.replaceChildren();
+  if (box.hidden) return;
+  const h = document.createElement('h3'); h.style.cssText = 'font-size:15px;margin:0 0 8px';
+  h.textContent = '🚀 Sua agenda no ar em 3 minutos · ' + feitos + '/' + passos.length;
+  box.append(h);
+  passos.forEach(([txt, ok, destino]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-outline btn-block';
+    b.style.cssText = 'margin-top:6px;justify-content:flex-start;text-align:left' + (ok ? ';opacity:.55;text-decoration:line-through' : '');
+    b.textContent = (ok ? '✅ ' : '⬜ ') + txt;
+    b.onclick = () => { if (destino) goView(destino); else abrirNovoAgendamentoData(); };
+    box.append(b);
+  });
+  const x = document.createElement('button');
+  x.type = 'button'; x.className = 'btn btn-sm'; x.style.cssText = 'margin-top:8px;background:none;color:#64748B';
+  x.textContent = 'Ocultar';
+  x.onclick = () => { try { localStorage.setItem(chave, '1'); } catch (e) {} box.hidden = true; };
+  box.append(x);
+}
+const renderAllBase = renderAll;
+renderAll = function () { renderAllBase(); renderOnboard(); };
 
 /* ---------- Gravação (diff → upsert/delete) ---------- */
 const num = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
@@ -1917,9 +1989,11 @@ async function salvarAgendaPublica(e) {
   const slug = byId('pubSlug').value.trim().toLowerCase(), bio = byId('pubBio').value.trim(), ativa = byId('pubAtiva').checked;
   if (slug && !/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)) return showToast('Endereço inválido: use letras minúsculas, números e hífen.');
   if (ativa && !slug) return showToast('Defina o endereço público antes de ativar.');
+  if (ativa && /CPF/i.test(state.perfil.pix_tipo || '') && String(state.perfil.pix_chave || '').replace(/\D/g, '').length === 11 && !confirm('Atenção: sua chave Pix é o seu CPF. Com o link ativo, a cliente com horário aprovado vai ver esse número.\n\nRecomendamos trocar por uma chave aleatória em Menu › Chave Pix. Ativar mesmo assim?')) return;
   const { error } = await sb.from('profiles').update({ slug: slug || null, bio_publica: bio || null, agenda_publica_ativa: ativa }).eq('id', user.id);
   if (error) return showToast(error.code === '23505' ? 'Esse endereço já está em uso. Escolha outro.' : 'Falha ao salvar: ' + error.message);
   state.perfil._pub = { slug, bio, ativa };
+  renderOnboard();
   showToast('Link público salvo!');
 }
 async function copiarLinkAgenda() {
@@ -1995,7 +2069,7 @@ async function adminAcao(fn, uid, extra) {
 }
 
   </script>
-  <script src="../scripts/reativacao-1.js" integrity="sha384-/eH0qVpLe+FnlZKzhT4p9c3RFDZoctlWCnAUFtEgJ22zRIviMPYj4FOKrUK27yJq"></script>
+  <script src="../scripts/reativacao-2.js" integrity="sha384-ii+5fXfLYv+SiWDBBASRicl7okIBvyC1S5apTu3dm87hGyFEKk3iOjdOaGayVhMc"></script>
   <script src="../scripts/ruby-4.js" data-modo="app" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
 </body>
