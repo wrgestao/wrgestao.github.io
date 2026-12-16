@@ -31,6 +31,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);margin-top:18px}foote
 <div id="wEnd" hidden><label for="endereco">Endereço completo</label><input id="endereco" maxlength="240" autocomplete="street-address"></div>
 <label for="nome">Seu nome</label><input id="nome" required minlength="2" maxlength="80" autocomplete="name">
 <label for="whats">Seu WhatsApp (com DDD)</label><input id="whats" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(11) 99999-9999">
+<div id="captcha" style="margin-top:14px"></div>
 <button class="btn" id="enviar" disabled>Solicitar horário</button>
 <div id="msg" role="alert"></div>
 <p><small>O horário só fica confirmado após a aprovação do profissional. Seus dados são enviados apenas a ele, para este atendimento.</small></p>
@@ -38,7 +39,22 @@ footer{text-align:center;font-size:11px;color:var(--muted);margin-top:18px}foote
 </div>
 <footer>WR Rotina+ · <a href="/privacidade/" target="_blank" rel="noopener">Privacidade</a></footer>
 </main>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
 <script>
+const FN='https://bkgvjuiadxgzjalfjvez.supabase.co/functions/v1/portal-solicitar',SITEKEY='0x4AAAAAAGxyqk5OArewP20Y';
+let captcha='',wid=null;
+const pronto=()=>{$('enviar').disabled=!(hora&&captcha)};
+function montarCaptcha(n=0){
+  if(wid!==null)return;
+  if(!window.turnstile){if(n<50)return setTimeout(()=>montarCaptcha(n+1),300);$('msg').textContent='A verificação de segurança não carregou. Recarregue a página.';return}
+  wid=turnstile.render('#captcha',{sitekey:SITEKEY,action:'agendar',size:'flexible',callback:t=>{captcha=t;pronto()},'expired-callback':()=>{captcha='';pronto()},'error-callback':()=>{captcha='';pronto()}});
+}
+async function solicitar(body){
+  const r=await fetch(FN,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>null);
+  const j=r&&await r.json().catch(()=>null);
+  if(!r||!r.ok||!j||!j.token)throw Error(j&&j.erro||'Não foi possível conectar. Tente novamente.');
+  return j.token;
+}
 const API='https://bkgvjuiadxgzjalfjvez.supabase.co/rest/v1/rpc/',KEY='sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t';
 const $=id=>document.getElementById(id),slug=(new URLSearchParams(location.search).get('p')||'').toLowerCase();
 async function rpc(fn,body){const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>null);if(!r.ok)throw Error(j&&j.code==='P0001'?j.message:'Não foi possível conectar. Tente novamente.');return j}
@@ -52,7 +68,7 @@ function slots(){
     for(let t=min(ag.expediente.inicio);t+s.duracao<=min(ag.expediente.fim)&&t+s.duracao<1440;t+=30){
       if(t<=agora||ag.ocupados.some(o=>t<min(o.hora_fim)&&t+s.duracao>min(o.hora_inicio)))continue;
       const b=document.createElement('button');b.type='button';b.textContent=hm(t);
-      b.onclick=()=>{hora=b.textContent;box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('enviar').disabled=false};
+      b.onclick=()=>{hora=b.textContent;box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');pronto()};
       box.append(b)}}
   $('semSlots').textContent=box.children.length?'':'Sem horários livres nesta data.';
 }
@@ -62,7 +78,7 @@ async function carregar(){
     if(n!==seq)return;
     if(!r){$('app').hidden=!ag;if(ag){ag.ocupados=[];$('slots').replaceChildren();$('semSlots').textContent='Data indisponível.'}else $('estado').textContent='Esta agenda não está disponível no momento.';return}
     const primeira=!ag,sel=$('servico').value;ag=r;
-    $('estado').hidden=true;$('app').hidden=false;
+    $('estado').hidden=true;$('app').hidden=false;montarCaptcha();
     if(primeira){$('estudio').textContent=r.estudio;$('bio').textContent=r.bio||'';
       if(/^(data:image\/(png|jpe?g|webp|gif);base64,|https:\/\/)/i.test(r.foto||'')){const i=document.createElement('img');i.alt='';i.src=r.foto;$('foto').replaceWith(i)}else $('foto').textContent=r.estudio.charAt(0).toUpperCase();
       $('servico').replaceChildren(...r.servicos.map(s=>new Option(s.nome+' · '+s.duracao+' min · '+Number(s.preco).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),s.id)));
@@ -74,11 +90,11 @@ $('data').value=hoje;$('data').min=hoje;
 $('data').max=new Date(Date.parse(hoje)+60*864e5).toISOString().slice(0,10);
 $('data').onchange=carregar;$('servico').onchange=slots;
 $('tipo').onchange=()=>{const d=$('tipo').value==='domicilio';$('wEnd').hidden=!d;$('endereco').required=d};
-$('f').onsubmit=async e=>{e.preventDefault();if(!hora)return;
+$('f').onsubmit=async e=>{e.preventDefault();if(!hora||!captcha)return;
   $('enviar').disabled=true;$('msg').textContent='';
-  try{const t=await rpc('public_solicitar_agendamento',{p_slug:slug,p_nome:$('nome').value,p_whatsapp:$('whats').value,p_servico_id:$('servico').value,p_data:$('data').value,p_hora_inicio:hora,p_tipo_local:$('tipo').value,p_endereco:$('tipo').value==='domicilio'?$('endereco').value:null});
+  try{const t=await solicitar({captcha,p_slug:slug,p_nome:$('nome').value,p_whatsapp:$('whats').value,p_servico_id:$('servico').value,p_data:$('data').value,p_hora_inicio:hora,p_tipo_local:$('tipo').value,p_endereco:$('tipo').value==='domicilio'?$('endereco').value:null});
     location.href='../meu-horario/?t='+encodeURIComponent(t);
-  }catch(err){const m=err.message;await carregar();$('msg').textContent=m}
+  }catch(err){const m=err.message;captcha='';if(wid!==null)turnstile.reset(wid);await carregar();$('msg').textContent=m}
 };
 if(/^[a-z0-9-]{3,40}$/.test(slug))carregar();else $('estado').textContent='Link de agendamento inválido.';
 </script>
