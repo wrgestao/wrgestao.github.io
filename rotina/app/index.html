@@ -1193,6 +1193,7 @@
         campoCliente('Cep').focus();
         return;
       }
+      if (atual?.endereco?.ultimo_atendimento) Object.assign(valores.endereco, { ultimo_atendimento: atual.endereco.ultimo_atendimento }, atual.endereco.ultimo_servico ? { ultimo_servico: atual.endereco.ultimo_servico } : {});
       if (atual) Object.assign(atual, valores);
       else state.clientes.push({ id: Date.now(), ...valores });
       limparCadastroCliente();
@@ -2069,7 +2070,8 @@ async function adminAcao(fn, uid, extra) {
 }
 
   </script>
-  <script src="../scripts/reativacao-2.js" integrity="sha384-ii+5fXfLYv+SiWDBBASRicl7okIBvyC1S5apTu3dm87hGyFEKk3iOjdOaGayVhMc"></script>
+  <script src="../scripts/reativacao-3.js" integrity="sha384-ryXHi/UyfbkAC0MGunPyrBAi00L3F8Womi0InsGEO+ls8eM1+7zjU8q2LaapRJBI"></script>
+  <script src="../scripts/importar-1.js" integrity="sha384-xDWtBv5THqmBAB522skZ4SCd4/VIQtvg/Zd/GsZj4QF/cXz8Az+9/cmo1bfaFq6H"></script>
   <script src="../scripts/ruby-4.js" data-modo="app" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
 </body>
