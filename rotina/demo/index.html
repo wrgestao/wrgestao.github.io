@@ -216,7 +216,8 @@
     <main>
       <!-- TELA 1: AGENDA + CALENDÁRIO VISUAL -->
       <section id="view-agenda" class="view-pane active">
-          <div class="demo-banner"><strong>✨ WR Rotina+ | Protótipo multisserviços</strong><br>Simule sinais, pagamentos parciais, reagendamentos, custos por atendimento e reservas. Os pagamentos são apenas demonstrações, sem cobrança real. Em visualizadores protegidos, as alterações duram apenas até fechar ou atualizar a página; use Exportar Backup para guardar seus dados.</div>
+          <div class="demo-banner"><strong>✨ Demonstração do WR Rotina+</strong><br>Esta é a agenda de uma maquiadora fictícia. Aprove um pedido, cobre por Pix, gere um recibo, veja o Radar e as dicas da Ruby. Nada é enviado nem cobrado.<br><button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" onclick="resetDemo()">↺ Restaurar exemplo</button></div>
+          <div id="demoPedidos"></div>
         <div class="section-head">
           <h2>Minha Agenda</h2>
           <button class="btn btn-primary btn-sm" onclick="abrirNovoAgendamentoData()">+ Agendar</button>
@@ -554,18 +555,19 @@
   <script src="../scripts/pix.js" integrity="sha384-fFD6zJBjZQMKLTAk/pucv9dviBPMD9H4w0Ne6ji3fGDUeRnrPowWPw7YX3gF1cRn"></script>
   <script>
 /* WR Rotina+ — código-fonte legível (decodificado do arquivo de distribuição de teste) */
-    const DEMO_KEY = "wr_rotina_multisservicos_teste_v1";
-    const todayISO = new Date().toISOString().split("T")[0];
+    const DEMO_KEY = "wr_rotina_demo_beleza_v2";
+    const isoLocal = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+    const todayISO = isoLocal(new Date());
 
     const defaultDemoState = {
       perfil: {
         profissao: "beleza",
         nome: "Profissional Exemplo",
-        studio: "Meu negócio",
-        whats: "19999998888",
+        studio: "Studio Exemplo",
+        whats: "19900000000",
         foto_url: "",
-        pix_tipo: "Celular",
-        pix_chave: "19999998888",
+        pix_tipo: "Chave aleatória",
+        pix_chave: "00000000-0000-4000-8000-000000000000",
         pix_titular: "Profissional Exemplo MEI",
         pix_cidade: "Paulinia",
         banco_nome: "Nubank",
@@ -657,6 +659,66 @@
         { id: 202, descricao: "Uber atendimento domicílio", categoria: "Deslocamento", valor: 34.50, data: todayISO }
       ]
     };
+
+
+    /* Dados fictícios da demonstração, sempre relativos a hoje. Nada sai do navegador. */
+    (function gerarExemplo(st) {
+      const nomes = ["Mariana Silva","Juliana Costa","Beatriz Almeida","Camila Rocha","Larissa Souza","Fernanda Lima","Patrícia Gomes","Amanda Ribeiro","Letícia Martins","Gabriela Nunes","Renata Barros","Aline Teixeira"];
+      const sumidas = [["Carolina Mendes",33],["Vanessa Duarte",47],["Priscila Araújo",52],["Daniela Freitas",64],["Tatiane Moraes",93],["Bruna Cardoso",121]];
+      const fone = n => "199" + String(n).padStart(8, "0");
+      st.clientes = nomes.concat(sumidas.map(x => x[0])).map((nome, i) => ({ id: i + 1, nome, whatsapp: fone(i + 1), obs: "" }));
+      st.saloes = st.saloes.slice(0, 1);
+      st.catalogo = [
+        { id: 1, tipo: "servico", nome: "Maquiagem social", duracao: 90, preco: 150, detalhe: "" },
+        { id: 2, tipo: "servico", nome: "Maquiagem + penteado", duracao: 150, preco: 200, detalhe: "" },
+        { id: 3, tipo: "servico", nome: "Produção completa", duracao: 190, preco: 230, detalhe: "" },
+        { id: 4, tipo: "servico", nome: "Design de sobrancelhas", duracao: 45, preco: 60, detalhe: "" },
+        { id: 5, tipo: "servico", nome: "Aula de automaquiagem online", duracao: 60, preco: 120, detalhe: "" },
+        { id: 6, tipo: "produto", nome: "Cílios postiços", duracao: 0, preco: 35, detalhe: "Par" },
+        { id: 7, tipo: "produto", nome: "Kit retoque (batom + pó)", duracao: 0, preco: 45, detalhe: "Miniatura festa" }
+      ];
+      const serv = id => st.catalogo.find(s => s.id === id);
+      const dia = off => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d; };
+      const par = st.saloes[0];
+      let id = 1000, vez = 0;
+      st.agendamentos = [];
+      const add = (off, ini, sid, o) => {
+        o = o || {};
+        const s = serv(sid), t = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+        const pago = o.recebido != null ? o.recebido : (off < 0 ? s.preco : (off % 2 ? Math.round(s.preco * .3) : 0));
+        const tipo = o.tipo || "salao";
+        st.agendamentos.push(Object.assign({
+          id: ++id, cliente_id: o.cli || (vez++ % nomes.length) + 1, data: isoLocal(dia(off)),
+          hora: t(ini) + " - " + t(ini + s.duracao), servico: s.nome + " (" + s.duracao + "min)", extras_texto: "",
+          valor: s.preco, recebido: pago, status: pago >= s.preco ? "pago" : "pendente", sinal_pct: 30, sinal_exigido: Math.round(s.preco * .3),
+          insumos: sid === 5 ? 0 : 15, historico: []
+        }, tipo === "online" ? { tipo_local: "online", local_texto: "Atendimento online", meet_url: "https://meet.google.com/abc-defg-hij" }
+         : tipo === "domicilio" ? { tipo_local: "domicilio", local_texto: "Domicílio: Jardim América", endereco_rota: "Jardim América, Paulínia - SP", taxa_deslocamento: 30, deslocamento: 24 }
+         : { tipo_local: "salao", local_texto: par.nome, endereco_rota: par.endereco }));
+      };
+      for (let off = -125; off <= 20; off++) {
+        if (off === 0) continue;
+        const w = dia(off).getDay();
+        if (w === 6) { add(off, 480, 3); add(off, 690, 3); add(off, 900, 3); }
+        else if (w === 5) { add(off, 570, 2, { tipo: "domicilio" }); add(off, 840, 2); }
+        else if (w === 4) add(off, 840, 1);
+        else if (w === 3 && Math.abs(off) % 14 < 7) add(off, 1020, 5, { tipo: "online" });
+      }
+      sumidas.forEach((x, i) => add(-x[1], 1080, 4, { cli: nomes.length + i + 1, recebido: 60 }));
+      // Hoje: um pago (recibo), um com sinal e um aguardando (Pix), um online (Meet).
+      add(0, 540, 1, { cli: 1, recebido: 150 });
+      add(0, 690, 2, { cli: 2, recebido: 60 });
+      add(0, 900, 1, { cli: 3, recebido: 0, tipo: "domicilio" });
+      add(0, 1050, 5, { cli: 4, recebido: 120, tipo: "online" });
+      let did = 5000;
+      st.despesas = [];
+      [0, 31, 62, 93].forEach(base => [["Reposição de maquiagem", "Insumos", 310, 2], ["Cílios e cola", "Insumos", 95, 9], ["MEI (DAS)", "Impostos", 87, 16], ["Internet e celular", "Contas", 120, 21]]
+        .forEach(([descricao, categoria, valor, d]) => st.despesas.push({ id: ++did, descricao, categoria, valor, data: isoLocal(dia(-(base + (base ? d : d - 2)))) })));
+      st.pedidos = [
+        { id: 1, nome: "Isabela Ferreira", sid: 2, off: 6, ini: 540 },
+        { id: 2, nome: "Natália Campos", sid: 1, off: 8, ini: 600 }
+      ];
+    })(defaultDemoState);
 
     // Ambientes de visualizacao de anexos bloqueiam storage. Nesses casos, usar memoria temporaria.
     let temporarySavedState = null;
@@ -1594,6 +1656,67 @@ function rotaAbrirMapa(){const dest=textoEndereco(lerEndereco('dom'));if(!dest)r
   <script src="../scripts/reativacao-2.js" integrity="sha384-ii+5fXfLYv+SiWDBBASRicl7okIBvyC1S5apTu3dm87hGyFEKk3iOjdOaGayVhMc"></script>
   <script src="../scripts/ruby-4.js" data-modo="demo" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
+  <script>
+  (function () {
+    function renderPedidos() {
+      const box = document.getElementById("demoPedidos");
+      box.replaceChildren();
+      (state.pedidos || []).forEach(p => {
+        const s = state.catalogo.find(x => x.tipo === "servico" && x.id === p.sid) || state.catalogo.find(x => x.tipo === "servico");
+        if (!s) return;
+        const d = new Date(); d.setDate(d.getDate() + p.off);
+        const c = document.createElement("div");
+        c.className = "card"; c.style.cssText = "border:1.5px solid #D97706;background:#FFFBEB";
+        const t = document.createElement("div"); t.style.cssText = "font-size:12px;font-weight:700;color:#92400E";
+        t.textContent = "🔗 Pedido pelo seu link · aguardando aprovação";
+        const n = document.createElement("div"); n.style.cssText = "font-weight:700;margin-top:4px"; n.textContent = p.nome;
+        const i = document.createElement("div"); i.style.cssText = "font-size:13px;color:#475569";
+        i.textContent = s.nome + " · " + formatDateBR(isoLocal(d)) + " às " + minutesToTime(p.ini) + " · " + formatBRL(s.preco);
+        const a = document.createElement("div"); a.style.cssText = "display:flex;gap:8px;margin-top:10px";
+        [["Aprovar horário", "btn btn-green btn-sm", true], ["Recusar", "btn btn-danger-soft btn-sm", false]].forEach(([txt, cls, ok]) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt;
+          b.onclick = () => {
+            state.pedidos = state.pedidos.filter(x => x.id !== p.id);
+            if (ok) {
+              const cid = Math.max(0, ...state.clientes.map(x => x.id)) + 1;
+              state.clientes.push({ id: cid, nome: p.nome, whatsapp: "", obs: "Chegou pelo link público" });
+              state.agendamentos.push({ id: Date.now(), cliente_id: cid, data: isoLocal(d), hora: minutesToTime(p.ini) + " - " + minutesToTime(p.ini + s.duracao),
+                servico: s.nome + " (" + s.duracao + "min)", extras_texto: "", valor: s.preco, recebido: 0, status: "pendente",
+                tipo_local: "salao", local_texto: (state.saloes[0] || {}).nome || "Estúdio", endereco_rota: (state.saloes[0] || {}).endereco || "", historico: [] });
+            }
+            saveState();
+            showToast(ok ? "Horário aprovado! Já está na sua agenda." : "Pedido recusado.");
+          };
+          a.append(b);
+        });
+        c.append(t, n, i, a); box.append(c);
+      });
+    }
+    function dicasRuby() {
+      const alvo = document.querySelector('#rubyCard [data-r="texto"]');
+      if (!alvo) return;
+      const ultimo = new Map(), futuro = new Set();
+      let receber = 0, abertos = 0;
+      state.agendamentos.forEach(a => {
+        if (a.cancelado) return;
+        if (a.data > todayISO || (a.data === todayISO && getBalance(a) > 0)) futuro.add(a.cliente_id);
+        else if (!ultimo.has(a.cliente_id) || a.data > ultimo.get(a.cliente_id)) ultimo.set(a.cliente_id, a.data);
+        if (a.data === todayISO && getBalance(a) > 0) { receber += getBalance(a); abertos++; }
+      });
+      const limite = new Date(); limite.setDate(limite.getDate() - 30);
+      const sumidas = [...ultimo].filter(([id, d]) => !futuro.has(id) && d < isoLocal(limite) && state.clientes.some(c => c.id === id)).length;
+      const dicas = [];
+      if (sumidas) dicas.push(sumidas + (sumidas === 1 ? " cliente não volta" : " clientes não voltam") + " há mais de 30 dias. Abra o Radar e chame as 3 primeiras hoje: uma que volte já paga a semana.");
+      if (abertos) dicas.push("Você tem " + formatBRL(receber) + " a receber só de hoje, em " + abertos + (abertos === 1 ? " atendimento" : " atendimentos") + ". Mande o Pix antes de a cliente sair.");
+      dicas.push("Seus sábados lotam e as terças ficam vazias. Teste uma “terça da sobrancelha” e divulgue o seu link de agendamento.");
+      if ((state.pedidos || []).length) dicas.push("Chegou pedido pelo seu link. Responder rápido é o que mais evita cliente marcando com outra.");
+      alvo.textContent = "Farejei seus números e separei isto para a semana:\n\n" + dicas.slice(0, 3).map((t, i) => (i + 1) + ". " + t).join("\n");
+    }
+    const base = renderAll;
+    renderAll = function () { base(); renderPedidos(); dicasRuby(); };
+    renderAll();
+  })();
+  </script>
 <script src="/assets/track.js" defer></script>
 </body>
 </html>
