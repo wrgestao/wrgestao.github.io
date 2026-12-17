@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ADM — WR Gestão Tech</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.45}
+header{background:#0F172A;color:#fff;padding:12px 16px}
+.hd{max-width:1200px;margin:auto;display:flex;gap:12px;align-items:center}.hd b{flex:1}
+nav{max-width:1200px;margin:10px auto 0;display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:#1E293B;color:#CBD5E1;font-size:13px;min-height:40px}nav button.on{background:#2563EB;color:#fff}
+main{max-width:1200px;margin:auto;padding:18px 14px 48px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:16px;margin-bottom:14px;min-width:0}
+h2{font-size:18px;margin:0 0 12px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:#334155}
+input,select,textarea{font:inherit;font-size:16px;min-height:42px;padding:8px 10px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;color:#0F172A;min-width:0;width:100%}
+button{font:inherit;font-weight:700;min-height:42px;padding:0 14px;border:0;border-radius:9px;background:#16A34A;color:#fff;cursor:pointer}
+button.b{background:#2563EB}button.g{background:#fff;color:#0F172A;border:1px solid #CBD5E1}button.r{background:#B91C1C}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+.kpi{background:#fff;border:1px solid #E2E8F0;border-left:4px solid #16A34A;border-radius:12px;padding:12px;font-size:13px;color:#64748B}.kpi b{display:block;font-size:26px;color:#0F172A}
+.it{border-top:1px solid #E2E8F0;padding:12px 0;display:grid;gap:8px;overflow-wrap:anywhere}
+.it small{color:#64748B}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.m{padding:9px 11px;border-radius:11px;background:#F1F5F9;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}.m.adm{background:#DCFCE7}.m small{display:block;color:#64748B;font-size:12px}
+.msg{position:fixed;left:12px;right:12px;bottom:12px;max-width:520px;margin:auto;padding:12px;border-radius:10px;background:#0F172A;color:#fff}.msg.e{background:#B91C1C}
+a.wa{color:#16A34A;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="hd"><b>WR Gestão Tech · ADM</b><button class="g" id="sair" hidden>Sair</button></div>
+<nav id="nav" hidden></nav></header>
+<main>
+<section class="card" id="auth" hidden style="max-width:420px;margin:40px auto">
+  <h2>Acesso administrativo</h2>
+  <form id="authF" style="display:grid;gap:12px">
+    <label>E-mail<input id="email" type="email" required autocomplete="username"></label>
+    <label>Senha<input id="senha" type="password" required autocomplete="current-password"></label>
+    <button>Entrar</button>
+  </form>
+</section>
+<div id="app" hidden></div>
+</main>
+<div class="msg" id="msg" hidden role="status"></div>
+<script>
+(function(){
+var sb=supabase.createClient('https://bkgvjuiadxgzjalfjvez.supabase.co','sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t');
+var $=function(i){return document.getElementById(i)},uid=null,app=$('app'),tm;
+function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+function add(p){for(var i=1;i<arguments.length;i++)p.appendChild(arguments[i]);return p}
+function btn(t,f,c){var b=el('button',t,c);b.type='button';b.onclick=f;return b}
+function inp(t,v,ph){var i=el('input');i.type=t;if(v!=null)i.value=v;if(ph)i.placeholder=ph;return i}
+function sel(ops,v){var s=el('select');ops.forEach(function(o){var x=el('option',o);x.value=o;s.appendChild(x)});if(v!=null)s.value=v;return s}
+function lab(t,c){return add(el('label',t),c)}
+function dt(v){return v?new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'—'}
+function say(t,e){var m=$('msg');m.textContent=t;m.className='msg'+(e?' e':'');m.hidden=false;clearTimeout(tm);tm=setTimeout(function(){m.hidden=true},5000)}
+async function rpc(n,a){var r=await sb.rpc(n,a||{});if(r.error){say(r.error.message,1);throw r.error}return r.data}
+async function q(p){var r=await p;if(r.error){say(r.error.message,1);throw r.error}return r.data}
+function card(t){var c=el('section',null,'card');c.appendChild(el('h2',t));return c}
+var ST=['Aberto','Em atendimento','Aguardando cliente','Resolvido','Fechado'],PR=['Baixa','Normal','Alta','Urgente'],CB=['Incluso na assinatura','Incluso 30 dias','Avulso - A pagar','Avulso - Pago'],LS=['Novo','Contatado','Convertido','Descartado'];
+var views={
+'Visão Geral':async function(v){var d=await rpc('admin_dashboard_resumo');
+  var g=el('div',null,'grid');g.style.marginBottom='14px';
+  [['usuarios','Usuários'],['licencas_ativas','Licenças ativas'],['tickets_abertos','Chamados abertos'],['avulsos_a_pagar','Avulsos a pagar'],['leads_novos','Leads novos'],['leads_total','Leads (total)'],['compras_radar','Compras Radar']].forEach(function(k){var c=el('div',k[1],'kpi');c.prepend(el('b',d[k[0]]));g.appendChild(c)});
+  var c=card('Alertas de SLA (vencidos ou vencendo em 4h)');
+  if(!d.alertas_sla.length)c.appendChild(el('p','Nenhum alerta.'));
+  d.alertas_sla.forEach(function(t){c.appendChild(el('div',(new Date(t.sla_vencimento)<new Date()?'🔴 ':'🟡 ')+t.protocolo+' · '+t.assunto+' · '+t.prioridade+' · '+dt(t.sla_vencimento),'it'))});
+  add(v,g,c)},
+'WR Rotina+':async function(v,re){var us=await rpc('admin_listar_usuarios'),c=card('Usuários & Licenças');
+  var dias=inp('number',14);dias.min=1;dias.max=365;c.appendChild(lab('Dias para conceder/renovar',dias));
+  us.forEach(function(u){var it=el('div',null,'it');
+    add(it,el('b',u.email||u.user_id),el('small',(u.nome||'sem nome')+' · '+(u.status||'sem licença')+' · vence: '+dt(u.data_vencimento)));
+    function ac(t,fn,p,c2){return btn(t,async function(){if(!confirm(t+' — '+u.email+'?'))return;await rpc(fn,p());say('Feito.');re()},c2)}
+    var P=function(){return{p_user:u.user_id,p_dias:parseInt(dias.value,10)}};
+    add(it,add(el('div',null,'row'),ac('Conceder','admin_conceder_licenca',P),ac('Renovar','admin_renovar_licenca',P,'b'),ac('Revogar','admin_revogar_licenca',function(){return{p_user:u.user_id}},'r')));
+    c.appendChild(it)});
+  v.appendChild(c)},
+'Produtos & Radar':async function(v,re){
+  var ps=await q(sb.from('wr_produtos').select('*').order('created_at')),cs=await q(sb.from('wr_radar_compras').select('*').order('data_compra',{ascending:false}).limit(200));
+  var c=card('Produtos');
+  ps.concat([null]).forEach(function(p){var it=el('div',null,'it');if(!p)it.appendChild(el('b','Novo produto'));
+    var f={slug:inp('text',p&&p.slug),nome:inp('text',p&&p.nome),modelo:sel(['assinatura','vitalicio'],p?p.modelo:'assinatura'),preco:inp('number',p&&p.preco_padrao),dias:inp('number',p&&p.dias_suporte_incluso),ativo:sel(['ativo','inativo'],!p||p.ativo?'ativo':'inativo'),url:inp('text',p&&p.url_publica)};
+    f.preco.step='0.01';if(p)f.slug.readOnly=true;
+    var g=el('div',null,'grid');add(g,lab('Slug',f.slug),lab('Nome',f.nome),lab('Modelo',f.modelo),lab('Preço (R$)',f.preco),lab('Dias de suporte',f.dias),lab('Situação',f.ativo),lab('URL pública',f.url),
+      btn(p?'Salvar':'Criar',async function(){await rpc('admin_salvar_produto',{p_slug:f.slug.value.trim(),p_nome:f.nome.value.trim(),p_modelo:f.modelo.value,p_preco:Number(f.preco.value),p_dias:f.dias.value===''?null:parseInt(f.dias.value,10),p_ativo:f.ativo.value=='ativo',p_url:f.url.value.trim()});say('Produto salvo.');re()}));
+    add(it,g);c.appendChild(it)});
+  var r=card('Registrar compra RadarClientes (suporte 30 dias)'),e=inp('email',null,'e-mail do comprador'),d=inp('date');
+  add(r,add(el('div',null,'grid'),lab('E-mail',e),lab('Data da compra',d),btn('Registrar',async function(){await rpc('admin_registrar_compra_radar',{p_email:e.value.trim(),p_data_compra:d.value||null});say('Compra registrada.');re()})));
+  cs.forEach(function(x){r.appendChild(el('div',x.email+' · compra '+x.data_compra.split('-').reverse().join('/')+' · suporte até '+dt(x.suporte_ate),'it'))});
+  add(v,c,r)},
+'Suporte & SLAs':async function(v){
+  var c=card('Fila de chamados'),f=sel(['Todos'].concat(ST)),L=el('div'),ts=[];
+  add(c,lab('Status',f),L);v.appendChild(c);
+  async function load(){ts=await q(sb.from('wr_tickets').select('*').order('sla_vencimento').limit(500));draw()}
+  function draw(){L.textContent='';var x=ts.filter(function(t){return f.value=='Todos'||t.status==f.value});
+    if(!x.length)L.appendChild(el('p','Nenhum chamado.'));
+    x.forEach(function(t){var it=el('div',null,'it'),box=el('div');box.hidden=true;
+      add(it,el('b',t.protocolo+' · '+t.assunto),el('small',t.produto_slug+' · '+t.categoria+' · '+t.status+' · '+t.prioridade+' · '+t.tipo_cobranca+' · SLA '+dt(t.sla_vencimento)),add(el('div',null,'row'),btn('Abrir / fechar',function(){box.hidden=!box.hidden;if(!box.hidden)open(t,box)},'g')),box);
+      L.appendChild(it)})}
+  async function open(t,box){box.textContent='';
+    var ms=await q(sb.from('wr_ticket_mensagens').select('*').eq('ticket_id',t.id).order('created_at'));
+    ms.forEach(function(m){var d=el('div',m.mensagem,'m'+(m.is_admin?' adm':''));d.prepend(el('small',(m.is_admin?'WR':'Cliente')+' · '+dt(m.created_at)));box.appendChild(d)});
+    var ta=el('textarea');ta.rows=3;ta.maxLength=5000;ta.style.margin='10px 0';
+    var s=sel(ST,t.status),p=sel(PR,t.prioridade),b=sel(CB,t.tipo_cobranca),z=new Date(t.sla_vencimento),sla=inp('datetime-local',new Date(z-z.getTimezoneOffset()*6e4).toISOString().slice(0,16));
+    add(box,ta,btn('Responder',async function(){if(!ta.value.trim())return;await rpc('admin_responder_ticket',{p_ticket_id:t.id,p_mensagem:ta.value});say('Resposta enviada.');load()},'b'));
+    var g=el('div',null,'grid');g.style.marginTop='12px';
+    add(g,lab('Status',s),lab('Prioridade',p),lab('Cobrança',b),lab('SLA',sla),btn('Salvar',async function(){if(!sla.value)return say('Informe o SLA.',1);await rpc('admin_atualizar_ticket',{p_ticket_id:t.id,p_status:s.value,p_prioridade:p.value,p_tipo_cobranca:b.value,p_sla_vencimento:new Date(sla.value).toISOString()});say('Chamado atualizado.');load()}));
+    box.appendChild(g)}
+  f.onchange=draw;await load()},
+'Formulários & Leads':async function(v){
+  var ls=await q(sb.from('wr_leads').select('*').order('created_at',{ascending:false}).limit(500)),c=card('Leads'),L=el('div');
+  var o=sel(['Todas as origens','Rotina+ Teste','Calculadora','Home Dor','Nicho']),s=sel(['Todos os status'].concat(LS));
+  add(c,add(el('div',null,'grid'),lab('Origem',o),lab('Status',s)),L);v.appendChild(c);
+  function draw(){L.textContent='';var x=ls.filter(function(l){return(o.selectedIndex==0||l.origem==o.value)&&(s.selectedIndex==0||l.status==s.value)});
+    if(!x.length)L.appendChild(el('p','Nenhum lead.'));
+    x.forEach(function(l){var it=el('div',null,'it'),row=el('div',null,'row'),st=sel(LS,l.status);st.style.width='auto';
+      st.onchange=async function(){try{await rpc('admin_gerir_lead',{p_id:l.id,p_status:st.value});l.status=st.value;say('Lead atualizado.')}catch(e){st.value=l.status}};
+      row.appendChild(st);
+      var n=(l.whatsapp||'').replace(/\D/g,'');
+      if(n.length>=10){if(n.length<=11)n='55'+n;var a=el('a','WhatsApp','wa');a.href='https://wa.me/'+n;a.target='_blank';a.rel='noopener';row.appendChild(a)}
+      add(it,el('b',(l.nome||'sem nome')+' · '+l.origem),el('small',[l.email,l.whatsapp,dt(l.created_at)].filter(Boolean).join(' · ')),el('div',l.resumo||''),row);L.appendChild(it)})}
+  o.onchange=s.onchange=draw;draw()},
+'Site & Configurações':async function(v,re){
+  var cs=await q(sb.from('wr_configuracoes').select('*').order('chave')),c=card('Configurações');
+  cs.concat([null]).forEach(function(x){var k=inp('text',x&&x.chave,'nova_chave'),i=inp('text',x&&x.valor,'valor');if(x)k.readOnly=true;
+    c.appendChild(add(el('div',null,'it'),add(el('div',null,'grid'),lab('Chave',k),lab('Valor',i),btn(x?'Salvar':'Adicionar',async function(){if(!k.value.trim())return;await rpc('admin_salvar_config',{p_chave:k.value.trim(),p_valor:i.value.trim()});say('Configuração salva.');re()}))))});
+  v.appendChild(c)}
+};
+var atual='Visão Geral',seq=0;
+async function show(n){atual=n;var id=++seq;[].forEach.call($('nav').children,function(b){b.classList.toggle('on',b.textContent==n)});
+  app.textContent='';var v=el('div');app.appendChild(v);
+  try{await views[n](v,function(){if(id==seq)show(n)})}catch(e){v.appendChild(el('p','Falha ao carregar: '+(e.message||e)))}}
+Object.keys(views).forEach(function(n){$('nav').appendChild(btn(n,function(){show(n)}))});
+function off(){uid=null;seq++;app.textContent='';app.hidden=true;$('nav').hidden=true;$('sair').hidden=true;$('auth').hidden=false}
+async function sessao(s){var u=s&&s.user?s.user.id:null;
+  if(!u)return off();if(u===uid)return;
+  var r=await sb.rpc('is_admin');
+  if(r.error||r.data!==true){off();say('Acesso negado: esta conta não é administradora.',1);await sb.auth.signOut({scope:'local'});return}
+  uid=u;$('auth').hidden=true;app.hidden=false;$('nav').hidden=false;$('sair').hidden=false;show(atual)}
+sb.auth.onAuthStateChange(function(e,s){setTimeout(function(){sessao(s)},0)});
+$('authF').onsubmit=async function(ev){ev.preventDefault();
+  var r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('senha').value});$('senha').value='';
+  if(r.error)say('E-mail ou senha inválidos.',1)};
+$('sair').onclick=function(){sb.auth.signOut()};
+})();
+</script>
+</body>
+</html>
