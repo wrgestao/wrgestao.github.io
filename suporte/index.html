@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Suporte — WR Gestão Tech</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;background:#F8FAFC;color:#0F172A;line-height:1.5}
+header{background:#0F172A;color:#fff}
+.hd{max-width:960px;margin:auto;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.hd b{flex:1 1 140px}.hd a{color:#CBD5E1;text-decoration:none;font-size:14px;font-weight:600;padding:10px 0}
+main{max-width:960px;margin:auto;padding:20px 16px 48px;display:grid;gap:16px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:20px;min-width:0}
+h1,h2,h3{margin:0 0 12px;line-height:1.2}h1{font-size:24px}h2{font-size:19px}h3{font-size:16px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#334155;margin-bottom:12px}
+input,select,textarea{font:inherit;font-weight:400;font-size:16px;width:100%;min-height:46px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#0F172A}
+button{font:inherit;font-weight:700;min-height:46px;padding:0 18px;border:0;border-radius:10px;background:#16A34A;color:#fff;cursor:pointer}
+button.b{background:#2563EB}button.g{background:#fff;color:#0F172A;border:1px solid #CBD5E1}button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.msg{font-size:14px;margin-top:12px;color:#B91C1C}.msg.ok{color:#166534}
+.prod{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#DBEAFE;color:#1D4ED8}
+.pill.v{background:#DCFCE7;color:#166534}.pill.a{background:#FEF3C7;color:#92400E}
+.tk{display:block;width:100%;text-align:left;background:#fff;color:#0F172A;border:1px solid #E2E8F0;font-weight:400;padding:12px;margin-top:8px;overflow-wrap:anywhere}
+.m{padding:10px 12px;border-radius:12px;background:#F1F5F9;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.adm{background:#DCFCE7}.m small{display:block;color:#64748B;font-size:12px}
+.mut{color:#64748B;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="hd"><b>WR Gestão Tech · Suporte</b><a href="/">Site</a><a href="/calculadora/">Calculadora</a><a href="/parceiros/">Parceiros</a><button class="g" id="sair" hidden>Sair</button></div></header>
+<main>
+<section class="card" id="auth" hidden style="max-width:440px;width:100%;margin:auto">
+  <h1 id="authT">Entrar</h1>
+  <form id="authF">
+    <label>E-mail<input id="email" type="email" required autocomplete="email"></label>
+    <label>Senha<input id="senha" type="password" required minlength="8" autocomplete="current-password"></label>
+    <div class="row"><button id="authB">Entrar</button><button type="button" class="g" id="troca">Criar conta</button></div>
+  </form>
+  <p class="mut">Já usa o WR Rotina+? Entre com o mesmo e-mail e senha. <a href="/rotina/app/">Esqueci a senha</a></p>
+  <div class="msg" id="authM" role="alert"></div>
+</section>
+<div id="app" hidden style="display:grid;gap:16px">
+  <section class="card"><h2>Seu suporte por produto</h2><div class="prod" id="direitos"></div></section>
+  <section class="card"><h2>Abrir chamado</h2>
+    <form id="novo">
+      <label>Produto<select id="produto"><option value="wr-rotina-plus">WR Rotina+</option><option value="radarclientes-pro">RadarClientes PRO</option></select></label>
+      <label>Assunto<input id="assunto" required minlength="3" maxlength="160"></label>
+      <label>Categoria<select id="categoria"><option>Dúvida</option><option>Problema técnico</option><option>Cobrança</option><option>Acesso / conta</option><option>Sugestão</option></select></label>
+      <label>Prioridade<select id="prioridade"><option>Baixa</option><option selected>Normal</option><option>Alta</option><option>Urgente</option></select></label>
+      <label>Mensagem<textarea id="mensagem" rows="5" required maxlength="5000"></textarea></label>
+      <p class="mut" id="aviso"></p>
+      <button>Enviar chamado</button>
+      <div class="msg" id="novoM" role="alert"></div>
+    </form>
+  </section>
+  <section class="card"><h2>Meus chamados</h2><div id="lista"></div></section>
+  <section class="card" id="thread" hidden><h2 id="thT"></h2><p class="mut" id="thI"></p><div id="thM"></div>
+    <form id="resp" style="margin-top:14px"><label>Responder<textarea id="respT" rows="3" required maxlength="5000"></textarea></label><button class="b">Enviar resposta</button><div class="msg" id="respMsg" role="alert"></div></form>
+  </section>
+</div>
+</main>
+<script>
+(function(){
+var sb=supabase.createClient('https://bkgvjuiadxgzjalfjvez.supabase.co','sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t');
+var $=function(i){return document.getElementById(i)},uid=null,cadastro=false,atual=null,direitos={};
+function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
+function dt(v){return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
+function brl(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function aviso(){var d=direitos[$('produto').value];if(!d)return;
+  $('aviso').textContent=d.tipo=='Avulso - A pagar'?'Este chamado será registrado como atendimento avulso'+(d.valor!=null?' ('+brl(d.valor)+' por atendimento).':' (valor combinado antes do atendimento).'):'Este chamado está incluso: '+d.tipo+'.'}
+function card(nome,d,slug){var c=el('div',null,'card');c.appendChild(el('h3',nome));var p,t;
+  if(d.tipo=='Incluso na assinatura'){p=el('span','Incluso','pill v');t='Suporte incluso enquanto a assinatura estiver ativa.'}
+  else if(d.tipo=='Incluso 30 dias'){var n=Math.max(1,Math.ceil((new Date(d.suporte_ate)-Date.now())/864e5));p=el('span',n+(n==1?' dia restante':' dias restantes'),'pill v');t='Suporte incluso até '+dt(d.suporte_ate)+'.'}
+  else if(slug=='radarclientes-pro'){p=el('span','Avulso · '+brl(d.valor),'pill a');t=d.suporte_ate?'Os 30 dias terminaram. Atendimento avulso por '+brl(d.valor)+'.':'Nenhuma compra vinculada a este e-mail. Se você comprou, abra um chamado informando o e-mail da compra. Sem os 30 dias ativos, o atendimento é avulso por '+brl(d.valor)+'.'}
+  else{p=el('span','Sem assinatura ativa','pill a');t='O suporte é incluso com a assinatura ativa.'}
+  c.appendChild(p);c.appendChild(el('p',t,'mut'));return c}
+async function carregar(){
+  var nomes={'wr-rotina-plus':'WR Rotina+','radarclientes-pro':'RadarClientes PRO'},box=$('direitos');
+  var rs=await Promise.all(Object.keys(nomes).map(function(s){return sb.rpc('suporte_verificar_direito',{p_produto_slug:s})}));
+  box.textContent='';
+  Object.keys(nomes).forEach(function(s,i){if(rs[i].error){box.appendChild(el('p',rs[i].error.message,'msg'));return}direitos[s]=rs[i].data;box.appendChild(card(nomes[s],rs[i].data,s))});
+  aviso();listar()}
+async function listar(){
+  var r=await sb.from('wr_tickets').select('*').eq('user_id',uid).order('updated_at',{ascending:false}),L=$('lista');L.textContent='';
+  if(r.error){L.appendChild(el('p',r.error.message,'msg'));return}
+  if(!r.data.length){L.appendChild(el('p','Nenhum chamado ainda.','mut'));return}
+  r.data.forEach(function(t){var b=el('button',t.protocolo+' · '+t.assunto+' — '+t.status,'tk');b.onclick=function(){abrir(t)};L.appendChild(b)})}
+async function abrir(t){atual=t;$('thread').hidden=false;$('thT').textContent=t.protocolo+' · '+t.assunto;
+  $('thI').textContent=t.status+' · '+t.prioridade+' · '+t.tipo_cobranca+' · prazo de resposta: '+dt(t.sla_vencimento);
+  $('resp').hidden=t.status=='Fechado';
+  var r=await sb.from('wr_ticket_mensagens').select('*').eq('ticket_id',t.id).order('created_at'),M=$('thM');M.textContent='';
+  if(r.error){M.appendChild(el('p',r.error.message,'msg'));return}
+  r.data.forEach(function(m){var d=el('div',m.mensagem,'m'+(m.is_admin?' adm':''));d.prepend(el('small',(m.is_admin?'WR Gestão Tech':'Você')+' · '+dt(m.created_at)));M.appendChild(d)});
+  $('thread').scrollIntoView({behavior:'smooth'})}
+function sessao(s){var u=s&&s.user?s.user.id:null;$('auth').hidden=!!u;$('app').hidden=!u;$('sair').hidden=!u;
+  if(u&&u!==uid){uid=u;setTimeout(carregar,0)}if(!u){uid=null;atual=null;direitos={};['direitos','lista','thM'].forEach(function(i){$(i).textContent=''});$('thread').hidden=true}}
+sb.auth.onAuthStateChange(function(e,s){sessao(s)});
+$('troca').onclick=function(){cadastro=!cadastro;$('authT').textContent=cadastro?'Criar conta':'Entrar';$('authB').textContent=cadastro?'Criar conta':'Entrar';this.textContent=cadastro?'Já tenho conta':'Criar conta';$('authM').textContent=''};
+$('authF').onsubmit=async function(ev){ev.preventDefault();var m=$('authM');m.className='msg';m.textContent='';$('authB').disabled=true;
+  var c={email:$('email').value.trim(),password:$('senha').value};
+  var r=cadastro?await sb.auth.signUp(c):await sb.auth.signInWithPassword(c);$('authB').disabled=false;
+  if(r.error){m.textContent=cadastro?'Não foi possível criar a conta: '+r.error.message:'E-mail ou senha inválidos, ou e-mail ainda não confirmado.';return}
+  $('senha').value='';
+  if(cadastro&&!r.data.session){m.className='msg ok';m.textContent='Enviamos um link de confirmação para o seu e-mail. Confirme e volte a esta página para entrar.'}};
+$('sair').onclick=function(){sb.auth.signOut()};
+$('produto').onchange=aviso;
+$('novo').onsubmit=async function(ev){ev.preventDefault();var b=this.querySelector('button'),m=$('novoM');b.disabled=true;m.className='msg';m.textContent='';
+  var r=await sb.rpc('suporte_abrir_chamado',{p_produto_slug:$('produto').value,p_assunto:$('assunto').value,p_categoria:$('categoria').value,p_prioridade:$('prioridade').value,p_mensagem:$('mensagem').value});
+  b.disabled=false;if(r.error){m.textContent=r.error.message;return}
+  m.className='msg ok';m.textContent='Chamado '+r.data.protocolo+' aberto. Prazo de resposta: '+dt(r.data.sla_vencimento)+'.';$('assunto').value='';$('mensagem').value='';listar()};
+$('resp').onsubmit=async function(ev){ev.preventDefault();if(!atual)return;var b=this.querySelector('button');b.disabled=true;$('respMsg').textContent='';
+  var r=await sb.rpc('suporte_responder',{p_ticket_id:atual.id,p_mensagem:$('respT').value});b.disabled=false;
+  if(r.error){$('respMsg').textContent=r.error.message;return}$('respT').value='';abrir(atual);listar()};
+})();
+</script>
+</body>
+</html>
