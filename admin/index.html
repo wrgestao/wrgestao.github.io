@@ -865,6 +865,97 @@ views['Site & Configurações']=async function(v,re){
   add(v,c,n);
 };
 
+/* --- Afiliados (Kiwify) --- */
+views['Afiliados']=async function(v,re){
+  var ps=await produtos(),f=F.afiliados=F.afiliados||{busca:'',produto:'todos'};
+  var rows=await api.rpc('admin_listar_afiliados')||[];
+  var nomeProd={};ps.forEach(function(p){nomeProd[p.slug]=p.nome});
+  var LK=[['WR Rotina+','https://dashboard.kiwify.com/join/affiliate/a1Pl3LJI'],['RadarClientes PRO','https://dashboard.kiwify.com/join/affiliate/TEaGCW4X']];
+  var cl=card('Links oficiais de convite (Kiwify)'),gl=el('div',null,'grid');
+  LK.forEach(function(k){
+    var b=btn('Copiar Link',function(){copiar(k[1],'Link de '+k[0])},'b s');
+    add(gl,add(el('div',null,'it'),el('b',k[0]),el('small',k[1]),b));
+  });
+  add(cl,gl);
+  var c=card('Afiliados por produto'),L=el('div'),FORM=el('div');
+  var fp=sel([['todos','Todos os produtos']].concat(ps.map(function(p){return[p.slug,p.nome]})),f.produto);
+  fp.onchange=function(){f.produto=fp.value;draw()};
+  var cb=campoBusca(f,'Buscar','Nome, e-mail ou WhatsApp',draw);
+  var novo=btn('+ Novo Afiliado',function(){form(null)});
+  add(c,add(el('div',null,'grid'),lab('Produto',fp),cb,novo),FORM,L);
+  var ST=['Pendente','Ativo','Pausado'];
+  function salvar(a,campos,botao){
+    return critico('afil:'+(a.id||'novo'),botao,async function(){
+      await api.rpc('admin_salvar_afiliado',{p_id:a.id||null,p_produto_slug:campos.produto_slug,p_nome:campos.nome,p_email:campos.email,p_whatsapp:campos.whatsapp,p_link:campos.link_afiliado,p_comissao:campos.comissao_pct,p_status:campos.status,p_vendas:campos.vendas_qtd,p_obs:campos.observacoes});
+      sujo('afil:'+(a.id||'novo'),false);say('Afiliado salvo.');re();
+    });
+  }
+  function form(a){
+    FORM.textContent='';
+    var chave='afil:'+(a?a.id:'novo'),b=el('div',null,'it');
+    var x={produto:sel(ps.map(function(p){return[p.slug,p.nome]}),a?a.produto_slug:(f.produto!=='todos'?f.produto:(ps[0]&&ps[0].slug))),
+      nome:inp('text',a&&a.nome),email:inp('email',a&&a.email),whatsapp:inp('tel',a&&a.whatsapp,'(11) 99999-9999'),
+      link:inp('text',a&&a.link_afiliado,'https://…'),com:inp('number',a?a.comissao_pct:30),st:sel(ST,a?a.status:'Pendente'),
+      vendas:inp('number',a?a.vendas_qtd:0),obs:el('textarea')};
+    x.obs.value=a&&a.observacoes||'';x.com.min=0;x.com.max=100;x.com.step='0.01';x.vendas.min=0;x.vendas.step=1;x.nome.maxLength=120;x.obs.maxLength=1000;
+    Object.keys(x).forEach(function(k){x[k].addEventListener('input',function(){sujo(chave,true)})});
+    var ok=btn(a?'Salvar':'Criar',function(){
+      var nome=x.nome.value.trim(),em=x.email.value.trim(),wa=x.whatsapp.value.trim(),lk=x.link.value.trim(),cm=x.com.value.trim(),vd=x.vendas.value.trim();
+      function ruim(c,m){c.focus();say(m,1)}
+      if(!x.produto.value)return ruim(x.produto,'Selecione o produto.');
+      if(!nome)return ruim(x.nome,'Informe o nome do afiliado.');
+      if(em&&!V.email(em))return ruim(x.email,'E-mail inválido.');
+      if(wa&&!V.whatsapp(wa))return ruim(x.whatsapp,'WhatsApp inválido. Use DDD + número.');
+      if(!V.url(lk)||(lk&&lk[0]==='/'))return ruim(x.link,'Link: use https://');
+      if(cm===''||!isFinite(cm)||Number(cm)<0||Number(cm)>100)return ruim(x.com,'Comissão entre 0 e 100.');
+      if(!/^\d+$/.test(vd))return ruim(x.vendas,'Vendas: inteiro zero ou maior.');
+      salvar(a||{},{produto_slug:x.produto.value,nome:nome,email:em||null,whatsapp:wa||null,link_afiliado:lk||null,comissao_pct:Number(cm),status:x.st.value,vendas_qtd:parseInt(vd,10),observacoes:x.obs.value.trim()||null},ok);
+    });
+    var cn=btn('Cancelar',function(){sujo(chave,false);FORM.textContent=''},'g');
+    var g=el('div',null,'grid');
+    g.appendChild(lab('Produto',x.produto));g.appendChild(lab('Nome',x.nome));g.appendChild(lab('E-mail',x.email));g.appendChild(lab('WhatsApp',x.whatsapp));
+    g.appendChild(lab('Link do afiliado',x.link));g.appendChild(lab('Comissão (%)',x.com));g.appendChild(lab('Status',x.st));g.appendChild(lab('Vendas',x.vendas));
+    add(b,el('b',a?'Editar afiliado':'Novo afiliado'),g,lab('Observações',x.obs),add(el('div',null,'row'),ok,cn));
+    FORM.appendChild(b);x.nome.focus();b.scrollIntoView({block:'nearest'});
+  }
+  function draw(){
+    var q=norm(f.busca),xs=rows.filter(function(a){
+      if(f.produto!=='todos'&&a.produto_slug!==f.produto)return false;
+      return!q||norm((a.nome||'')+' '+(a.email||'')+' '+(a.whatsapp||'')).indexOf(q)>=0});
+    L.textContent='';
+    if(!xs.length)return estado(L.appendChild(el('div')),rows.length?'Nenhum afiliado corresponde ao filtro.':'Nenhum afiliado cadastrado.');
+    var w=el('div'),t=el('table'),hd=el('tr');w.style.overflowX='auto';t.style.cssText='width:100%;border-collapse:collapse;font-size:13.5px;min-width:820px';
+    ['Afiliado','Produto','Comissão','Status','Vendas','Ações'].forEach(function(h){var th=el('th',h);th.style.cssText='text-align:left;padding:8px;border-bottom:2px solid var(--line2);font-size:12px;color:var(--mut)';hd.appendChild(th)});
+    t.appendChild(hd);
+    xs.forEach(function(a){
+      var tr=el('tr'),s=sel(ST,a.status),n=inp('number',a.vendas_qtd);n.min=0;n.step=1;n.style.width='84px';s.style.minWidth='110px';
+      var sv=btn('Salvar',function(){
+        var vd=n.value.trim();if(!/^\d+$/.test(vd))return say('Vendas: inteiro zero ou maior.',1);
+        salvar(a,{produto_slug:a.produto_slug,nome:a.nome,email:a.email,whatsapp:a.whatsapp,link_afiliado:a.link_afiliado,comissao_pct:Number(a.comissao_pct),status:s.value,vendas_qtd:parseInt(vd,10),observacoes:a.observacoes},sv);
+      },'b s');
+      var wn=V.whatsapp(a.whatsapp);
+      var wz=btn('WhatsApp',function(){window.open('https://wa.me/'+wn+'?text='+encodeURIComponent('Olá '+a.nome+', aqui é da WR Gestão Tech sobre o programa de afiliados.'),'_blank','noopener')},'s');
+      wz.disabled=!wn;if(!wn)wz.title='Sem WhatsApp válido';
+      var ed=btn('Editar',function(){form(a)},'g s');
+      var ex=btn('Excluir',function(){
+        critico('afil-del:'+a.id,ex,async function(){
+          if(!await confirmar('Excluir afiliado',a.nome+' ('+(nomeProd[a.produto_slug]||a.produto_slug)+'). Não é possível desfazer.','Excluir',1))return;
+          await api.rpc('admin_excluir_afiliado',{p_id:a.id});say('Afiliado excluído.');re();
+        });
+      },'r s');
+      var c1=el('td'),i1=add(el('div'),el('b',a.nome),el('br'),el('small',[a.email,a.whatsapp].filter(Boolean).join(' · ')||'sem contato'));c1.appendChild(i1);
+      var c4=el('td'),c5=el('td'),c6=el('td');
+      add(c4,s);add(c5,n);add(c6,add(el('div',null,'row'),sv,wz,ed,ex));
+      [c1,add(el('td'),tag(nomeProd[a.produto_slug]||a.produto_slug,'blue')),el('td',Number(a.comissao_pct)+'%'),c4,c5,c6].forEach(function(td){td.style.cssText='padding:8px;border-bottom:1px solid var(--line);vertical-align:middle';tr.appendChild(td)});
+      t.appendChild(tr);
+    });
+    add(w,t);L.appendChild(w);
+    L.appendChild(el('small',xs.length+' afiliado(s) · '+xs.reduce(function(s,a){return s+(a.vendas_qtd||0)},0)+' venda(s)','note'));
+  }
+  draw();
+  add(v,cl,c);
+};
+
 window.WRAdm={el:el,add:add,btn:btn,tag:tag,card:card,estado:estado,say:say,sel:sel,lab:lab,sb:sb,exec:exec,dt:dt,views:views,key:'sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t',show:function(n){return show(n)}};
 /* ========== 9. Navegação ========== */
 async function show(n,forcado){
