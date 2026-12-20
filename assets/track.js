@@ -51,7 +51,7 @@
       return;
     }
     var ref = hostDe(document.referrer);
-    var proprio = /wrgestao\.com$|wrgestao\.github\.io$/.test(ref);
+    var proprio = /(?:^|\.)(?:wrgestao\.com|wrgestao\.github\.io)$/.test(ref);
     if (ref && !proprio) { ls('wr_origem', nomeOrigem(ref) + '|' + agora); return; }
     var salvo = ls('wr_origem');
     if (salvo) {
