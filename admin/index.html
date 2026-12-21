@@ -576,10 +576,46 @@ views['Produtos & Radar']=async function(v,re){
   add(r,el('p','Registrar compra (suporte incluso conforme o produto, padrão 30 dias).','note'),
     add(el('div',null,'grid'),lab('E-mail',e),lab('Data da compra',d),reg),
     add(fr,campoBusca(fc,'Buscar compras','E-mail',lista.filtrar),campoSel(fc,'ord','Ordenar por data',[['desc','Mais recentes'],['asc','Mais antigas']],lista.filtrar),exp),LC);
-  add(v,c,r);lista.carregar();
+  var lic=card('Emitir licença vitalícia RadarClientes PRO');
+  var pedido=inp('text',null,'ID do pedido na Kiwify');pedido.maxLength=128;pedido.autocomplete='off';
+  var resultado=el('div');resultado.hidden=true;
+  var destinatario=el('p',null,'note'),codigo=el('textarea');codigo.readOnly=true;codigo.rows=5;codigo.spellcheck=false;codigo.autocomplete='off';
+  function limparLicenca(){codigo.value='';destinatario.textContent='';resultado.hidden=true}
+  pedido.addEventListener('input',limparLicenca);
+  var copiar=btn('Copiar licença',async function(){
+    if(!codigo.value||!uid||!v.isConnected)return;
+    try{await navigator.clipboard.writeText(codigo.value);say('Licença copiada. Envie somente ao comprador confirmado.')}
+    catch{codigo.focus();codigo.select();say('Copie o código selecionado manualmente.',1)}
+  },'g');
+  add(resultado,destinatario,lab('Código assinado (não deixe salvo no navegador)',codigo),add(el('div',null,'row'),copiar,btn('Limpar',limparLicenca,'g')));
+  var emitir=btn('Emitir licença',function(){
+    critico('emitir-radar',emitir,async function(){
+      limparLicenca();
+      var order=pedido.value.trim(),ep=epoch;
+      if(!/^[A-Za-z0-9_-]{1,128}$/.test(order)){pedido.focus();return say('Informe o ID do pedido Kiwify.',1)}
+      if(!await confirmar('Emitir licença vitalícia','Pedido Kiwify: '+order+'\nA emissão só será autorizada se a compra estiver confirmada e sem reembolso.','Emitir'))return;
+      if(!uid||epoch!==ep||!v.isConnected)return;
+      pedido.disabled=true;
+      try{
+        var res=await sb.functions.invoke('radar-license-issue',{body:{order_id:order}});
+        if(epoch!==ep||!uid||!v.isConnected)return;
+        if(res.error){
+          var status=res.error.context&&res.error.context.status;
+          return say(status===409?'Pedido não elegível: confira aprovação, produto e reembolso.':status===403?'Apenas administradores autorizados podem emitir.':status===401?'Sessão expirada. Entre novamente.':'Emissor indisponível. Não entregue um código não validado.',1)
+        }
+        var a=res.data;
+        if(!a||typeof a.license!=='string'||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{86}$/.test(a.license)||!V.email(a.buyer_email||''))return say('Resposta inválida do emissor.',1);
+        destinatario.textContent='Comprador confirmado: '+a.buyer_email+'. Entregue o código somente a este endereço.';
+        codigo.value=a.license;resultado.hidden=false;say('Licença emitida. Nenhum e-mail foi enviado automaticamente.');
+      }catch{if(epoch===ep&&uid&&v.isConnected)say('Não foi possível emitir. Tente novamente.',1)}
+      finally{pedido.disabled=false}
+    });
+  });
+  add(lic,el('p','A emissão consulta o pedido processado pela Kiwify. Registros manuais de suporte não liberam licença.','note'),add(el('div',null,'grid'),lab('ID do pedido confirmado',pedido),emitir),resultado);
+  add(v,c,r,lic);lista.carregar();
 };
 
-/* --- Suporte & SLAs --- */
+ /* --- Suporte & SLAs --- */
 views['Suporte & SLAs']=async function(v){
   var ps=await produtos().catch(function(e){if(e.tipo==='obsoleto')throw e;return[]}),f=F.tickets,c=card('Central de atendimento'),L=el('div');
   function query(){
