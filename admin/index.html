@@ -67,6 +67,7 @@ dialog h3{margin:0 0 8px;font-size:17px}
 dialog p{margin:0 0 16px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow-y:auto}
 dialog .row{justify-content:flex-end}
 @media (max-width:600px){main{padding:12px 10px 90px}.card{padding:12px}.upd{display:none}.hd b{font-size:14px}}
+.analytics-note{font-size:13px;color:var(--mut);margin:8px 0 14px}.analytics-table-wrap{overflow-x:auto}.analytics-table{width:100%;border-collapse:collapse;text-align:left;min-width:260px}.analytics-table th,.analytics-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}.analytics-table td:first-child{min-width:130px;overflow-wrap:anywhere}.analytics-table th{color:var(--mut);white-space:nowrap}.analytics-bar{height:6px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}.analytics-bar span{display:block;height:100%;background:var(--blue);border-radius:5px}
 </style>
 </head>
 <body>
@@ -122,6 +123,7 @@ var $=function(i){return document.getElementById(i)}, app=$('app');
 var uid=null, epoch=0, checando=null, saindo=false, enviados=new Map(), atual='Visão Geral', seq=0, tm;
 var cache=new Map(), locks=new Set(), dirty=new Set(), F;
 function filtrosPadrao(){return{
+  analytics:{dias:30},
   usuarios:{busca:'',sit:'todas',ord:'padrao',dias:'14'},
   produtos:{busca:'',sit:'todos'},
   compras:{busca:'',ord:'desc',pag:0},
@@ -993,6 +995,41 @@ views['Afiliados']=async function(v,re){
 };
 
 window.WRAdm={el:el,add:add,btn:btn,tag:tag,card:card,estado:estado,say:say,sel:sel,lab:lab,sb:sb,exec:exec,dt:dt,views:views,key:'sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t',show:function(n){return show(n)}};
+
+/* Analytics — dados agregados, somente via RPC administrativa. */
+views['Analytics']=async function(v,re){
+  var d=await api.rpc('admin_analytics_resumo',{p_dias:F.analytics.dias});
+  var period=sel([['1','Hoje'],['7','7 dias'],['30','30 dias']],String(F.analytics.dias));
+  period.onchange=function(){F.analytics.dias=Number(period.value);re()};
+  add(v,add(card('Analytics'),lab('Período (Brasília)',period),el('small','Sessões por aba/navegador, não pessoas identificadas.')));
+  function fmt(n,s){return n==null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})+(s||'')}
+  var k=el('div',null,'kpis');
+  [['Visitas',fmt(d.visitas)],['Visitantes únicos (sessões)',fmt(d.sessoes)],['Tempo médio ativo',fmt(d.tempo_medio,' s')],['Cliques em CTAs',fmt(d.cliques)],['Conversão estimada',fmt(d.conversao,'%')],['Mobile',fmt(d.mobile_pct,'%')]].forEach(function(x){add(k,add(el('div',null,'kpi'),el('b',x[1]),el('span',x[0])))});
+  add(v,k,el('p','Conversão = leads registrados no período ÷ sessões. Por página, usa a origem cadastrada no lead (sem vínculo individual); nichos e outras origens sem atribuição ficam sem taxa. Leads anteriores à implantação podem distorcer a estimativa. Tempo: somente visitas com medição.','analytics-note'));
+  function ranking(title,rows,kind){
+    var c=card(title);v.appendChild(c);
+    if(!rows||!rows.length){add(c,el('p','Sem dados neste período.','analytics-note'));return}
+    var max=Math.max(1,...rows.map(function(r){return Number(r.total)||0}));
+    var t=el('table',null,'analytics-table'), head=el('tr');
+    ['Item',kind==='scroll'?'Scroll médio':'Total'].concat(kind==='page'?['Tempo médio','Sessões','Leads','Conversão']:[]).forEach(function(n){add(head,el('th',n))});add(t,add(el('thead'),head));
+    var body=el('tbody');rows.forEach(function(r){
+      var n=kind==='scroll'?Number(r.scroll)||0:Number(r.total)||0;
+      var name=el('td',r.nome),bar=el('div',null,'analytics-bar'),fill=el('span');
+      fill.style.width=Math.max(0,Math.min(100,100*n/(kind==='scroll'?100:max)))+'%';add(bar,fill);add(name,bar);
+      var row=add(el('tr'),name,el('td',fmt(n,kind==='scroll'?'%':'')));
+      if(kind==='page')add(row,el('td',fmt(r.tempo,' s')),el('td',fmt(r.sessoes)),el('td',fmt(r.leads)),el('td',fmt(r.conversao,'%')));
+      add(body,row);
+    });add(t,body);add(c,add(el('div',null,'analytics-table-wrap'),t));
+  }
+  ranking('Páginas mais vistas',d.paginas,'page');
+  ranking('CTAs mais clicados',d.ctas);
+  ranking('Origens (sessões)',d.origens);
+  ranking('UTMs (source / medium / campaign)',d.utms);
+  ranking('Scroll médio por página · '+fmt(d.scroll_medio,'%'),(d.paginas||[]).slice().sort(function(a,b){return b.scroll-a.scroll}),'scroll');
+  ranking('Dispositivos (visitas)',d.dispositivos);
+  ranking('Navegadores (visitas)',d.navegadores);
+};
+
 /* ========== 9. Navegação ========== */
 async function show(n,forcado){
   if(!uid)return;
