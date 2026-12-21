@@ -151,7 +151,21 @@ nav a:hover{color:#fff}
   ]
 }
 </script>
-<style>header .calc-row{display:none}@media (max-width:1360px){header .navlinks{display:none!important}header .calc-row{display:flex;border-top:1px solid #1E293B}header .calc-m{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;color:#CBD5E1;font-size:13px;font-weight:600;text-decoration:none}}header nav .navlinks{gap:14px!important;font-size:14px}</style></head>
+<style>header .calc-row{display:none}@media (max-width:1360px){header .navlinks{display:none!important}header .calc-row{display:flex;border-top:1px solid #1E293B}header .calc-m{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;color:#CBD5E1;font-size:13px;font-weight:600;text-decoration:none}}header nav .navlinks{gap:14px!important;font-size:14px}</style><style>
+#novidades{scroll-margin-top:150px}
+.wr-ig-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:32px}
+.wr-ig-card{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wr-ig-card img,.wr-ig-cover{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--navy);color:#fff}
+.wr-ig-cover{display:grid;place-items:center;font-weight:700;text-align:center;padding:20px}
+.wr-ig-body{display:flex;flex:1;flex-direction:column;align-items:flex-start;gap:12px;padding:22px;overflow-wrap:anywhere}
+.wr-ig-body time{font-size:13px;color:var(--neutral)}
+.wr-ig-body p{margin:0;color:var(--navy)}
+.wr-ig-body .wr-ig-link{margin-top:auto;font-weight:700;color:var(--blue);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.wr-ig-fallback{grid-column:1/-1;max-width:680px;width:100%}
+.wr-ig-fallback .wr-ig-body{padding:28px}
+@media(min-width:700px){.wr-ig-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
 <body>
 
 <header style="background:var(--navy);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--slate)">
@@ -409,6 +423,21 @@ fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display
 </div>
 </section>
 
+<section id="novidades" class="sec" aria-labelledby="wr-ig-title" data-feed-url="">
+<div class="wrap">
+<h2 id="wr-ig-title">Novidades e Dicas (@wrgestaotech)</h2>
+<div class="wr-ig-grid" id="wr-ig-posts" aria-live="polite">
+<article class="wr-ig-card wr-ig-fallback">
+<div class="wr-ig-body">
+<h3>WR Gestão Tech no Instagram</h3>
+<p>Acompanhe nossas novidades, dicas de gestão e demonstrações dos produtos.</p>
+<a class="btn btn-blue" href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener noreferrer">Ver no Instagram</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+
 <section id="contato" class="sec" style="background:var(--ice)">
 <div class="wrap" style="text-align:center;max-width:760px">
 <h2>Vamos conversar?</h2>
@@ -431,5 +460,6 @@ fetch(URL,{method:'POST',mode:'no-cors',body:d}).then(function(){f.style.display
 </footer>
 <script src="/assets/track.js" defer></script>
 <script src="/assets/menu.js" defer></script>
+<script src="/assets/instagram-feed.js" defer></script>
 </body>
 </html>
