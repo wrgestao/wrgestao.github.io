@@ -108,8 +108,8 @@ var ST=['Aberto','Em atendimento','Aguardando cliente','Resolvido','Fechado'],
     ST_SLA=['Aberto','Em atendimento'],
     PR=['Baixa','Normal','Alta','Urgente'],
     CB=['Incluso na assinatura','Incluso 30 dias','Avulso - A pagar','Avulso - Pago'],
-    LS=['Novo','Contatado','Convertido','Descartado'],
-    ORIG=['Rotina+ Teste','Calculadora','Home Dor','Nicho'];
+    LS=['Novo','Contatado','Aguardando 1º contato','DM Enviada','Respondeu','Follow-up','Convertido','Descartado'],
+    ORIG=['Rotina+ Teste','Calculadora','Home Dor','Nicho','Prospecção'];
 var PAG=25, LOTE=1000, TTL=60000, H=36e5, DIA=864e5;
 var TEMPLATES=[
   ['Confirmação de recebimento','Olá! Recebemos o seu chamado {protocolo} e já estamos analisando. Retornaremos por aqui assim que tivermos uma posição.\n\nEquipe WR Gestão Tech'],
@@ -356,8 +356,8 @@ views['Visão Geral']=async function(v,re){
   kpi(r[3],'Urgentes em aberto',r[3]?'red':'','Suporte & SLAs','tickets',{prioridade:'Urgente',status:'_abertos'});
   kpi(d.tickets_abertos,'Chamados abertos','blue','Suporte & SLAs','tickets',{status:'_abertos'});
   kpi(d.avulsos_a_pagar,'Avulsos a pagar','amb','Suporte & SLAs','tickets',{cobranca:'Avulso - A pagar'});
-  kpi(d.leads_novos,'Leads novos','blue','Formulários & Leads','leads',{status:'Novo'});
-  kpi(d.leads_total,'Leads (total)','','Formulários & Leads','leads',{});
+  kpi(d.leads_novos,'Leads novos','blue','CRM & Leads','leads',{status:'Novo'});
+  kpi(d.leads_total,'Leads (total)','','CRM & Leads','leads',{});
   kpi(d.usuarios,'Usuários','','WR Rotina+','usuarios',{});
   kpi(d.licencas_ativas,'Licenças ativas','','WR Rotina+','usuarios',{sit:'validas'});
   kpi(d.compras_radar,'Compras Radar','','Produtos & Radar','compras',{});
@@ -754,8 +754,8 @@ views['Suporte & SLAs']=async function(v){
   v.appendChild(c);lista.carregar();
 };
 
-/* --- Formulários & Leads --- */
-views['Formulários & Leads']=async function(v){
+/* --- CRM & Leads --- */
+views['CRM & Leads']=async function(v){
   var f=F.leads,c=card('Central comercial'),L=el('div'),chips=el('div',null,'chips');
   chips.setAttribute('role','group');chips.setAttribute('aria-label','Leads por situação');
   function filtrar(q,comStatus){
@@ -847,6 +847,95 @@ views['Formulários & Leads']=async function(v){
     campoSel(f,'ord','Ordenar por data',[['desc','Mais recentes'],['asc','Mais antigos']],lista.filtrar),
     ec,ej),chips,L);
   v.appendChild(c);lista.carregar();contadores();
+};
+
+
+var crmLegado=views['CRM & Leads'];
+views['CRM & Leads']=async function(v,re){
+  var P=[['wr-rotina-plus','WR Rotina+'],['radarclientes-pro','RadarClientes PRO'],['parceiros','Parceiros'],['consultoria','Consultoria']];
+  var C=['Instagram','WhatsApp','Presencial','LinkedIn','Site/Form'];
+  var S=['Novo','Aguardando 1º contato','DM Enviada','Respondeu','Follow-up','Convertido','Descartado','Contatado'];
+  var rows=await api.tudo(function(){return sb.from('wr_leads').select('*').order('created_at',{ascending:false}).order('id')});
+  var now=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  function datePlus(d,n){var x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
+  function active(l){return !['Convertido','Descartado'].includes(l.status)}
+  function due(l){return active(l)&&!!l.data_followup&&l.data_followup<=now}
+  function product(x){var a=P.find(function(p){return p[0]===x});return a?a[1]:x||'A confirmar'}
+  function msg(l){
+    var nome=(l.nome||'').trim(),dor=(l.dor_identificada||'').replace(/^Hipótese da abordagem:\s*/i,'').replace(/\s+$/,'');
+    var d=dor&&!/a confirmar|capturado do instagram/i.test(dor)?dor:(l.produto_slug==='radarclientes-pro'?'identificar clientes que estão comprando menos':'organizar agenda, clientes e pagamentos');
+    var b=l.produto_slug==='radarclientes-pro'?'o RadarClientes PRO pode ajudar a identificar oportunidades pelo histórico de vendas':'o WR Rotina+ pode ajudar a simplificar essa rotina';
+    if(l.produto_slug==='consultoria'||l.produto_slug==='parceiros')b='podemos conversar sobre uma forma de simplificar essa rotina';
+    // Não reutiliza automaticamente nomes/dor que possam incluir uma localização; texto sempre editável.
+    return 'Olá! Tudo bem? Aqui é o Wagner, da WR Gestão Tech, aqui da região. '+(l.status==='Novo'||l.status==='Aguardando 1º contato'?'Quero entender um pouco melhor sua rotina: ':'Retomando nosso contato sobre sua rotina: ')+
+      (l.produto_slug==='radarclientes-pro'?'identificar clientes que compram menos pode dar bastante trabalho. ':'organizar os horários e controles pode tomar bastante tempo. ')+
+      'Acredito que '+b+'. Estou à disposição para conversar online ou presencialmente, sem compromisso. Faz sentido para você?';
+  }
+  var k=el('div',null,'kpis'),c=card('CRM & Leads'),filters=el('div',null,'grid'),table=el('div'),toolbar=el('div',null,'row');
+  table.style.cssText='overflow-x:auto;margin-top:12px';
+  var sr=inp('search','','Nome, @, e-mail ou telefone'),pr=sel([['','Todos']].concat(P),''),st=sel([['','Todos']].concat(S),F.leads.status==='Todos'?'':F.leads.status),ca=sel([''].concat(C),''),res=sel([''].concat(Array.from(new Set(rows.map(function(l){return l.responsavel||'Wagner'})))),''),only=inp('checkbox');
+  ca.options[0].textContent=res.options[0].textContent='Todos';only.style.cssText='width:20px;min-height:20px';
+  function filtered(){return rows.filter(function(l){return (!pr.value||l.produto_slug===pr.value)&&(!st.value||l.status===st.value)&&(!ca.value||l.canal===ca.value)&&(!res.value||(l.responsavel||'Wagner')===res.value)&&(!only.checked||due(l))&&(!sr.value||norm([l.nome,l.handle_contato,l.email,l.whatsapp,l.resumo].join(' ')).includes(norm(sr.value)))})}
+  function draw(){
+    k.textContent='';
+    [[rows.length,'Total de Leads',''],[rows.filter(due).length,'Follow-up Hoje / Atrasado','red'],[rows.filter(function(l){return ['Respondeu','Contatado'].includes(l.status)}).length,'Em Conversa / Responderam','blue'],[rows.filter(function(l){return l.status==='Convertido'}).length,'Convertidos',''],[rows.filter(function(l){return ['Novo','Aguardando 1º contato'].includes(l.status)}).length,'Aguardando 1º Contato','blue']].forEach(function(x){var q=el('div',null,'kpi '+x[2]);if(x[2]==='red')q.style.color='#B91C1C';add(q,el('b',String(x[0])),el('span',x[1]));k.appendChild(q)});
+    table.textContent='';var rr=filtered();if(!rr.length){estado(table,'Nenhum lead corresponde aos filtros.');return}
+    var t=el('table'),h=el('tr'),body=el('tbody');t.style.cssText='width:100%;min-width:780px;border-collapse:collapse;font-size:13px';
+    ['Lead / @Contato','Produto & Canal','Status & Responsável','1º Contato / Dias','Follow-up','Ações'].forEach(function(x){var th=el('th',x);th.style.cssText='text-align:left;padding:8px;border-bottom:2px solid #CBD5E1';h.appendChild(th)});add(t,add(el('thead'),h),body);
+    rr.sort(function(a,b){return Number(due(b))-Number(due(a))||(a.data_followup||'9999').localeCompare(b.data_followup||'9999')});
+    rr.forEach(function(l){
+      var r=el('tr'),action=el('div',null,'row'),contact=el('div'),status=el('div'),when=el('div'),follow=el('div'),lead=el('div');
+      add(lead,el('b',l.nome||'Sem nome'),el('small',l.handle_contato||l.email||l.whatsapp||'A confirmar'),l.dor_identificada?el('small',l.dor_identificada):null);
+      add(contact,el('b',product(l.produto_slug)),el('small',l.canal||'Site/Form'));
+      add(status,tag(l.status),el('small',l.responsavel||'Wagner'));
+      var age=l.data_primeiro_contato?Math.floor((Date.parse(now)-Date.parse(l.data_primeiro_contato))/864e5):null;
+      add(when,el('b',dia(l.data_primeiro_contato)),el('small',age===null?'A confirmar':age+' dia(s)'));
+      add(follow,el('b',dia(l.data_followup)),el('small',due(l)?'HOJE / ATRASADO':l.proxima_acao||'—'));if(due(l))follow.style.color='#B91C1C';
+      var handle=(l.handle_contato||'').replace(/^@/,''),phone=V.whatsapp(l.whatsapp||(l.canal==='WhatsApp'?l.handle_contato:''));
+      if(l.canal==='Instagram'&&/^[A-Za-z0-9_.]{1,30}$/.test(handle)){var a=el('a','Abrir IG','wa');a.href='https://ig.me/m/'+handle;a.target='_blank';a.rel='noopener noreferrer';action.appendChild(a)}
+      if(phone){var a=el('a','Abrir Whats','wa');a.href='https://wa.me/'+phone;a.target='_blank';a.rel='noopener noreferrer';action.appendChild(a)}
+      add(action,btn('Copiar Msg',function(){if(l.mensagem_followup)copiar(l.mensagem_followup,'Mensagem');else say('Nenhuma mensagem salva. Edite o lead.',1)},'g s'),btn('Editar',function(){editor(l)},'b s'));
+      [lead,contact,status,when,follow,action].forEach(function(x){x.style.display='grid';x.style.gap='4px';var td=el('td');td.style.cssText='padding:8px;vertical-align:top;border-bottom:1px solid #E2E8F0';td.appendChild(x);r.appendChild(td)});body.appendChild(r)
+    });table.appendChild(t);
+  }
+  function dialog(title){var d=el('dialog');d.style.cssText='width:min(760px,95vw);max-height:90vh;overflow:auto;padding:18px;border:1px solid #CBD5E1;border-radius:14px';d.appendChild(el('h2',title));v.appendChild(d);d.addEventListener('close',function(){d.remove()});return d}
+  function editor(l){
+    l=l||{};var d=dialog(l.id?'Editar lead':'+ Novo Lead'),g=el('div',null,'grid'),fields={};
+    function field(key,label,type,ops,def){var z=ops?sel(ops,l[key]||def):type==='textarea'?el('textarea'):inp(type,l[key]||def||'');if(type==='textarea')z.value=l[key]||'';fields[key]=z;g.appendChild(lab(label,z))}
+    field('nome','Lead','text');field('handle_contato','@Contato / telefone / link','text');field('email','E-mail','email');field('whatsapp','WhatsApp','tel');
+    field('produto_slug','Produto','',P,'wr-rotina-plus');field('canal','Canal','',C,'Instagram');field('status','Status','',S,'Aguardando 1º contato');field('responsavel','Responsável','text',null,'Wagner');
+    field('data_primeiro_contato','Data do primeiro contato','date');field('data_followup','Data de follow-up','date');
+    field('dor_identificada','Dor identificada / hipótese','textarea');field('proxima_acao','Próxima ação','textarea');field('resumo','Notas / origem da evidência','textarea');field('mensagem_followup','Mensagem de follow-up','textarea');
+    function data(){var x={};Object.keys(fields).forEach(function(key){x[key]=fields[key].value.trim()||null});return x}
+    var actions=el('div',null,'row'),save=btn('Salvar',null),close=btn('Cancelar',function(){d.close()},'g'),gen=btn('Gerar Msg WR',function(){fields.mensagem_followup.value=msg(data())},'b');
+    save.onclick=function(){critico('crm-save',save,async function(){var x=data();if(!x.nome&&!x.handle_contato&&!x.email&&!x.whatsapp)return say('Informe nome ou contato.',1);if(x.email&&!V.email(x.email))return say('E-mail inválido.',1);if(x.data_primeiro_contato&&!x.data_followup&&active(x))x.data_followup=datePlus(x.data_primeiro_contato,3);if(due(x))x.proxima_acao='FOLLOW-UP HOJE / ATRASADO';await api.rpc('admin_salvar_lead',{p_lead:x,p_id:l.id||null});d.close();invalidar('dashboard');say('Lead salvo.');re()})};
+    add(actions,btn('+3 dias',function(){fields.data_followup.value=datePlus(now,3)},'g s'),btn('+4 dias',function(){fields.data_followup.value=datePlus(now,4)},'g s'),gen,save,close);
+    if(l.id)add(actions,btn('Excluir',function(){critico('crm-delete',null,async function(){if(!await confirmar('Excluir lead','Excluir este lead permanentemente?','Excluir',1))return;await api.rpc('admin_excluir_lead',{p_id:l.id});d.close();invalidar('dashboard');re()})},'r'));
+    add(d,g,actions);d.showModal()
+  }
+  function parse(text){
+    text=text.replace(/^\uFEFF/,'').trim();if(!text)return [];
+    if(text[0]==='['){var j=JSON.parse(text);if(!Array.isArray(j))throw Error('Lista inválida');return j}
+    var first=text.split(/\r?\n/)[0],sep=first.includes(';')?';':first.includes('\t')?'\t':',',r=[],row=[],cell='',q=false;
+    for(var i=0;i<text.length;i++){var ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cell);cell=''}else if(ch==='\n'){row.push(cell);r.push(row);row=[];cell=''}else if(ch!=='\r')cell+=ch}
+    if(q)throw Error('Aspas CSV não fechadas.');row.push(cell);r.push(row);r=r.filter(function(x){return x.some(function(y){return y.trim()})});
+    var aliases={instagram:'handle_contato',handle:'handle_contato','@':'handle_contato',contato:'handle_contato',lead:'nome',empresa:'nome',produto:'produto_slug',dor:'dor_identificada',followup:'data_followup'};
+    var allowed=['nome','handle_contato','email','whatsapp','produto_slug','canal','status','responsavel','data_primeiro_contato','data_followup','proxima_acao','mensagem_followup','dor_identificada','resumo','origem'];
+    var headers=r[0].map(function(x){var n=norm(x.trim()).replace(/ /g,'_');return aliases[n]||n});
+    if(!headers.some(function(x){return allowed.includes(x)})){if(!r.every(function(x){return x.length===1&&/^@[A-Za-z0-9_.]+$/.test(x[0].trim())}))throw Error('Use cabeçalho nome,handle_contato,... ou uma lista de @usuários.');return r.map(function(x){return {handle_contato:x[0].trim(),canal:'Instagram',status:'Aguardando 1º contato'}})}
+    return r.slice(1).map(function(x){var o={};headers.forEach(function(h,i){if(allowed.includes(h)&&x[i]&&x[i].trim())o[h]=x[i].trim()});return o})
+  }
+  function importer(){
+    var d=dialog('Importar CSV / Colar Lista'),ta=el('textarea'),file=inp('file'),preview=el('p'),importBtn=btn('Importar',null);ta.rows=9;ta.placeholder='nome,handle_contato,produto_slug,canal,status,data_primeiro_contato\nOu cole um @usuário por linha';file.accept='.csv,.txt,.json';file.onchange=async function(){if(file.files[0]){if(file.files[0].size>1e6)return say('Arquivo muito grande.',1);ta.value=await file.files[0].text();preview.textContent='Arquivo carregado.'}};
+    function prepare(){return parse(ta.value).map(function(l){var x=Object.assign({origem:'Prospecção',produto_slug:'wr-rotina-plus',canal:'Instagram',status:'Aguardando 1º contato',responsavel:'Wagner'},l);if(x.data_primeiro_contato&&!x.data_followup&&active(x))x.data_followup=datePlus(x.data_primeiro_contato,3);if(due(x))x.proxima_acao='FOLLOW-UP HOJE / ATRASADO';if(!x.mensagem_followup)x.mensagem_followup=msg(x);return x})}
+    importBtn.onclick=function(){critico('crm-import',importBtn,async function(){var list;try{list=prepare()}catch(e){return say(e.message,1)}if(!list.length||list.length>500)return say('Importe de 1 a 500 leads por lote.',1);if(!await confirmar('Importar leads',list.length+' registro(s). Duplicados por @ ou e-mail serão ignorados.','Importar'))return;var r=await api.rpc('admin_importar_leads_lote',{p_leads:list});d.close();invalidar('dashboard');say(r.importados+' importados · '+r.duplicados+' duplicados.');re()})};
+    add(d,lab('Arquivo CSV / TXT / JSON',file),lab('Lista ou CSV',ta),preview,add(el('div',null,'row'),btn('Conferir quantidade',function(){try{preview.textContent=prepare().length+' registro(s) detectados.'}catch(e){preview.textContent=e.message}},'g'),importBtn,btn('Cancelar',function(){d.close()},'g')));d.showModal()
+  }
+  [sr,pr,st,ca,res,only].forEach(function(x){x.addEventListener(x===sr?'input':'change',draw)});
+  add(filters,lab('Buscar',sr),lab('Produto',pr),lab('Status',st),lab('Canal',ca),lab('Responsável',res),lab('Só Follow-up Hoje/Atrasado',only));
+  add(toolbar,btn('+ Novo Lead',function(){editor()}),btn('Importar CSV / Colar Lista',importer,'b'),btn('Exportar CSV',function(){csv('crm-leads-'+now+'.csv',filtered(),['nome','handle_contato','email','whatsapp','origem','produto_slug','canal','status','responsavel','data_primeiro_contato','data_followup','proxima_acao','mensagem_followup','dor_identificada','resumo','created_at'])},'g'),btn('Exportar JSON',function(){baixar('crm-leads-'+now+'.json','application/json',JSON.stringify(filtered(),null,2))},'g'));
+  add(c,k,filters,toolbar,table);add(v,c);
+  var legacy=el('details'),summary=el('summary','Filtros e operações de formulários (legado)'),box=el('div');legacy.style.marginTop='12px';add(legacy,summary,box);legacy.addEventListener('toggle',function(){if(legacy.open&&!box.childNodes.length)crmLegado(box)});v.appendChild(legacy);draw();
 };
 
 /* --- Site & Configurações --- */
