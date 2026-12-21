@@ -128,24 +128,18 @@ footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14
 
 <style>
 .wr-demo{text-align:center}
-.wr-demo-player{display:block;width:100%;max-width:340px;margin:24px auto 20px;aspect-ratio:9/16;object-fit:contain;background:#0F172A;border:1px solid #0F172A;border-radius:16px;box-shadow:0 12px 36px #0F172A26}
+.wr-demo-player{display:block;width:100%;max-width:340px;margin:24px auto 20px;aspect-ratio:9/16;height:auto;background:#0F172A;border:1px solid #0F172A;border-radius:16px;box-shadow:0 12px 36px #0F172A26}
 .wr-demo .wr-demo-cta{background:#16A34A;color:#fff;text-align:center}
 .wr-demo .wr-demo-cta:hover{background:#15803D}
 @media(max-width:600px){.wr-demo-player{max-width:100%}}
 </style>
-<!-- Ativar esta seção removendo a tag template somente após publicar e validar o MP4. -->
-<template id="wr-demo-pendente">
 <section id="video-demo" class="sec wr-demo" aria-labelledby="wr-demo-title">
 <div class="wrap">
 <h2 id="wr-demo-title">Veja o WR Rotina+ por dentro em 1 minuto</h2>
-<video class="wr-demo-player" controls playsinline preload="metadata" aria-label="Demonstração em vídeo do WR Rotina+">
-<source src="/rotina/assets/wr-rotina-demo.mp4" type="video/mp4">
-Seu navegador não suporta a reprodução de vídeo. <a href="/rotina/demo/">Abra a demonstração interativa</a>.
-</video>
+<iframe class="wr-demo-player" src="https://www.youtube-nocookie.com/embed/CuuVc3s50P4?playsinline=1" title="Demonstração do WR Rotina+" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 <a class="btn btn-green wr-demo-cta" href="#inscricao">Testar 14 dias grátis</a>
 </div>
 </section>
-</template>
 
 <section id="recursos" class="sec" style="background:var(--ice);padding:64px 0">
 <div class="wrap">
