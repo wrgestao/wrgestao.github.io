@@ -57,11 +57,12 @@ A.views[NOME]=async function(v,re){
     info.textContent=d.fetched_at?' Última coleta: '+A.dt(d.fetched_at)+(d.cache?' (cache de até 24h)':''):'';
     if(!tem){if(!av)estado(L,'Sem dados ainda.');return}
     var m=d.metricas||{},g=el('div',null,'kpis');g.style.marginTop='12px';
-    [['Visualizações (30d)',m.views,''],['Visitas ao Perfil',m.profile_views,'blue'],['Contas Engajadas',m.accounts_engaged,''],['Novos Seguidores',m.follows_and_unfollows,'blue'],['Alcance (30d)',m.reach,'']].forEach(function(k){
+    [['Visualizações (30d)',m.views,''],['Visitas ao Perfil',m.profile_views,'blue'],['Contas Engajadas',m.accounts_engaged,''],['Seguiram / deixaram de seguir (API)',m.follows_and_unfollows,'blue'],['Visualizadores (30d)',m.viewers,''],['Alcance (30d)',m.reach,'']].forEach(function(k){
       var x=el('div',null,'kpi'+(k[2]?' '+k[2]:''));x.appendChild(el('b',n(k[1])));x.appendChild(document.createTextNode(k[0]));g.appendChild(x);
     });
     L.appendChild(g);
     if(d.perfil&&d.perfil.followers!=null)L.appendChild(el('p','Seguidores totais: '+n(d.perfil.followers)+' · Mídias: '+n(d.perfil.midias),'note'));
+    if(d.renovacao)L.appendChild(el('p',d.renovacao,'note'));
     if(d.avisos&&d.avisos.length)L.appendChild(el('p','Métricas indisponíveis: '+d.avisos.join('; '),'note'));
 
     var ins=card('Insights da Semana'),is=d.insights||[];
@@ -96,7 +97,7 @@ A.views[NOME]=async function(v,re){
       w.appendChild(t);
     }
     tabela();pc.style.marginTop='14px';L.appendChild(pc);
-    L.appendChild(el('p','Engajamento = curtidas + comentários + salvamentos + compartilhamentos. "Novos Seguidores" vem da métrica follows_and_unfollows da API.','note'));
+    L.appendChild(el('p','Engajamento = curtidas + comentários + salvamentos + compartilhamentos. "Seguiram / deixaram de seguir" é a métrica follows_and_unfollows; não equivale necessariamente a novos seguidores. Ausência de valor é exibida como —.','note'));
   }
   estado(L,'Carregando…');
   await carregar(false);
