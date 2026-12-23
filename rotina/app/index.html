@@ -215,7 +215,7 @@
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div class="brand-title" style="color:#0F172A;font-size:22px;margin-bottom:4px;"><span>WR Rotina</span><span class="pro-tag">+</span></div>
-      <div style="font-size:12px;color:#64748B;margin-bottom:12px;">Teste fechado · acesso individual com licença</div>
+      <div style="font-size:12px;color:#64748B;margin-bottom:12px;">Cadastro disponível · teste liberado individualmente, após inscrição e seleção</div>
       <div class="pill-tabs" id="authTabs">
         <button type="button" class="pill-tab active" id="tab_entrar" onclick="showGate('entrar')">Entrar</button>
         <button type="button" class="pill-tab" id="tab_criar" onclick="showGate('criar')">Criar conta</button>
@@ -234,7 +234,7 @@
         <div class="form-group"><label for="acNome">Nome</label><input id="acNome" type="text" autocomplete="name" required></div>
         <div class="form-group"><label for="acEmail">E-mail</label><input id="acEmail" type="email" autocomplete="username" required></div>
         <div class="form-group"><label for="acSenha">Senha (mínimo 8 caracteres)</label><input id="acSenha" type="password" autocomplete="new-password" minlength="8" required></div>
-        <label class="auth-check"><input id="acAceite" type="checkbox" required><span>Entendo que este é um teste fechado, que devo usar dados fictícios sempre que possível e que meus dados ficam armazenados no Supabase, vinculados à minha conta.</span></label>
+        <label class="auth-check"><input id="acAceite" type="checkbox" required><span>Entendo que o acesso ao teste é liberado individualmente após inscrição e seleção, que devo usar dados fictícios sempre que possível e que meus dados ficam armazenados no Supabase, vinculados à minha conta.</span></label>
         <button type="submit" class="btn btn-primary btn-block">Criar conta</button>
         <p style="font-size:11px;color:#64748B;margin-top:8px;">A licença de teste é liberada individualmente pelo administrador.</p>
       </form>
@@ -966,7 +966,7 @@
     function paymentState(ag){if(ag.cancelado)return "Cancelado";if(ag.status==="solicitado")return "Solicitado";if(getBalance(ag)<0.01)return "Pago";if(getPaid(ag)>0)return "Sinal recebido";return "Aguardando sinal";}
     function registrarParcial(id){
       const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;
-      const restante=getBalance(ag), raw=prompt(`Saldo: ${formatBRL(restante)}. Quanto foi recebido? (DEMONSTRAÇÃO)`,restante.toFixed(2));
+      const restante=getBalance(ag), raw=prompt(`Confira o crédito no seu banco antes de registrar. Saldo: ${formatBRL(restante)}. Quanto foi recebido? (registro manual)`,restante.toFixed(2));
       if(raw===null)return;const valor=Number(raw.replace(',','.'));
       if(!Number.isFinite(valor)||valor<=0||valor>restante+0.001||Math.abs(valor*100-Math.round(valor*100))>0.000001)return alert('Informe um valor positivo até o saldo, com até duas casas decimais.');
       ag.recebido=Math.round((getPaid(ag)+valor)*100)/100;ag.status=getBalance(ag)<0.01?'pago':'pendente';
@@ -1669,7 +1669,7 @@
     }
 
     function exportBackupJSON() {
-      if (!confirm("Exportar dados de demonstração? O arquivo pode conter informações digitadas. Guarde-o em local seguro.")) return;
+      if (!confirm("Exportar seus dados? O arquivo pode conter informações digitadas. Guarde-o em local seguro.")) return;
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, (k, v) => (k.startsWith("_") || /api[_-]?key|token|secret|authorization|senha|password/i.test(k)) ? undefined : v, 2)], { type: "application/json" }));
       a.download = "backup_wr_rotina.json";
@@ -2145,7 +2145,7 @@ async function adminAcao(fn, uid, extra) {
 
   </script>
   <script src="../scripts/reativacao-3.js" integrity="sha384-ryXHi/UyfbkAC0MGunPyrBAi00L3F8Womi0InsGEO+ls8eM1+7zjU8q2LaapRJBI"></script>
-  <script src="../scripts/importar-1.js" integrity="sha384-xDWtBv5THqmBAB522skZ4SCd4/VIQtvg/Zd/GsZj4QF/cXz8Az+9/cmo1bfaFq6H"></script>
+  <script src="../scripts/importar-2.js" integrity="sha384-k4yCOJlvXJyDWsZ3MnarMQ0bUeaRrsSWX1zzhchY66hfXPzH6j53LmjRC0AvtVDq"></script>
   <script src="../scripts/ruby-4.js" data-modo="app" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
   <script src="../scripts/rotina-v2.js" integrity="sha384-QUbkgLMNK/X0P+Ie+GRIR2TyJH32InkasBJLqa0hVX+3zotplIUXDvsh5+rM26ug"></script>
