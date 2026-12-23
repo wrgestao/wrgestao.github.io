@@ -188,7 +188,7 @@
       : recebido >= p.total - 0.001 ? 'Pagamento integral registrado: não há sinal pendente.'
       : exigido <= 0 ? 'Sem sinal exigido para esta reserva.'
       : recebido >= exigido - 0.001 ? 'Sinal registrado: falta só o saldo.'
-      : 'Reserva pendente até registrar o sinal.') + (typeof user === 'undefined' ? ' Pagamento é simulado, sem confirmação bancária.' : ' Registro manual: o app não confirma pagamento no banco.');
+      : 'Reserva pendente até registrar o sinal.') + (document.querySelector('#modalAgendamento .tag-demo') ? ' Pagamento é simulado, sem confirmação bancária.' : ' Registro manual: o app não confirma pagamento no banco.');
     box.className = 'v2-grade';
     box.replaceChildren(...[['bruto', 'Bruto', p.total], ['recebido', 'Recebido', recebido], ['pendente', 'Pendente', Math.max(0, r2(p.total - recebido))],
       ['repasse', 'Repasse', custo.repasses], ['insumos', 'Insumos', custo.insumos], ['transporte', 'Transporte', custo.transporte], ['liquido', 'Líquido previsto', liquido]]
