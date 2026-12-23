@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F172A" />
   <title>WR Rotina+ — Protótipo Multisserviços</title>
   <style>
@@ -573,7 +573,7 @@
         <div class="form-group"><label>Descrição</label><input type="text" id="despDesc" required placeholder="Ex: Base, Cílios, Uber..." /></div>
         <div class="form-row">
           <div class="form-group"><label>Categoria</label><select id="despCat"><option value="Materiais e insumos">Materiais e insumos</option><option value="Deslocamento">Deslocamento / Uber</option><option value="Repasse ao parceiro">Repasse ao parceiro</option></select></div>
-          <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="despValor" required /></div>
+          <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="despValor" min="0" required /></div>
         </div>
         <div class="form-group"><label>Data</label><input type="date" id="despData" required /></div>
         <button type="submit" class="btn btn-navy btn-block">Salvar Despesa</button>
@@ -965,7 +965,7 @@
       const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;
       const restante=getBalance(ag), raw=prompt(`Saldo: ${formatBRL(restante)}. Quanto foi recebido? (DEMONSTRAÇÃO)`,restante.toFixed(2));
       if(raw===null)return;const valor=Number(raw.replace(',','.'));
-      if(!Number.isFinite(valor)||valor<=0||valor>restante+0.001)return alert('Informe um valor positivo até o saldo restante.');
+      if(!Number.isFinite(valor)||valor<=0||valor>restante+0.001||Math.abs(valor*100-Math.round(valor*100))>0.000001)return alert('Informe um valor positivo até o saldo, com até duas casas decimais.');
       ag.recebido=Math.round((getPaid(ag)+valor)*100)/100;ag.status=getBalance(ag)<0.01?'pago':'pendente';
       ag.historico=ag.historico||[];ag.historico.push({data:new Date().toISOString(),valor});saveState();showToast('Pagamento parcial registrado (simulação).');
     }
@@ -1417,7 +1417,7 @@
       const preco = precificarAtendimento();
       if (preco.taxa === null) return alert('Distância acima de 20 km: informe a taxa combinada, mesmo que seja zero.');
       const total=preco.total,pct=Number(document.getElementById('agSinalPct').value),pago=document.getElementById('agStatus').value==='pago'?total:Number(document.getElementById('agSinalPago').value);
-      if(!Number.isFinite(total)||total<=0||!Number.isFinite(pago)||pago<0||pago>total||pct<0||pct>100)return alert('Revise os valores do serviço e do sinal.');
+      if(!Number.isFinite(total)||total<=0||!Number.isFinite(pago)||pago<0||pago>total||Math.abs(pago*100-Math.round(pago*100))>0.000001||pct<0||pct>100)return alert('Revise os valores do serviço e do sinal.');
       state.agendamentos.push({
         id: Date.now(),
         cliente_id: Number(document.getElementById("agCliente").value),
@@ -1508,6 +1508,11 @@
       };
 
       document.getElementById("btnConfirmarRecebimento").onclick = () => {
+        const saldo = Math.round(getBalance(ag) * 100) / 100;
+        if (saldo > 0) {
+          ag.historico = ag.historico || [];
+          ag.historico.push({ data: new Date().toISOString(), valor: saldo });
+        }
         ag.recebido=Number(ag.valor);ag.status = "pago";
         closeModal("modalCobranca");
         saveState();
@@ -1638,7 +1643,7 @@
       const custos=ativos.reduce((s,a)=>s+(Number(a.deslocamento)||0)+(Number(a.insumos)||0)+(Number(a.comissao)||0),0);
       const ticket=ativos.length?ativos.reduce((s,a)=>s+Number(a.valor||0),0)/ativos.length:0;
       const aguardando=ativos.filter(a=>getPaid(a)<(Number(a.sinal_exigido)||0)).length;
-      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Transporte, insumos e comissão do atendimento já entram em Gastei. Não lance o mesmo gasto de novo em Compras.</small>`;
+      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Transporte, insumos e comissão do atendimento já entram em Gastei. Se lançar em Compras um custo já informado no atendimento, vincule-o ao atendimento: ele passa a valer no lugar do digitado.</small>`;
     }
 
     function exportCSV() {
@@ -1705,6 +1710,7 @@ function rotaAbrirMapa(){const dest=textoEndereco(lerEndereco('dom'));if(!dest)r
   </script>
   <script src="../scripts/ruby-4.js" data-modo="demo" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
+  <script src="../scripts/rotina-v2.js" integrity="sha384-e+8QicbtSsc2CvkCe884ofoWPadSXyTZZmjQlwmTlQI0c7r/s+HDW8BFZ8rDHWab"></script>
   <script>
   (function () {
     function renderPedidos() {

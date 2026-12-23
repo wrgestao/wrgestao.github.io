@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0F172A" />
   <link rel="apple-touch-icon" sizes="180x180" href="/rotina/app/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/rotina/app/icon-192.png" />
   <meta name="apple-mobile-web-app-title" content="WR Rotina+" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>WR Rotina+ — Teste Autenticado</title>
   <style>
     :root {
@@ -576,10 +577,10 @@
           <div class="form-group"><label>Pagamento inicial</label><select id="agStatus"><option value="pendente">A receber</option><option value="pago">Integral recebido</option></select></div>
         </div>
 
-        <div class="feature-box"><h3>💳 Sinal e reserva protegida <span class="tag-demo">DEMO</span></h3>
+        <div class="feature-box"><h3>💳 Sinal e reserva</h3>
           <div class="form-row"><div class="form-group"><label>Sinal exigido (%)</label><input type="number" id="agSinalPct" min="0" max="100" value="30" oninput="atualizarPreviaSinal()"></div><div class="form-group"><label>Valor do sinal</label><input id="agSinalPreview" readonly></div></div>
           <div class="form-row"><div class="form-group"><label>Sinal recebido (R$)</label><input type="number" id="agSinalPago" min="0" step="0.01" value="0"></div><div class="form-group"><label>Prazo da reserva (horas)</label><input type="number" id="agPrazo" min="1" max="168" value="24"></div></div>
-          <small>Reserva pendente até registrar o sinal. Pagamento é simulado, sem confirmação bancária.</small>
+          <small>Reserva pendente até registrar o sinal. Registro manual: o app não confirma pagamento no banco.</small>
         </div>
         <div class="feature-box"><h3>🚗 Custos do atendimento</h3><div class="form-row"><div class="form-group"><label for="agDeslocamento">Custo de transporte (R$)</label><input type="number" id="agDeslocamento" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div><div class="form-group"><label>Insumos (R$)</label><input type="number" id="agInsumos" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div></div><div class="form-row"><div class="form-group"><label>Repasse ao salão (R$)</label><input type="number" id="agComissao" oninput="atualizarPreviaSinal()" min="0" step="0.01" value="0"></div><div class="form-group"><label for="agIntervalo">Tempo reservado após o serviço</label><select id="agIntervalo"><option value="0">Sem intervalo</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div></div></div>
         <div class="form-group"><label>Local do Atendimento</label><select id="agTipoLocal" onchange="toggleEnderecoDomicilio()"><option value="salao">Parceiro de Negócios</option><option value="domicilio">Atendimento a Domicílio</option><option value="online">Online (Google Meet)</option></select></div>
@@ -644,7 +645,7 @@
         <div class="form-group"><label>Descrição</label><input type="text" id="despDesc" required placeholder="Ex: Base, Cílios, Uber..." /></div>
         <div class="form-row">
           <div class="form-group"><label>Categoria</label><select id="despCat"><option value="Materiais e insumos">Materiais e insumos</option><option value="Deslocamento">Deslocamento / Uber</option><option value="Repasse ao parceiro">Repasse ao parceiro</option></select></div>
-          <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="despValor" required /></div>
+          <div class="form-group"><label>Valor (R$)</label><input type="number" step="0.01" id="despValor" min="0" required /></div>
         </div>
         <div class="form-group"><label>Data</label><input type="date" id="despData" required /></div>
         <button type="submit" class="btn btn-navy btn-block">Salvar Despesa</button>
@@ -658,7 +659,7 @@
   <script>
 /* WR Rotina+ — código-fonte legível (decodificado do arquivo de distribuição de teste) */
     const DEMO_KEY = "wr_rotina_multisservicos_teste_v1";
-    const todayISO = new Date().toISOString().split("T")[0];
+    const todayISO = (d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"))(new Date()); // data local, não UTC
 
     const defaultDemoState = {
       perfil: {
@@ -967,9 +968,9 @@
       const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;
       const restante=getBalance(ag), raw=prompt(`Saldo: ${formatBRL(restante)}. Quanto foi recebido? (DEMONSTRAÇÃO)`,restante.toFixed(2));
       if(raw===null)return;const valor=Number(raw.replace(',','.'));
-      if(!Number.isFinite(valor)||valor<=0||valor>restante+0.001)return alert('Informe um valor positivo até o saldo restante.');
+      if(!Number.isFinite(valor)||valor<=0||valor>restante+0.001||Math.abs(valor*100-Math.round(valor*100))>0.000001)return alert('Informe um valor positivo até o saldo, com até duas casas decimais.');
       ag.recebido=Math.round((getPaid(ag)+valor)*100)/100;ag.status=getBalance(ag)<0.01?'pago':'pendente';
-      ag.historico=ag.historico||[];ag.historico.push({data:new Date().toISOString(),valor});saveState();showToast('Pagamento parcial registrado (simulação).');
+      ag.historico=ag.historico||[];ag.historico.push({data:new Date().toISOString(),valor});saveState();showToast('Pagamento parcial registrado (registro manual).');
     }
     function cancelarAtendimento(id){const ag=state.agendamentos.find(a=>a.id===id);if(!ag||!confirm('Cancelar este atendimento? O histórico financeiro será mantido.'))return;ag.cancelado=true;saveState();showToast('Atendimento cancelado.');}
     function reagendarAtendimento(id){const ag=state.agendamentos.find(a=>a.id===id);if(!ag||ag.cancelado)return;const novaData=prompt('Nova data (AAAA-MM-DD):',ag.data);if(novaData===null)return;
@@ -999,7 +1000,7 @@
       const faixas=state.faixasDomicilio || [0,15,30];
       ['taxa5','taxa10','taxa20'].forEach((id,i)=>document.getElementById(id).value=faixas[i]);
     }
-    function salvarFaixas(){ state.faixasDomicilio=faixasAtuais(); persistState(); atualizarPreviaSinal(); showToast('Faixas salvas neste protótipo.'); }
+    function salvarFaixas(){ state.faixasDomicilio=faixasAtuais(); persistState(); atualizarPreviaSinal(); showToast('Faixas salvas.'); }
     function precificarAtendimento(){
       const domicilio=document.getElementById('agTipoLocal').value==='domicilio';
       const km=domicilio&&document.getElementById('agDistancia').value!==''?valorCampo('agDistancia'):null;
@@ -1420,7 +1421,7 @@
       const preco = precificarAtendimento();
       if (preco.taxa === null) return alert('Distância acima de 20 km: informe a taxa combinada, mesmo que seja zero.');
       const total=preco.total,pct=Number(document.getElementById('agSinalPct').value),pago=document.getElementById('agStatus').value==='pago'?total:Number(document.getElementById('agSinalPago').value);
-      if(!Number.isFinite(total)||total<=0||!Number.isFinite(pago)||pago<0||pago>total||pct<0||pct>100)return alert('Revise os valores do serviço e do sinal.');
+      if(!Number.isFinite(total)||total<=0||!Number.isFinite(pago)||pago<0||pago>total||Math.abs(pago*100-Math.round(pago*100))>0.000001||pct<0||pct>100)return alert('Revise os valores do serviço e do sinal.');
       state.agendamentos.push({
         id: Date.now(),
         cliente_id: Number(document.getElementById("agCliente").value),
@@ -1511,6 +1512,11 @@
       };
 
       document.getElementById("btnConfirmarRecebimento").onclick = () => {
+        const saldo = Math.round(getBalance(ag) * 100) / 100;
+        if (saldo > 0) {
+          ag.historico = ag.historico || [];
+          ag.historico.push({ data: new Date().toISOString(), valor: saldo });
+        }
         ag.recebido=Number(ag.valor);ag.status = "pago";
         closeModal("modalCobranca");
         saveState();
@@ -1645,7 +1651,7 @@
       const custos=ativos.reduce((s,a)=>s+(Number(a.deslocamento)||0)+(Number(a.insumos)||0)+(Number(a.comissao)||0),0);
       const ticket=ativos.length?ativos.reduce((s,a)=>s+Number(a.valor||0),0)/ativos.length:0;
       const aguardando=ativos.filter(a=>getPaid(a)<(Number(a.sinal_exigido)||0)).length;
-      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Transporte, insumos e comissão do atendimento já entram em Gastei. Não lance o mesmo gasto de novo em Compras.</small>`;
+      document.getElementById('advancedKpis').innerHTML=`<div>Atendimentos ativos: <strong>${ativos.length}</strong></div><div>Ticket médio: <strong>${formatBRL(ticket)}</strong></div><div>Reservas sem sinal suficiente: <strong>${aguardando}</strong></div><div>Custos diretos cadastrados: <strong>${formatBRL(custos)}</strong></div><div>Margem domiciliar antes dos custos fixos: <strong>${formatBRL(ativos.filter(a=>a.tipo_local==='domicilio').reduce((s,a)=>s+(Number(a.valor)||0)-custoDireto(a),0))}</strong></div><div>Margem prevista dos serviços: <strong>${formatBRL(ativos.reduce((s,a)=>s+Number(a.valor||0),0)-custos)}</strong></div><small style="color:#64748b">Transporte, insumos e comissão do atendimento já entram em Gastei. Se lançar em Compras um custo já informado no atendimento, vincule-o ao atendimento: ele passa a valer no lugar do digitado.</small>`;
     }
 
     function exportCSV() {
@@ -1686,7 +1692,7 @@ function rotaAnterior(){const d=document.getElementById('agData').value,h=docume
 function rotaMudarOrigem(){const sel=document.getElementById('rotaOrigem'),a=rotaAnterior(),op=sel.querySelector('[value="anterior"]');op.disabled=!a;op.textContent=a?'Atendimento anterior ('+a.hora+')':'Atendimento anterior (indisponível)';if(sel.value==='anterior'&&!a)sel.value='gps';document.getElementById('rotaEnderecoWrap').style.display=['principal','outro'].includes(sel.value)?'block':'none';rotaCalculada=null;}
 async function rotaGeocodificar(end,key){const u='https://api.openrouteservice.org/geocode/search?api_key='+encodeURIComponent(key)+'&text='+encodeURIComponent(end+', Brasil')+'&size=1';const r=await fetch(u);if(!r.ok)throw Error('Geocodificação falhou: HTTP '+r.status);const j=await r.json(),c=j.features?.[0]?.geometry?.coordinates;if(!c)throw Error('Endereço não encontrado: '+end);return c;}
 async function rotaGPS(){return new Promise((ok,fail)=>{if(!navigator.geolocation)return fail(Error('GPS indisponível'));navigator.geolocation.getCurrentPosition(p=>ok([p.coords.longitude,p.coords.latitude]),()=>fail(Error('Localização não autorizada ou indisponível')),{timeout:12000,enableHighAccuracy:true});});}
-async function rotaCalcular(){ if (!confirm("O cálculo consulta serviço externo e envia endereços para a API. Use somente dados fictícios. Continuar?")) return;const msg=document.getElementById('rotaMensagem'),key=document.getElementById('rotaApiKey').value.trim();if(document.getElementById('agTipoLocal').value!=='domicilio')return msg.textContent='Selecione atendimento domiciliar.';if(!key)return msg.textContent='Informe uma chave OpenRouteService ou preencha os km manualmente.';const dest=textoEndereco(lerEndereco('dom'));if(!dest||!lerEndereco('dom').cidade)return msg.textContent='Preencha o endereço completo da cliente.';const tipo=document.getElementById('rotaOrigem').value;try{msg.textContent='Calculando rota...';let origem='',coord;if(tipo==='gps'){coord=await rotaGPS();origem='GPS: '+coord[1].toFixed(5)+','+coord[0].toFixed(5);}else if(tipo==='anterior'){origem=rotaAnterior()?.endereco_rota||'';}else origem=document.getElementById('rotaEndereco').value.trim();if(!coord&&!origem)throw Error('Informe a origem.');if(!coord)coord=await rotaGeocodificar(origem,key);const fim=await rotaGeocodificar(dest,key);const url='https://api.openrouteservice.org/v2/directions/driving-car?start='+coord.join(',')+'&end='+fim.join(',');const r=await fetch(url,{headers:{Authorization:key}});if(!r.ok)throw Error('Serviço de rotas: HTTP '+r.status);const j=await r.json(),v=j.features?.[0]?.properties?.summary;if(!v||!Number.isFinite(v.distance)||!Number.isFinite(v.duration))throw Error('Rota não encontrada.');const km=Math.round(v.distance/100)/10,minutos=Math.ceil(v.duration/60);document.getElementById('agDistancia').value=km.toFixed(1);rotaCalculada={origem,km,minutos};atualizarPreviaSinal();msg.textContent='✅ '+km.toFixed(1).replace('.',',')+' km, aproximadamente '+minutos+' minutos. Taxa e sinal recalculados.';}catch(e){rotaCalculada=null;msg.textContent='⚠️ '+e.message+'. Você pode informar a distância manualmente.';}}
+async function rotaCalcular(){ if (!confirm("O cálculo consulta serviço externo e envia endereços para a API. Continuar?")) return;const msg=document.getElementById('rotaMensagem'),key=document.getElementById('rotaApiKey').value.trim();if(document.getElementById('agTipoLocal').value!=='domicilio')return msg.textContent='Selecione atendimento domiciliar.';if(!key)return msg.textContent='Informe uma chave OpenRouteService ou preencha os km manualmente.';const dest=textoEndereco(lerEndereco('dom'));if(!dest||!lerEndereco('dom').cidade)return msg.textContent='Preencha o endereço completo da cliente.';const tipo=document.getElementById('rotaOrigem').value;try{msg.textContent='Calculando rota...';let origem='',coord;if(tipo==='gps'){coord=await rotaGPS();origem='GPS: '+coord[1].toFixed(5)+','+coord[0].toFixed(5);}else if(tipo==='anterior'){origem=rotaAnterior()?.endereco_rota||'';}else origem=document.getElementById('rotaEndereco').value.trim();if(!coord&&!origem)throw Error('Informe a origem.');if(!coord)coord=await rotaGeocodificar(origem,key);const fim=await rotaGeocodificar(dest,key);const url='https://api.openrouteservice.org/v2/directions/driving-car?start='+coord.join(',')+'&end='+fim.join(',');const r=await fetch(url,{headers:{Authorization:key}});if(!r.ok)throw Error('Serviço de rotas: HTTP '+r.status);const j=await r.json(),v=j.features?.[0]?.properties?.summary;if(!v||!Number.isFinite(v.distance)||!Number.isFinite(v.duration))throw Error('Rota não encontrada.');const km=Math.round(v.distance/100)/10,minutos=Math.ceil(v.duration/60);document.getElementById('agDistancia').value=km.toFixed(1);rotaCalculada={origem,km,minutos};atualizarPreviaSinal();msg.textContent='✅ '+km.toFixed(1).replace('.',',')+' km, aproximadamente '+minutos+' minutos. Taxa e sinal recalculados.';}catch(e){rotaCalculada=null;msg.textContent='⚠️ '+e.message+'. Você pode informar a distância manualmente.';}}
 function rotaAbrirMapa(){const dest=textoEndereco(lerEndereco('dom'));if(!dest)return alert('Informe o endereço de destino.');const tipo=document.getElementById('rotaOrigem').value;const origem=tipo==='gps'?'':tipo==='anterior'?(rotaAnterior()?.endereco_rota||''):document.getElementById('rotaEndereco').value.trim();window.open('https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving'+(origem?'&origin='+encodeURIComponent(origem):''),'_blank','noopener,noreferrer');}
     renderAll();
   
@@ -1821,18 +1827,48 @@ async function refreshLicenca() {
 
 /* ---------- Carga ---------- */
 function emptyArr(r) { if (r.error) throw r.error; return r.data || []; }
+// Paginação determinística por chave. Uma página menor que o limite não implica fim,
+ // pois o teto da API pode ser inferior ao tamanho solicitado.
+async function loadOwnedRows(table, ownerId, sortFields) {
+  const all = [];
+  let cursor = null;
+  while (true) {
+    let query = sb.from(table).select('*').eq('user_id', ownerId).order('id').limit(500);
+    if (cursor !== null) query = query.gt('id', cursor);
+    const { data, error } = await query;
+    if (error) throw error;
+    const page = data || [];
+    if (!page.length) break;
+    const next = page[page.length - 1].id;
+    if (!next || (cursor !== null && next <= cursor)) throw new Error('Paginação inconsistente');
+    all.push(...page);
+    cursor = next;
+  }
+  all.sort((a,b) => {
+    for (const field of sortFields) {
+      const av = String(a[field] ?? ''), bv = String(b[field] ?? '');
+      if (av < bv) return -1;
+      if (av > bv) return 1;
+    }
+    return String(a.id).localeCompare(String(b.id));
+  });
+  return { data: all, error: null };
+}
 async function loadAll() {
+  const ownerId = user?.id;
+  if (!ownerId) return;
   loading = true;
   try {
     const [pf, cl, pa, sv, ap, ex] = await Promise.all([
-      sb.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-      sb.from('clients').select('*').order('created_at'),
-      sb.from('partners').select('*').order('created_at'),
-      sb.from('services').select('*').order('created_at'),
-      sb.from('appointments').select('*').order('data').order('hora_inicio'),
-      sb.from('expenses').select('*').order('data')
+      sb.from('profiles').select('*').eq('id', ownerId).maybeSingle(),
+      loadOwnedRows('clients', ownerId, ['created_at']),
+      loadOwnedRows('partners', ownerId, ['created_at']),
+      loadOwnedRows('services', ownerId, ['created_at']),
+      loadOwnedRows('appointments', ownerId, ['data', 'hora_inicio']),
+      loadOwnedRows('expenses', ownerId, ['data'])
     ]);
     if (pf.error) throw pf.error;
+    if (user?.id !== ownerId) return;
     const s = emptyState();
     const p = pf.data || {};
     Object.assign(s.perfil, {
@@ -1856,9 +1892,11 @@ async function loadAll() {
       valor: Number(r.valor), valor_base: r.valor_base, taxa_deslocamento: Number(r.taxa_deslocamento), distancia_km: r.distancia_km, origem_tipo: r.origem_tipo, tempo_viagem_min: r.tempo_viagem_min,
       status: r.status, _token: r.public_token, recebido: Number(r.recebido), sinal_pct: Number(r.sinal_pct), sinal_exigido: Number(r.sinal_exigido), prazo_horas: r.prazo_horas,
       deslocamento: Number(r.deslocamento), insumos: Number(r.insumos), comissao: Number(r.comissao), intervalo: r.intervalo_min,
-      tipo_local: r.tipo_local, meet_url: r.meet_url || '', local_texto: r.local_texto || '', endereco_rota: r.endereco_rota || '', cancelado: r.cancelado, historico: r.historico || [], _pagSync: (r.historico || []).length
+      repasse_tipo: r.repasse_tipo ?? null, repasse_base: r.repasse_base == null ? null : Number(r.repasse_base),
+      tipo_local: r.tipo_local, meet_url: r.meet_url || '', local_texto: r.local_texto || '', endereco_rota: r.endereco_rota || '', cancelado: r.cancelado, historico: r.historico || []
     }));
-    s.despesas = emptyArr(ex).map(r => ({ id: n++, _u: r.id, descricao: r.descricao, categoria: r.categoria, valor: Number(r.valor), data: r.data }));
+    const amap = new Map(s.agendamentos.map(a => [a._u, a.id]));
+    s.despesas = emptyArr(ex).map(r => ({ id: n++, _u: r.id, descricao: r.descricao, categoria: r.categoria, valor: Number(r.valor), data: r.data, tipo: r.tipo ?? null, forma_pagamento: r.forma_pagamento ?? null, agendamento_id: amap.get(r.appointment_id) ?? null }));
     state = s;
     const rows = buildRows();
     snap = novoSnap();
@@ -1951,10 +1989,10 @@ function buildRows() {
     services: state.catalogo.map(s => ({ id: s._u, user_id: uid, tipo: s.tipo, nome: s.nome, preco: num(s.preco), duracao_min: num(s.duracao), detalhe: s.detalhe || null })),
     appointments: state.agendamentos.map(a => {
       const [i, f] = String(a.hora || '').split('-').map(x => x.trim());
-      const par = a.tipo_local === 'salao' ? state.saloes.find(x => x.nome === a.local_texto) : null;
-      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: ['pago','solicitado'].includes(a.status) ? a.status : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, meet_url: a.meet_url || null, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
+      const par = a.tipo_local === 'salao' ? state.saloes.find(x => x.id === a.parceiro_id) || state.saloes.find(x => x.nome === a.local_texto) : null;
+      return { id: a._u, user_id: uid, client_id: cu.get(a.cliente_id), partner_id: par ? par._u : null, data: a.data, hora_inicio: i, hora_fim: f, servico: a.servico, extras_texto: a.extras_texto || null, valor: num(a.valor), valor_base: a.valor_base ?? null, taxa_deslocamento: num(a.taxa_deslocamento), distancia_km: a.distancia_km ?? null, origem_tipo: a.origem_tipo || null, tempo_viagem_min: a.tempo_viagem_min ?? null, status: ['pago','solicitado'].includes(a.status) ? a.status : 'pendente', recebido: num(a.recebido != null ? a.recebido : (a.status === 'pago' ? a.valor : 0)), sinal_pct: num(a.sinal_pct, 30), sinal_exigido: num(a.sinal_exigido), prazo_horas: num(a.prazo_horas, 24), deslocamento: num(a.deslocamento), insumos: num(a.insumos), comissao: num(a.comissao), repasse_tipo: a.repasse_tipo ?? null, repasse_base: a.repasse_base ?? null, intervalo_min: num(a.intervalo), tipo_local: a.tipo_local, meet_url: a.meet_url || null, local_texto: a.local_texto || null, endereco_rota: a.endereco_rota || null, cancelado: !!a.cancelado, historico: a.historico || [] };
     }),
-    expenses: state.despesas.map(d => ({ id: d._u, user_id: uid, descricao: d.descricao, categoria: d.categoria, valor: num(d.valor), data: d.data }))
+    expenses: state.despesas.map(d => ({ id: d._u, user_id: uid, descricao: d.descricao, categoria: d.categoria, valor: num(d.valor), data: d.data, tipo: d.tipo ?? null, forma_pagamento: d.forma_pagamento ?? null, appointment_id: (state.agendamentos.find(a => a.id === d.agendamento_id) || {})._u ?? null }))
   };
 }
 async function upsertTab(t, list, cur) {
@@ -1971,13 +2009,16 @@ async function deleteTab(t, cur) {
   if (error) throw error;
   gone.forEach(id => snap[t].delete(id));
 }
-async function syncPayments() {
-  for (const a of state.agendamentos) {
-    const h = a.historico || [], done = a._pagSync ?? 0;
-    if (h.length <= done) continue;
-    const ins = h.slice(done).map((x, k) => ({ user_id: user.id, appointment_id: a._u, valor: num(x.valor), tipo: (done + k === 0 && num(a.recebido) < num(a.valor)) ? 'sinal' : 'pagamento' })).filter(r => r.valor > 0);
-    if (ins.length) { const { error } = await sb.from('payments_demo').insert(ins); if (error) throw error; }
-    a._pagSync = h.length;
+async function syncAppointments(list, cur) {
+  for (const row of list) {
+    const previous = snap.appointments.get(row.id);
+    const desired = cur.get(row.id);
+    if (previous === desired) continue;
+    const { error } = await sb.rpc('save_appointment_with_payments', {
+      p_row: row, p_previous: previous ? JSON.parse(previous) : null
+    });
+    if (error) throw error;
+    snap.appointments.set(row.id, desired);
   }
 }
 async function doSync() {
@@ -1985,11 +2026,10 @@ async function doSync() {
   ['clients', 'partners', 'services', 'appointments', 'expenses'].forEach(t => { cur[t] = new Map(rows[t].map(r => [r.id, JSON.stringify(r)])); });
   for (const t of ['clients', 'partners', 'services']) await upsertTab(t, rows[t], cur[t]);
   await deleteTab('appointments', cur.appointments);
-  await upsertTab('appointments', rows.appointments, cur.appointments);
+  await syncAppointments(rows.appointments, cur.appointments);
   for (const t of ['clients', 'partners', 'services']) await deleteTab(t, cur[t]);
   await upsertTab('expenses', rows.expenses, cur.expenses);
   await deleteTab('expenses', cur.expenses);
-  await syncPayments();
   const pr = JSON.stringify(perfilRow());
   if (pr !== snap.perfil) { const { error } = await sb.from('profiles').update(JSON.parse(pr)).eq('id', user.id); if (error) throw error; snap.perfil = pr; }
 }
@@ -2088,6 +2128,10 @@ async function adminCarregar() {
     const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-sm ' + cls; b.textContent = label; b.onclick = fn; acts.append(b); };
     mk(u.status ? 'Reiniciar 14 dias' : 'Conceder 14 dias', 'btn-outline', () => adminAcao('admin_conceder_licenca', u.user_id, { p_dias: 14 }));
     if (u.status) mk('Renovar +14 dias', 'btn-outline', () => adminAcao('admin_renovar_licenca', u.user_id, { p_dias: 14 }));
+    if (u.status === 'ativo') mk('Estender trial para 30 dias', 'btn-outline', () => {
+      const motivo = prompt('Estender o trial de ' + u.email + ' para 30 dias desde o início.\nMotivo (fica registrado na auditoria):');
+      if (motivo && motivo.trim().length >= 3) adminAcao('admin_estender_trial', u.user_id, { p_motivo: motivo.trim() });
+    });
     if (u.status === 'ativo') mk('Revogar', 'btn-danger-soft', () => { if (confirm('Revogar a licença de ' + u.email + '?')) adminAcao('admin_revogar_licenca', u.user_id, {}); });
     row.append(t, acts); box.append(row);
   });
@@ -2104,5 +2148,6 @@ async function adminAcao(fn, uid, extra) {
   <script src="../scripts/importar-1.js" integrity="sha384-xDWtBv5THqmBAB522skZ4SCd4/VIQtvg/Zd/GsZj4QF/cXz8Az+9/cmo1bfaFq6H"></script>
   <script src="../scripts/ruby-4.js" data-modo="app" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
+  <script src="../scripts/rotina-v2.js" integrity="sha384-e+8QicbtSsc2CvkCe884ofoWPadSXyTZZmjQlwmTlQI0c7r/s+HDW8BFZ8rDHWab"></script>
 </body>
 </html>
