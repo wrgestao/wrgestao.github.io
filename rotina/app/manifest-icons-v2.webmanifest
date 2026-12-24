@@ -1,0 +1,22 @@
+{
+  "name": "WR Rotina+",
+  "short_name": "WR Rotina+",
+  "id": "/rotina/app/",
+  "start_url": "/rotina/app/",
+  "scope": "/rotina/app/",
+  "display": "browser",
+  "icons": [
+    {
+      "src": "/rotina/app/rotina-icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/rotina/app/rotina-icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
