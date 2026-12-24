@@ -217,7 +217,7 @@
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div class="brand-title" style="color:#0F172A;font-size:22px;margin-bottom:4px;"><span>WR Rotina</span><span class="pro-tag">+</span></div>
-      <div style="font-size:12px;color:#64748B;margin-bottom:12px;">Cadastro disponível · teste liberado individualmente, após inscrição e seleção</div>
+      <div style="font-size:12px;color:#64748B;margin-bottom:12px;">Crie sua conta · 14 dias grátis após confirmar o e-mail</div>
       <div class="pill-tabs" id="authTabs">
         <button type="button" class="pill-tab active" id="tab_entrar" onclick="showGate('entrar')">Entrar</button>
         <button type="button" class="pill-tab" id="tab_criar" onclick="showGate('criar')">Criar conta</button>
@@ -236,9 +236,9 @@
         <div class="form-group"><label for="acNome">Nome</label><input id="acNome" type="text" autocomplete="name" required></div>
         <div class="form-group"><label for="acEmail">E-mail</label><input id="acEmail" type="email" autocomplete="username" required></div>
         <div class="form-group"><label for="acSenha">Senha (mínimo 8 caracteres)</label><input id="acSenha" type="password" autocomplete="new-password" minlength="8" required></div>
-        <label class="auth-check"><input id="acAceite" type="checkbox" required><span>Entendo que o acesso ao teste é liberado individualmente após inscrição e seleção, que devo usar dados fictícios sempre que possível e que meus dados ficam armazenados no Supabase, vinculados à minha conta.</span></label>
+        <label class="auth-check"><input id="acAceite" type="checkbox" required><span>Li as <a href="/termos/" target="_blank" rel="noopener">Condições do teste</a> e a <a href="/privacidade/" target="_blank" rel="noopener">Política de Privacidade</a>. Entendo que devo usar dados fictícios sempre que possível e que meus dados ficam armazenados no Supabase, vinculados à minha conta.</span></label>
         <button type="submit" class="btn btn-primary btn-block">Criar conta</button>
-        <p style="font-size:11px;color:#64748B;margin-top:8px;">A licença de teste é liberada individualmente pelo administrador.</p>
+        <p style="font-size:11px;color:#64748B;margin-top:8px;">O teste de 14 dias começa na confirmação do e-mail. Sem cartão e sem cobrança automática.</p>
       </form>
 
       <form id="f_recuperar" onsubmit="authRecuperar(event)" hidden>
@@ -307,7 +307,7 @@
       <section id="view-agenda" class="view-pane active">
           <div class="demo-banner lic-bad" id="licBanner">Carregando licença...</div>
           <a class="btn btn-green btn-block btn-assinar" target="_blank" rel="noopener" style="display:none;margin-bottom:12px;text-decoration:none;text-align:center">Assinar WR Rotina+</a>
-          <a class="btn btn-outline btn-block btn-pedir-teste" href="/rotina/?utm_source=app-sem-licenca#inscricao" target="_blank" rel="noopener" style="display:none;margin-bottom:12px;text-decoration:none;text-align:center">Pedir 14 dias de teste grátis</a>
+          <a class="btn btn-outline btn-block btn-pedir-teste" href="/rotina/?utm_source=app-sem-licenca#inscricao" target="_blank" rel="noopener" style="display:none;margin-bottom:12px;text-decoration:none;text-align:center">Falar sobre o teste</a>
           <div class="card" id="onboard" hidden></div>
         <div class="section-head">
           <h2>Minha Agenda</h2>
