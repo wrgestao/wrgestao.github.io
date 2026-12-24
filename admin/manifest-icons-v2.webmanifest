@@ -1,0 +1,22 @@
+{
+  "name": "ADM — WR Gestão Tech",
+  "short_name": "ADM — WR Gestão Tech",
+  "id": "/admin/",
+  "start_url": "/admin/",
+  "scope": "/admin/",
+  "display": "browser",
+  "icons": [
+    {
+      "src": "/admin/admin-icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/admin/admin-icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
