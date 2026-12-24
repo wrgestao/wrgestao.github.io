@@ -1738,7 +1738,7 @@ async function authCriar(e) {
   const { data, error } = await sb.auth.signUp({ email: byId('acEmail').value.trim(), password: senha, options: { data: { nome: byId('acNome').value.trim() }, emailRedirectTo: location.origin + location.pathname } });
   byId('acSenha').value = '';
   if (error) return gateMsg('Não foi possível criar a conta: ' + error.message, true);
-  if (!data.session) gateMsg('Conta criada. Se pedido, confirme o e-mail e depois entre. A licença é liberada pelo administrador.');
+  if (!data.session) gateMsg('Conta criada. Se pedido, confirme o e-mail e depois entre.');
 }
 async function authRecuperar(e) {
   e.preventDefault();
