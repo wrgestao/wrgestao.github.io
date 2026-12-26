@@ -68,7 +68,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     await page.locator('#wrArteSlots input[value="'+iso+' 10:30"]').check();
     await page.locator('#wrArteBrand').fill('Studio Aurora QA');
     await page.locator('#wrArteLogo').setInputFiles({name:'logo.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAAGElEQVR4nGMUW+z1n4ECwESJ5lEDBosBACBeAhJiN2GkAAAAAElFTkSuQmCC','base64')});
-    await page.locator('img[alt="Prévia do seu logo"]').waitFor({state:'visible'});
+    try { await page.locator('img[alt="Prévia do seu logo"]').waitFor({state:'visible',timeout:10000}); } catch(e){console.error('Logo:',await page.locator('#wrArteInfo').textContent(),await page.locator('#wrArteLogo').evaluate(e=>[...e.files].map(f=>({name:f.name,type:f.type,size:f.size}))));throw e;}
     await page.getByRole('button',{name:'Salvar identidade neste aparelho'}).click();
     await page.getByRole('button',{name:'Gerar prévia'}).click();
     await page.locator('#wrArteCanvas').waitFor({state:'visible'});
