@@ -1707,6 +1707,8 @@ const byId = id => document.getElementById(id);
 const viaConvite = /(^#|&)type=invite(&|$)/.test(location.hash);
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
 
+// A divulgação só usa a agenda após uma carga bem-sucedida nesta conta.
+let wrArteLoadedOwner = null;
 let licencaErro = false;
 let user = null, licenca = null, isAdmin = false, loading = false, syncing = false, dirty = false, syncTimer = null, recoveryMode = viaConvite;
 let snap = novoSnap();
@@ -1771,6 +1773,7 @@ sb.auth.onAuthStateChange((ev, session) => {
 });
 
 async function onSignedIn(u) {
+  if (user?.id !== u.id) { wrArteLoadedOwner = null; window.wrArteReset?.(); }
   user = u;
   hideGate();
   await refreshLicenca();
@@ -1778,6 +1781,8 @@ async function onSignedIn(u) {
   if (isAdmin) adminCarregar();
 }
 function onSignedOut() {
+  wrArteLoadedOwner = null;
+  window.wrArteReset?.();
   clearTimeout(syncTimer);
   user = null; licenca = null; isAdmin = false; snap = novoSnap();
   state = emptyState();
@@ -1859,6 +1864,7 @@ async function loadOwnedRows(table, ownerId, sortFields) {
 async function loadAll() {
   const ownerId = user?.id;
   if (!ownerId) return;
+  wrArteLoadedOwner = null;
   loading = true;
   try {
     const [pf, cl, pa, sv, ap, ex] = await Promise.all([
@@ -1904,6 +1910,7 @@ async function loadAll() {
     snap = novoSnap();
     ['clients', 'partners', 'services', 'appointments', 'expenses'].forEach(t => rows[t].forEach(r => snap[t].set(r.id, JSON.stringify(r))));
     snap.perfil = JSON.stringify(perfilRow());
+    wrArteLoadedOwner = ownerId;
   } catch (e) {
     showToast('Falha ao carregar dados: ' + (e.message || e));
   } finally { loading = false; }
@@ -2151,5 +2158,6 @@ async function adminAcao(fn, uid, extra) {
   <script src="../scripts/ruby-4.js" data-modo="app" integrity="sha384-PeEO/CJSiY7BWbWGkXU0f0k30LtFX80ozie62UDQGpy5cxj7u1YwMaow7EsY38TU"></script>
   <script src="../scripts/ruby-fab-1.js" integrity="sha384-OrTiwpzbOQTmPnYoA31RV/k/Vk0Aq4AQ1KqZO+joesWIzvl7Z72lNnaT3NivFAp9"></script>
   <script src="../scripts/rotina-v2.js" integrity="sha384-QUbkgLMNK/X0P+Ie+GRIR2TyJH32InkasBJLqa0hVX+3zotplIUXDvsh5+rM26ug"></script>
+  <script src="../scripts/agenda-arte-1.js" integrity="sha384-DYkYomRwj6eHJGamPwJl9in253ddt2LToKlrjlzyT2oSWxgtbYZ3V76BVPSjow5f"></script>
 </body>
 </html>
