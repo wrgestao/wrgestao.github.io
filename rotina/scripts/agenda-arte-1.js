@@ -166,28 +166,28 @@
     const f=file.files[0],token=epoch;
     if(!f)return;
     if(!guard()||f.size>LOGO_LIMIT){file.value='';return status('Use um arquivo PNG, JPG ou WebP de até 5 MB.');}
+    let stage='leitura';
     try {
-      const sig=new Uint8Array(await f.slice(0,12).arrayBuffer());
+      const content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||Error('Leitura falhou'));reader.readAsArrayBuffer(f);});
+      const all=new Uint8Array(content),sig=all.slice(0,12);
       const png=sig.length>=8&&[137,80,78,71,13,10,26,10].every((v,i)=>sig[i]===v);
       const jpeg=sig.length>=3&&sig[0]===255&&sig[1]===216&&sig[2]===255;
       const webp=sig.length>=12&&String.fromCharCode(...sig.slice(0,4))==='RIFF'&&String.fromCharCode(...sig.slice(8,12))==='WEBP';
       const mime=png?'image/png':jpeg?'image/jpeg':webp?'image/webp':'';
       if(!mime){file.value='';return status('Use um arquivo PNG, JPG ou WebP válido.');}
-      const dataUrl=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();
-        reader.onload=()=>resolve(reader.result);reader.onerror=reject;
-        reader.readAsDataURL(new Blob([f],{type:mime}));
-      });
-      const img=await imageFrom(dataUrl);
+      stage='decodificação';
+      let binary='';for(let i=0;i<all.length;i+=32768)binary+=String.fromCharCode(...all.subarray(i,i+32768));
+      const img=await imageFrom('data:'+mime+';base64,'+btoa(binary));
       if(!guard()||token!==epoch)return;
       if(!img.naturalWidth||!img.naturalHeight)throw Error('Imagem inválida');
+      stage='redimensionamento';
       const c=document.createElement('canvas'),ratio=Math.min(1,480/Math.max(img.naturalWidth,img.naturalHeight));
       c.width=Math.max(1,Math.round(img.naturalWidth*ratio));c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      const data=c.toDataURL('image/png'),decoded=await imageFrom(data);
+      const data=c.toDataURL('image/png');stage='prévia';const decoded=await imageFrom(data);
       if(!guard()||token!==epoch)return;
       logo=decoded;logoData=data;logoPreview.src=data;logoPreview.style.display='block';invalidatePreview();status('Logo pronto. Salve a identidade para reutilizá-lo.');
-    }catch(_){status('Não foi possível abrir esse logo. Tente outro arquivo.');}
+    }catch(_){status('Não foi possível abrir esse logo ('+stage+'). Tente outro arquivo.');}
   }
   function saveBrand() {
     if(!guard())return;

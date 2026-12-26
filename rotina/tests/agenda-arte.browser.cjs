@@ -42,6 +42,7 @@ for(const [engine,browserType] of [['Chromium',chromium],['WebKit',webkit]]){
     page.on('pageerror',err=>errs.push(err.message));
     await page.route('**/*',async route=>{
       const url=new URL(route.request().url());
+      if(url.protocol==='data:'||url.protocol==='blob:')return route.continue();
       if(url.hostname==='cdn.jsdelivr.net'&&url.pathname.endsWith('/supabase.js'))return route.fulfill({body:stub,contentType:'application/javascript'});
       if(url.hostname!=='wr.invalid'){external.push(url.hostname);return route.abort();}
       const f=path.resolve(root,'.'+decodeURIComponent(url.pathname));
