@@ -278,6 +278,7 @@
   async function validated() {
     if(!brand.value.trim())throw Error('Preencha o nome da sua marca.');
     if(!selected.size)throw Error('Selecione ao menos um horário.');
+    invalidatePreview();
     const current=await fresh();
     const chosen=current.filter(s=>selected.has(slotKey(s)));
     if(chosen.length!==selected.size){
