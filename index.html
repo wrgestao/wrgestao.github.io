@@ -75,6 +75,13 @@ header{background:var(--navy);color:#fff}
 .steps li{counter-increment:passo;padding-top:1rem;border-top:2px solid #c8d7d1}
 .steps li:before{content:"0" counter(passo);font-weight:750;font-size:.85rem;color:var(--green);display:block;margin-bottom:.65rem}
 .steps p{font-size:.94rem;color:var(--muted);margin-top:.5rem}
+.founder{padding-block:clamp(2.4rem,5vw,3.75rem);border-top:1px solid var(--line)}
+.founder-inner{display:grid;grid-template-columns:minmax(0,.76fr) minmax(0,1.24fr);gap:clamp(1rem,4vw,3rem);align-items:start}
+.founder h2{font-size:clamp(1.65rem,2.5vw,2.25rem);max-width:19ch}
+.founder-name{font-size:1.08rem;font-weight:750;color:var(--navy)}
+.founder-role{font-size:.88rem;color:var(--green);font-weight:650;margin-top:.15rem}
+.founder-bio{margin-top:.7rem;color:var(--muted);max-width:57ch;font-size:.95rem}
+@media(max-width:800px){.founder-inner{grid-template-columns:minmax(0,1fr);gap:.9rem}}
 footer{border-top:1px solid var(--line);padding-block:1.75rem;color:var(--muted);font-size:.85rem}
 .footer-inner{display:flex;align-items:flex-start;justify-content:space-between;gap:1.1rem;flex-wrap:wrap}
 .footer-brand{font-weight:730;color:var(--navy)}
@@ -160,6 +167,16 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
         <li><h3>Propor</h3><p>Definimos o escopo e o caminho adequado ao seu negócio.</p></li>
         <li><h3>Entregar</h3><p>Priorizamos soluções concretas, com critérios claros de entrega.</p></li>
       </ol>
+    </div>
+  </section>
+  <section class="founder" aria-labelledby="founder-titulo">
+    <div class="wrap founder-inner">
+      <h2 id="founder-titulo">Quem está por trás da WR</h2>
+      <div>
+        <p class="founder-name">Wagner Cunha</p>
+        <p class="founder-role">Fundador da WR Gestão Tech</p>
+        <p class="founder-bio">Mais de 15 anos de trajetória em gestão operacional, qualidade e tecnologia, com experiência prática em sistemas ERP, SQL, Power BI e melhoria de processos. Atualmente cursa Análise e Desenvolvimento de Sistemas e é entusiasta da tecnologia e do aprendizado contínuo.</p>
+      </div>
     </div>
   </section>
 </main>
