@@ -93,6 +93,12 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
 @media(max-width:400px){.header-inner{min-height:70px;gap:.55rem}.brand{font-size:.94rem;gap:.45rem}.brand img{width:43px;height:43px}.brand-caption{font-size:.62rem}.header-link{font-size:.78rem;padding:.5rem .55rem}.sample-row{grid-template-columns:1fr 1fr;gap:.35rem}.sample-row .action{grid-column:1/-1}.primary{width:100%;justify-content:center}}
 @media(max-width:360px){.hero h1{font-size:2.2rem}.brand-caption{display:none}.brand img{width:37px;height:37px}.header-link{font-size:.75rem;padding:.5rem .45rem}.brand{font-size:.86rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.contact{border-top:1px solid var(--line);padding-block:clamp(2.5rem,5vw,4rem);background:var(--light);scroll-margin-top:1rem}
+.contact .section-intro{margin-inline:auto;text-align:center;margin-bottom:1.25rem;max-width:58ch}
+.form-frame{display:block;width:100%;max-width:680px;height:945px;margin-inline:auto;border:0;border-radius:16px;background:#f6f6f6}
+.contact-note{font-size:.83rem;color:var(--muted);text-align:center;max-width:60ch;margin:.8rem auto 0}
+@media(max-width:540px){.contact .wrap{padding-inline:.5rem}.contact .section-intro,.contact-note{padding-inline:.75rem}.form-frame{height:1120px;border-radius:10px}}
 </style>
 </head>
 <body>
@@ -113,7 +119,7 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
         <p class="eyebrow">Tecnologia aplicada ao negócio</p>
         <h1 id="hero-titulo">Decisões melhores.<br><span>Rotinas mais simples.</span></h1>
         <p class="lead">Soluções para pequenos negócios que precisam organizar informações, entender suas vendas e ganhar clareza na gestão.</p>
-        <a class="primary" href="https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform">Conte sua necessidade <span aria-hidden="true">↗</span></a>
+        <a class="primary" href="#contato">Conte sua necessidade <span aria-hidden="true">↓</span></a>
         <p class="hero-note">Formulário curto, sem compromisso · Paulínia/SP e atendimento online.</p>
       </div>
       <div class="hero-side">
@@ -177,6 +183,16 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
         <p class="founder-role">Fundador da WR Gestão Tech</p>
         <p class="founder-bio">Mais de 15 anos de trajetória em gestão operacional, qualidade e tecnologia, com experiência prática em sistemas ERP, SQL, Power BI e melhoria de processos. Atualmente cursa Análise e Desenvolvimento de Sistemas e é entusiasta da tecnologia e do aprendizado contínuo.</p>
       </div>
+    </div>
+  </section>
+  <section class="contact" id="contato" aria-labelledby="contato-titulo">
+    <div class="wrap">
+      <div class="section-intro">
+        <h2 id="contato-titulo">Vamos entender seu negócio?</h2>
+        <p>Preencha os campos abaixo. Queremos entender qual processo você precisa melhorar.</p>
+      </div>
+      <iframe class="form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform?embedded=true" title="Formulário de contato da WR Gestão Tech" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">Carregando formulário…</iframe>
+      <p class="contact-note">Enviando o formulário, você solicita nosso retorno pelo canal informado. <a href="/privacidade/">Política de privacidade</a>.</p>
     </div>
   </section>
 </main>
