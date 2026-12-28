@@ -18,7 +18,7 @@ a:focus-visible{outline:3px solid #2563eb;outline-offset:4px;border-radius:4px}
 img{display:block;max-width:100%}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.14;letter-spacing:-.035em;color:var(--navy)}
-h1{font-size:clamp(2.6rem,5.4vw,4.7rem);font-weight:760;max-width:15ch}
+h1{font-size:clamp(2.3rem,4.15vw,3.65rem);font-weight:760;line-height:1.1;max-width:none}
 h2{font-size:clamp(1.85rem,3.4vw,2.8rem);font-weight:730}
 h3{font-size:1.25rem;letter-spacing:-.015em}
 .wrap{max-width:1152px;padding-inline:clamp(1.15rem,4vw,2.5rem);margin-inline:auto}
@@ -30,18 +30,18 @@ header{background:var(--navy);color:#fff}
 .brand-caption{display:block;font-weight:400;font-size:.72rem;color:#cbd5e1;letter-spacing:.01em;margin-top:.2rem}
 .header-link{color:#fff;font-size:.9rem;font-weight:700;text-decoration:none;white-space:nowrap;border:1px solid #526077;border-radius:12px;padding:.65rem .85rem;min-height:44px;text-align:center;display:flex;align-items:center}
 .header-link:hover{background:#253450}
-.hero{padding-block:clamp(3.25rem,8vw,7rem);border-bottom:1px solid var(--line)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(2rem,5vw,4rem);align-items:end}
+.hero{padding-block:clamp(2.75rem,5vw,4.25rem);border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,.53fr);gap:clamp(1.6rem,3.5vw,3rem);align-items:center}
 .eyebrow{color:var(--green);font-size:.8rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;margin-bottom:1.1rem}
 .eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);flex-shrink:0}
 .hero h1 span{color:var(--green)}
-.lead{font-size:clamp(1.03rem,1.65vw,1.25rem);max-width:40ch;color:var(--muted);margin-block:1.5rem 1.7rem}
+.lead{font-size:clamp(1.03rem,1.65vw,1.25rem);max-width:40ch;color:var(--muted);margin-block:1.15rem 1.35rem}
 .primary{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:52px;padding:.8rem 1.15rem;background:var(--green);color:#fff;font-weight:750;text-decoration:none;border-radius:12px;line-height:1.4}
 .primary:hover{background:#11512b}
 .primary span{font-size:1.1rem}
 .hero-note{font-size:.9rem;color:var(--muted);margin-top:.85rem}
-.hero-side{border-left:3px solid var(--brand);padding-left:1.35rem;margin-bottom:.35rem}
-.hero-side h2{font-size:1.35rem;max-width:20ch}
+.hero-side{border-left:3px solid var(--brand);padding-left:1.25rem;margin-bottom:0}
+.hero-side h2{font-size:1.25rem;max-width:22ch}
 .hero-side p{font-size:1rem;color:var(--muted);margin-top:.75rem;max-width:38ch}
 .solutions{padding-block:clamp(3.25rem,6.5vw,5.75rem)}
 .section-intro{max-width:60ch;margin-bottom:1.75rem}
@@ -82,9 +82,9 @@ footer nav{display:flex;gap:.3rem 1.05rem;flex-wrap:wrap}
 footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:center}
 .skip{position:absolute;top:0;left:-999px}
 .skip:focus{left:1rem;top:.8rem;background:white;color:var(--navy);z-index:10;padding:.6rem}
-@media(max-width:800px){.hero-grid,.cards{grid-template-columns:minmax(0,1fr)}.hero-side{margin-top:.15rem}.hero h1{max-width:16ch}.steps{grid-template-columns:1fr;gap:1.15rem}.steps li{max-width:55ch}}
+@media(max-width:800px){.hero-grid,.cards{grid-template-columns:minmax(0,1fr)}.hero-side{margin-top:.15rem}.hero h1{font-size:clamp(2.3rem,7.6vw,3.7rem);max-width:19ch}.steps{grid-template-columns:1fr;gap:1.15rem}.steps li{max-width:55ch}}
 @media(max-width:400px){.header-inner{min-height:70px;gap:.55rem}.brand{font-size:.94rem;gap:.45rem}.brand img{width:43px;height:43px}.brand-caption{font-size:.62rem}.header-link{font-size:.78rem;padding:.5rem .55rem}.sample-row{grid-template-columns:1fr 1fr;gap:.35rem}.sample-row .action{grid-column:1/-1}.primary{width:100%;justify-content:center}}
-@media(max-width:360px){.brand-caption{display:none}.brand img{width:37px;height:37px}.header-link{font-size:.75rem;padding:.5rem .45rem}.brand{font-size:.86rem}}
+@media(max-width:360px){.hero h1{font-size:2.2rem}.brand-caption{display:none}.brand img{width:37px;height:37px}.header-link{font-size:.75rem;padding:.5rem .45rem}.brand{font-size:.86rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -93,7 +93,7 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
 <header>
   <div class="wrap header-inner">
     <a class="brand" href="/" aria-label="WR Gestão Tech, página inicial">
-      <img src="/assets/wr-mono-branco.png" width="54" height="54" alt="">
+      <img src="https://wrgestao.com/assets/wr-mono-branco.png" width="54" height="54" alt="">
       <span><span class="brand-name">WR Gestão Tech</span><span class="brand-caption">Do domínio ao resultado.</span></span>
     </a>
     <a class="header-link" href="/rotina/app/">Entrar no Rotina+</a>
