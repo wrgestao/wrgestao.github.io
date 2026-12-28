@@ -2,19 +2,44 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WR Gestão Tech | Pausa temporária</title>
-<meta name="description" content="O site institucional da WR Gestão Tech está temporariamente indisponível.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,follow">
+<title>Rotina+ | WR Gestão Tech</title>
 <link rel="icon" href="/assets/favicon-32.png">
+<script>
+(function(){
+  var target=location.hash.toLowerCase()==='#inscricao'||location.hash.toLowerCase()==='#contato'?'#contato':'#rotina';
+  var params=new URLSearchParams(location.search);
+  var dest=new URL('/',location.origin);
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(key){
+    if(params.has(key))dest.searchParams.set(key,params.get(key));
+  });
+  dest.hash=target;
+  location.replace(dest.pathname+dest.search+dest.hash);
+})();
+</script>
 <style>
-:root{color-scheme:dark;--bg:#0f172a;--green:#16a34a;--white:#fff;--muted:#cbd5e1}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:2rem;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:100%;max-width:36rem;text-align:center;padding:2.5rem 1.25rem;border:1px solid #334155;border-radius:24px;background:#142036}
-img{width:100px;height:auto;max-width:100%;display:block;margin:0 auto 1.5rem}
-.status{color:#86efac;text-transform:uppercase;font-size:.75rem;font-weight:700;letter-spacing:.12em}
-h1{font-size:clamp(1.85rem,5vw,2.5rem);line-height:1.15;margin:.75rem 0}
-p{color:var(--muted);line-height:1.6;font-size:1rem;margin:0 auto 1rem;max-width:29rem}.brand{font-size:.85rem;margin-top:1.75rem;color:#94a3b8}
+:root{color-scheme:light;--navy:#0f172a;--green:#176837;--muted:#475569;--line:#dbe3ec}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:1.25rem;background:#f5f8fa;color:var(--navy);font:1rem/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:32rem;width:100%;background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(1.3rem,5vw,2.5rem)}
+h1{margin:0 0 .7rem;font-size:2rem;line-height:1.2}
+p{margin:.5rem 0;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:1rem}
+a{display:inline-flex;align-items:center;min-height:44px;color:var(--green);font-weight:700;text-underline-offset:.2em}
+a:focus-visible{outline:3px solid #2563eb;outline-offset:4px}
 </style>
 </head>
-<body><main aria-labelledby="titulo"><img src="/assets/wr-mono-branco.png" alt="WR Gestão Tech"><span class="status">Pausa temporária</span><h1 id="titulo">Voltamos em breve.</h1><p>Nosso site está temporariamente indisponível. Obrigado pela compreensão.</p><p class="brand">WR Gestão Tech · Do domínio ao resultado.</p></main></body>
+<body>
+<main>
+  <h1>Rotina+</h1>
+  <p>As informações e a solicitação de teste estão na página inicial da WR Gestão Tech. Caso o redirecionamento não aconteça, escolha um dos links.</p>
+  <nav aria-label="Opções do Rotina+">
+    <a href="/#rotina">Conhecer o Rotina+</a>
+    <a href="/#contato">Solicitar 14 dias grátis</a>
+    <a href="/rotina/app/">Acessar o aplicativo</a>
+  </nav>
+  <p>O acesso ao teste é liberado individualmente após a solicitação. No formulário, escreva “Rotina+” no campo do processo.</p>
+</main>
+</body>
 </html>
