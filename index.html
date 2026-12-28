@@ -69,6 +69,12 @@ header{background:var(--navy);color:#fff}
 .feature-list li{display:flex;align-items:flex-start;gap:.6rem}
 .feature-list li:before{content:"";height:.6rem;width:.6rem;border:2px solid var(--green);border-radius:50%;margin-top:.45rem;flex-shrink:0}
 .text-link{display:inline-flex;align-items:center;min-height:44px;font-weight:730;gap:.5rem;margin-top:auto}
+.offer-strip{display:flex;align-items:center;justify-content:space-between;gap:1.2rem 2rem;flex-wrap:wrap;margin-top:1.15rem;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:var(--radius);padding:clamp(1.2rem,2.8vw,1.8rem);background:var(--white)}
+.offer-copy{flex:1 1 25rem;min-width:0}
+.offer-copy h3{font-size:clamp(1.25rem,2.4vw,1.7rem);margin-top:.6rem}
+.offer-price{color:var(--green);white-space:nowrap}
+.offer-copy p{font-size:.95rem;color:var(--muted);max-width:65ch;margin-top:.5rem}
+.offer-strip .text-link{margin-top:0}
 .process{border-top:1px solid var(--line);padding-block:clamp(2.5rem,5vw,4rem);background:#f5f8fa}
 .process h2{font-size:clamp(1.65rem,2.5vw,2.25rem);max-width:25ch}
 .steps{margin:1.5rem 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;padding:0;list-style:none;counter-reset:passo}
@@ -163,6 +169,14 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
           <a class="text-link" href="/rotina/app/">Acessar o aplicativo <span aria-hidden="true">→</span></a>
         </article>
       </div>
+      <article class="offer-strip" aria-labelledby="caixa-margem-titulo">
+        <div class="offer-copy">
+          <span class="badge">Serviço avulso</span>
+          <h3 id="caixa-margem-titulo">Controle de caixa e margem <span class="offer-price">— R$ 355</span></h3>
+          <p>Organize entradas, saídas e margens em uma planilha personalizada, com visão clara dos resultados. Escopo e prazo combinados antes de começar.</p>
+        </div>
+        <a class="text-link" href="#contato">Tenho interesse <span aria-hidden="true">→</span></a>
+      </article>
     </div>
   </section>
   <section class="process" aria-labelledby="processo-titulo">
