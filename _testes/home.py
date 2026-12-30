@@ -39,9 +39,8 @@ async def main():
             ok(await pg.get_attribute('iframe', 'src') == FORM + '?embedded=true', 'iframe alterado')
             ok(await pg.locator('iframe').count() == 1 and await pg.locator('form').count() == 0, 'há outro formulário')
             txt = await pg.inner_text('main')
-            for t in ('R$ 355', 'R$ 27,99', '14 dias grátis', 'Serviço em validação', 'Automação de processos', 'Indicadores'):
+            for t in ('Sob consulta', 'R$ 97,00', 'R$ 27,99', '14 dias grátis', 'Serviço em validação', 'Automação de processos', 'Indicadores'):
                 ok(t in txt, f'texto ausente: {t}')
-            ok(not re.search('radar', txt, re.I), 'Radar na home')
             if os.environ.get('AXE'):
                 for c in ('/', '/privacidade/'):
                     pa, _ = await abrir(b, w, c)

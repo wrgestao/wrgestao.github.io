@@ -66,7 +66,7 @@ def scenario(browser, width, enabled=False, responses=None):
     assert page.locator('#radar a').get_attribute('href')=='/radarclientes/'
     assert 'Pagamento único, licença vitalícia.' in page.locator('#radar').inner_text()
     assert 'R$ 27,99' in page.locator('#rotina').inner_text()
-    assert 'R$ 355' in page.locator('.offer-strip').first.inner_text()
+    assert 'Sob consulta' in page.locator('.offer-strip').first.inner_text()
     assert len(page.locator('#wr-contact-form input:not([name=website]),#wr-contact-form textarea').all())==4
     assert page.locator('iframe').count()==0
     assert page.get_by_role('link',name='Abrir formulário Google').is_visible()

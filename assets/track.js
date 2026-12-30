@@ -17,7 +17,7 @@
   var page = location.pathname.replace(/index\.html$/,'') || '/';
   if (page === '/termos' || page === '/termos/') page='/termos.html';
   if (!/\.html$/.test(page) && !page.endsWith('/')) page+='/';
-  var pages=['/','/rotina/','/rotina/demo/','/calculadora/','/parceiros/','/radarclientes/','/radarclientes/teste.html','/radarclientes/como-usar.html','/termos.html','/privacidade/','/rotina/maquiadoras/','/rotina/estetica/','/rotina/barbearia-salao/','/rotina/atendimento-online/','/suporte/'];
+  var pages=['/','/rotina/','/parceiros/','/radarclientes/','/radarclientes/como-usar.html','/termos.html','/privacidade/','/suporte/'];
   var sid, visit, attribution;
   function safeUtm(v) { v=(v||'').toLowerCase(); return /^[a-z0-9][a-z0-9_-]{0,59}$/.test(v)&&!/[0-9]{7,}/.test(v)?v:null; }
   function referrer() {
@@ -125,10 +125,7 @@
     if(!/(^|\.)(wrgestao\.com|wrgestao\.github\.io)$/.test(h))return null;
     if(u.hash==='#inscricao')return ['Teste 14 dias',null];
     if(u.hash==='#contato')return [/14 dias|teste/i.test(a.textContent||'')?'Teste 14 dias':'Conte sua dor',null];
-    if(/^\/rotina\/demo\/?$/.test(p))return ['Demo',null];
-    if(/^\/calculadora\/?$/.test(p))return ['Calculadora',null];
     if(/^\/parceiros\/?$/.test(p))return ['Parceiros',null];
-    if(/\/teste\.html$/.test(p))return ['Diagnóstico','diagnostico'];
     if(/planilha.modelo/i.test(p))return ['Planilha modelo','planilha-modelo'];
     if(/como-usar/.test(p))return ['Guia','guia'];
     if(u.hash==='#dor')return ['Conte sua dor','conte-sua-dor'];
