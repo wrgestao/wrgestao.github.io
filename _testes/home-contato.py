@@ -39,7 +39,7 @@ def scenario(browser, width, enabled=False, responses=None):
             html,count=re.subn(r'data-sitekey="[^"]*"',f'data-sitekey="{"MOCK_TEST_ONLY" if enabled else ""}"',html)
             assert count==1
             r.fulfill(status=200,content_type='text/html',body=html)
-        elif url == ORIGIN+'/assets/contact.js?v=20261230':
+        elif url == ORIGIN+'/assets/contact.js?v=20261230b':
             r.fulfill(status=200,content_type='application/javascript',path=ROOT/'assets/contact.js')
         elif url == ORIGIN+'/assets/track.js?v=20261230c':
             r.fulfill(status=200,content_type='application/javascript',path=ROOT/'assets/track.js')

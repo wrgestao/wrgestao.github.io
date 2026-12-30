@@ -137,6 +137,21 @@
   inputNames.forEach(function (name) {
     form.elements[name].addEventListener('input', function () { this.setCustomValidity(''); });
   });
+  // Interesse escolhido no CTA: só prefixa o campo do processo, preservando o que foi digitado.
+  var INTERESSES = {rotina: 'Interesse: Rotina+ (teste de 14 dias)', caixa: 'Interesse: Controle de caixa e margem (orçamento)'};
+  if (document.addEventListener) document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('a[data-interesse]');
+    var prefix = link && INTERESSES[link.getAttribute('data-interesse')];
+    var field = form.elements.processo;
+    if (!prefix || field.readOnly) return; // tentativa pendente: não muda o que será reenviado
+    var text = field.value;
+    Object.keys(INTERESSES).forEach(function (key) {
+      if (text.split('\n')[0] === INTERESSES[key]) text = text.slice(INTERESSES[key].length + 1);
+    });
+    var next = prefix + '\n' + text;
+    if (next.length <= field.maxLength) field.value = next;
+    field.setCustomValidity('');
+  });
   if (!active) return;
   fields.disabled = false;
   show('Preencha os campos para iniciar a verificação.', '', false);

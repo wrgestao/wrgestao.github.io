@@ -142,6 +142,7 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
 .form-security[hidden],.form-help[hidden]{display:none}
 .form-disclosure{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;color:var(--muted);font-size:.83rem}
 .contact-note{font-size:.83rem;color:var(--muted);text-align:center;max-width:66ch;margin:1rem auto 0}
+.contact-whats{display:flex;justify-content:center;margin-top:1rem;text-align:center}
 .radar-strip{margin-bottom:0}
 .radar-strip .offer-copy{flex-basis:22rem}
 .footer-nav-wrap{display:flex;flex-wrap:wrap;gap:.3rem 2rem}
@@ -234,7 +235,7 @@ footer nav a{min-width:44px}
           <h3 id="caixa-margem-titulo">Controle de caixa e margem <span class="offer-price">— Sob consulta</span></h3>
           <p>Organize entradas, saídas e margens em uma planilha personalizada, com visão clara dos resultados. Escopo, prazo e orçamento combinados antes de começar.</p>
         </div>
-        <a class="text-link" href="#contato">Solicitar orçamento <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="#contato" data-interesse="caixa">Solicitar orçamento <span aria-hidden="true">→</span></a>
       </article>
       <div class="cards">
         <article class="card rotina" id="rotina" aria-labelledby="rotina-titulo">
@@ -249,8 +250,8 @@ footer nav a{min-width:44px}
           </ul>
           <a class="text-link" href="/rotina/app/">Acessar o aplicativo <span aria-hidden="true">→</span></a>
           <div class="trial-note">
-            <a class="trial-link" href="#contato">Solicitar 14 dias grátis <span aria-hidden="true">→</span></a>
-            <p>O acesso é liberado individualmente após a solicitação. No formulário, escreva “Rotina+” no campo do processo.</p>
+            <a class="trial-link" href="#contato" data-interesse="rotina">Solicitar 14 dias grátis <span aria-hidden="true">→</span></a>
+            <p>O acesso é liberado individualmente após a solicitação. O formulário já abre com o interesse em Rotina+ indicado.</p>
           </div>
         </article>
         <article class="card pilot" aria-labelledby="raiox-titulo">
@@ -305,7 +306,7 @@ footer nav a{min-width:44px}
       <div class="section-intro">
         <h2 id="contato-titulo">Vamos entender seu negócio?</h2>
         <p>Preencha os campos abaixo. Queremos entender qual processo você precisa melhorar.</p>
-        <p>Para solicitar o teste do Rotina+, escreva “Rotina+” no campo do processo.</p>
+        <p>Para solicitar o teste do Rotina+, use “Solicitar 14 dias grátis” ou escreva “Rotina+” no campo do processo.</p>
       </div>
             <!-- Só habilitar após QA real do endpoint e da proteção anti-spam; esta branch não envia dados reais. -->
       <form class="contact-form" id="wr-contact-form" method="post" action="https://contato.wrgestao.com/api/contato" data-enabled="true" data-sitekey="0x4AAAAAAHJl8fG6AtiDvtEu" aria-label="Formulário de contato da WR Gestão Tech">
@@ -339,6 +340,7 @@ footer nav a{min-width:44px}
         </fieldset>
         <p class="form-disclosure">Seus dados serão usados para entender sua solicitação e retornar pelo canal informado. <a href="/privacidade/">Política de privacidade</a>.</p>
       </form>
+      <p class="contact-whats"><a class="secondary" href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener noreferrer">WhatsApp (19) 98129-2312</a></p>
       <p class="contact-note">Prefere o formulário atual ou teve dificuldade no envio? <a href="https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform" target="_blank" rel="noopener noreferrer">Abrir formulário Google</a> ou escreva para <a href="mailto:contato@wrgestao.com">contato@wrgestao.com</a>.</p>
     </div>
   </section>
@@ -352,7 +354,7 @@ footer nav a{min-width:44px}
     </div>
   </div>
 </footer>
-<script src="/assets/contact.js?v=20261230" defer></script>
+<script src="/assets/contact.js?v=20261230b" defer></script>
 <script src="/assets/track.js?v=20261230c" defer></script>
 </body>
 </html>
