@@ -10,8 +10,9 @@
   var security = document.getElementById('wr-contact-security');
   var inputNames = ['nome', 'empresa', 'contato', 'processo'];
   var sitekey = (form.dataset.sitekey || '').trim();
-  var active = form.dataset.enabled === 'true' && sitekey && window.isSecureContext &&
-    typeof window.crypto.randomUUID === 'function' && form.getAttribute('action') === '/api/contato';
+  var ENDPOINT = 'https://contato.wrgestao.com/api/contato';
+  var active = window.location.origin === 'https://wrgestao.com' && form.dataset.enabled === 'true' && sitekey && window.isSecureContext &&
+    typeof window.crypto.randomUUID === 'function' && form.getAttribute('action') === ENDPOINT;
   var token = '', widgetId, loading = false, sending = false, pending = null, stopped = false;
   function show(message, state, focus) {
     status.textContent = message;
@@ -99,8 +100,8 @@
     var timer = window.setTimeout(function () { controller.abort(); }, 20000);
     var result = null, code = 0;
     try {
-      var response = await fetch('/api/contato', {
-        method: 'POST', credentials: 'omit', cache: 'no-store', redirect: 'error',
+      var response = await fetch(ENDPOINT, {
+        method: 'POST', mode: 'cors', credentials: 'omit', cache: 'no-store', redirect: 'error',
         referrerPolicy: 'no-referrer', signal: controller.signal,
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
         body: JSON.stringify(Object.assign({}, payload, {turnstile_token: token}))
