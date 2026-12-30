@@ -287,6 +287,29 @@ function csv(nome,linhas,cols){
   var t=[cols.map(cel).join(';')].concat(linhas.map(function(l){return cols.map(function(c){return cel(l[c])}).join(';')}));
   baixar(nome,'text/csv;charset=utf-8','\ufeff'+t.join('\r\n'));
 }
+/* Exportação de dados pessoais em arquivo: sempre cifrada no navegador (AES-256-GCM, PBKDF2). */
+function pedirSenha(){
+  return new Promise(function(ok){
+    var d=el('dialog'),f=el('form'),i=inp('password'),c=inp('password'),av=el('p','','note');
+    d.setAttribute('aria-label','Senha do arquivo');i.minLength=12;i.required=c.required=true;i.autocomplete=c.autocomplete='new-password';
+    i.setAttribute('aria-label','Senha (12 ou mais caracteres)');c.setAttribute('aria-label','Repita a senha');i.placeholder='Senha (12+ caracteres)';c.placeholder='Repita a senha';
+    var fim=function(v){d.close();d.remove();ok(v)},s=el('button','Gerar arquivo');s.type='submit';
+    f.onsubmit=function(e){e.preventDefault();if(i.value.length<12||i.value!==c.value){av.textContent='Use 12 ou mais caracteres, iguais nos dois campos.';return}fim(i.value)};
+    d.oncancel=function(e){e.preventDefault();fim(null)};
+    add(f,el('p','Guarde a senha: sem ela o arquivo não pode ser recuperado.'),i,c,av,add(el('div',null,'row'),s,btn('Cancelar',function(){fim(null)},'g')));
+    add(d,f);document.body.appendChild(d);d.showModal();
+  });
+}
+async function baixarCifrado(nome,dados){
+  var senha=await pedirSenha();if(!senha)return false;
+  var te=new TextEncoder(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  var base=await crypto.subtle.importKey('raw',te.encode(senha),'PBKDF2',false,['deriveKey']);
+  var chave=await crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  var cif=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},chave,te.encode(JSON.stringify(dados))));
+  function b64(u){var t='';for(var k=0;k<u.length;k+=16384)t+=String.fromCharCode.apply(null,u.subarray(k,k+16384));return btoa(t)}
+  baixar(nome,'application/json',JSON.stringify({app:'wr-admin-export-enc',v:1,salt:b64(salt),iv:b64(iv),data:b64(cif)}));
+  return true;
+}
 function hoje(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
 function localDT(v){var z=new Date(v);return isNaN(z)?'':new Date(z-z.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 
@@ -760,15 +783,17 @@ views['Suporte & SLAs']=async function(v){
 /* O CRM saiu daqui para o WR CRM. wr_leads e as RPCs continuam no banco; aqui só há a cópia de segurança. */
 views['CRM & Leads']=async function(v){
   var c=card('CRM & Leads'),a=el('a','Abrir o WR CRM','wa');a.href='https://crm.wrgestao.com/';a.target='_blank';a.rel='noopener noreferrer';
-  function baixarTudo(b,fmt){
-    critico('export-leads',b,async function(){
-      var rows=await api.tudo(function(){return sb.from('wr_leads').select('*').order('created_at').order('id')});
-      if(fmt==='csv')csv('leads-legado-'+hoje()+'.csv',rows,Object.keys(rows[0]||{id:1}));
-      else baixar('leads-legado-'+hoje()+'.json','application/json',JSON.stringify(rows,null,2));
-      say(rows.length+' lead(s) do histórico exportado(s).');
+  var ec=btn('Exportar histórico (CSV)',function(){
+    critico('export-leads',ec,async function(){
+      var rows=await todos();csv('leads-legado-'+hoje()+'.csv',rows,Object.keys(rows[0]||{id:1}));say(rows.length+' lead(s) do histórico exportado(s).');
     });
-  }
-  var ec=btn('Exportar histórico (CSV)',function(){baixarTudo(ec,'csv')},'g'),ej=btn('Exportar histórico (JSON)',function(){baixarTudo(ej,'json')},'g');
+  },'g');
+  var ej=btn('Cópia cifrada do histórico',function(){
+    critico('export-leads',ej,async function(){
+      var rows=await todos();if(await baixarCifrado('leads-legado-'+hoje()+'.json.enc',rows))say(rows.length+' lead(s) exportado(s) em arquivo cifrado.');
+    });
+  },'g');
+  function todos(){return api.tudo(function(){return sb.from('wr_leads').select('*').order('created_at').order('id')})}
   add(c,el('p','Leads e oportunidades agora ficam no WR CRM. O histórico antigo continua guardado no banco.'),add(el('div',null,'row'),a,ec,ej));
   v.appendChild(c);
 };
