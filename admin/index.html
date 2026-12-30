@@ -925,23 +925,23 @@ views['Analytics']=async function(v,re){
   var d=await api.rpc('admin_analytics_resumo',{p_dias:F.analytics.dias});
   var period=sel([['1','Hoje'],['7','7 dias'],['30','30 dias']],String(F.analytics.dias));
   period.onchange=function(){F.analytics.dias=Number(period.value);re()};
-  add(v,add(card('Analytics'),lab('Período (Brasília)',period),el('small','Sessões por aba/navegador, não pessoas identificadas.')));
+  add(v,add(card('Analytics'),lab('Período (Brasília)',period),el('small','Sessões por aba, não pessoas. Medição opcional: conta só quem aceitou.')));
   function fmt(n,s){return n==null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})+(s||'')}
   var k=el('div',null,'kpis');
-  [['Visitas',fmt(d.visitas)],['Visitantes únicos (sessões)',fmt(d.sessoes)],['Tempo médio ativo',fmt(d.tempo_medio,' s')],['Cliques em CTAs',fmt(d.cliques)],['Conversão estimada',fmt(d.conversao,'%')],['Mobile',fmt(d.mobile_pct,'%')]].forEach(function(x){add(k,add(el('div',null,'kpi'),el('b',x[1]),el('span',x[0])))});
-  add(v,k,el('p','Conversão = leads registrados no período ÷ sessões. Por página, usa a origem cadastrada no lead (sem vínculo individual); nichos e outras origens sem atribuição ficam sem taxa. Leads anteriores à implantação podem distorcer a estimativa. Tempo: somente visitas com medição.','analytics-note'));
+  [['Visitas',fmt(d.visitas)],['Sessões medidas',fmt(d.sessoes)],['Tempo médio ativo',fmt(d.tempo_medio,' s')],['Cliques em CTAs',fmt(d.cliques)],['Leads registrados (total)',fmt(d.leads)],['Mobile',fmt(d.mobile_pct,'%')]].forEach(function(x){add(k,add(el('div',null,'kpi'),el('b',x[1]),el('span',x[0])))});
+  add(v,k,el('p','Taxa de conversão oculta: leads contam todos os envios e sessões contam só quem aceitou a medição, sem vínculo entre eles. Períodos com dados anteriores ao consentimento não são comparáveis. Por página, o lead é agrupado pela origem cadastrada. Tempo: somente visitas com medição.','analytics-note'));
   function ranking(title,rows,kind){
     var c=card(title);v.appendChild(c);
     if(!rows||!rows.length){add(c,el('p','Sem dados neste período.','analytics-note'));return}
     var max=Math.max(1,...rows.map(function(r){return Number(r.total)||0}));
     var t=el('table',null,'analytics-table'), head=el('tr');
-    ['Item',kind==='scroll'?'Scroll médio':'Total'].concat(kind==='page'?['Tempo médio','Sessões','Leads','Conversão']:[]).forEach(function(n){add(head,el('th',n))});add(t,add(el('thead'),head));
+    ['Item',kind==='scroll'?'Scroll médio':'Total'].concat(kind==='page'?['Tempo médio','Sessões medidas','Leads (por origem)']:[]).forEach(function(n){add(head,el('th',n))});add(t,add(el('thead'),head));
     var body=el('tbody');rows.forEach(function(r){
       var n=kind==='scroll'?Number(r.scroll)||0:Number(r.total)||0;
       var name=el('td',r.nome),bar=el('div',null,'analytics-bar'),fill=el('span');
       fill.style.width=Math.max(0,Math.min(100,100*n/(kind==='scroll'?100:max)))+'%';add(bar,fill);add(name,bar);
       var row=add(el('tr'),name,el('td',fmt(n,kind==='scroll'?'%':'')));
-      if(kind==='page')add(row,el('td',fmt(r.tempo,' s')),el('td',fmt(r.sessoes)),el('td',fmt(r.leads)),el('td',fmt(r.conversao,'%')));
+      if(kind==='page')add(row,el('td',fmt(r.tempo,' s')),el('td',fmt(r.sessoes)),el('td',fmt(r.leads)));
       add(body,row);
     });add(t,body);add(c,add(el('div',null,'analytics-table-wrap'),t));
   }

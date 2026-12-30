@@ -1,6 +1,6 @@
 # Consentimento de estatísticas em ambiente isolado: toda requisição externa é interceptada e abortada.
 # Uso: python3 _testes/consentimento.py   (RADAR=caminho/como-usar.html para incluir o guia do Radar)
-import asyncio, mimetypes, os, pathlib, sys
+import asyncio, mimetypes, os, pathlib, re, sys
 from urllib.parse import urlsplit
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -40,6 +40,11 @@ async def usar(pg):
 
 ARMAZENADO = "Object.keys(sessionStorage).filter(k=>k.startsWith('wr_analytics'))"
 async def main():
+    fontes = [ROOT / 'index.html' if c == '/' else ROOT / c.lstrip('/') for c in PAGINAS if not c.startswith('/radar')]
+    fontes = [f / 'index.html' if f.is_dir() else f for f in fontes]
+    if os.environ.get('RADAR'): fontes.append(pathlib.Path(os.environ['RADAR']))
+    versoes = {f.name + ':' + str(f.parent.name): re.findall(r'assets/track\.js(\?v=\w+)?"', f.read_text()) for f in fontes}
+    ok(len({tuple(v) for v in versoes.values()}) == 1 and all(v and v[0] for v in versoes.values()), f'versões de track.js divergentes {versoes}')
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--host-resolver-rules=MAP * ~NOTFOUND'])
         for caminho in PAGINAS:
