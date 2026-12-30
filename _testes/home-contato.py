@@ -64,7 +64,7 @@ def scenario(browser, width, enabled=False, responses=None):
     page.get_by_role('button',name='Recusar',exact=True).click()
     expect(page.get_by_role('heading',name='RadarClientes PRO — R$ 97,00')).to_be_visible()
     assert page.locator('#radar a').get_attribute('href')=='/radarclientes/'
-    assert 'Pagamento único, licença vitalícia.' in page.locator('#radar').inner_text()
+    assert 'Pagamento único, licença sem expiração da versão adquirida.' in page.locator('#radar').inner_text()
     assert 'R$ 27,99' in page.locator('#rotina').inner_text()
     assert 'Sob consulta' in page.locator('.offer-strip').first.inner_text()
     assert len(page.locator('#wr-contact-form input:not([name=website]),#wr-contact-form textarea').all())==4

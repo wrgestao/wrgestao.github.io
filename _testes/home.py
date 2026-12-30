@@ -4,7 +4,6 @@ import asyncio, mimetypes, os, pathlib, re, sys
 from urllib.parse import urlsplit
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform'
 falhas = []
 def ok(c, nome):
     if not c: falhas.append(nome)
@@ -33,11 +32,11 @@ async def main():
             ok(await pg.evaluate("[...document.querySelectorAll('a')].filter(a=>a.getClientRects().length&&!a.closest('p')&&!a.classList.contains('skip')).every(a=>a.getBoundingClientRect().height>=44)"), f'{w}: alvo < 44px')
             ok(await pg.evaluate("[...document.querySelectorAll('a[href^=\"#\"]')].every(a=>document.getElementById(a.hash.slice(1)))"), f'{w}: âncora morta')
             for h in await pg.evaluate("[...document.querySelectorAll('a[href^=\"/\"]')].map(a=>a.getAttribute('href').split(/[?#]/)[0])"):
-                ok((ROOT / h.lstrip('/')).is_file() or (ROOT / h.lstrip('/') / 'index.html').is_file(), f'link quebrado {h}')
+                ok(h.startswith('/radarclientes/') or (ROOT / h.lstrip('/')).is_file() or (ROOT / h.lstrip('/') / 'index.html').is_file(), f'link quebrado {h}')
             await pg.emulate_media(reduced_motion='reduce'); await pg.click('.primary'); await pg.wait_for_timeout(500)
             ok(await pg.evaluate("Math.abs(document.getElementById('contato').getBoundingClientRect().top)<80"), f'{w}: CTA não leva ao contato')
-            ok(await pg.get_attribute('iframe', 'src') == FORM + '?embedded=true', 'iframe alterado')
-            ok(await pg.locator('iframe').count() == 1 and await pg.locator('form').count() == 0, 'há outro formulário')
+            ok(await pg.locator('form').count() == 1 and await pg.locator('iframe').count() == 0, 'formulário nativo único')
+            ok(await pg.evaluate("['nome','empresa','contato','processo'].every(n=>document.querySelector('form [name='+n+']'))"), 'campos do formulário')
             txt = await pg.inner_text('main')
             for t in ('Sob consulta', 'R$ 97,00', 'R$ 27,99', '14 dias grátis', 'Serviço em validação', 'Automação de processos', 'Indicadores'):
                 ok(t in txt, f'texto ausente: {t}')

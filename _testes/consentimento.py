@@ -89,7 +89,7 @@ async def main():
         for w in (320, 390, 1440):
             env = []; c = await contexto(b, env, w=w); pg = await c.new_page(); await pg.goto('https://wrgestao.com/')
             await pg.emulate_media(reduced_motion='reduce'); await pg.click('.primary'); await pg.wait_for_timeout(400)
-            r = await pg.evaluate("[document.querySelector('iframe').getBoundingClientRect().top, document.getElementById('wr-consent').getBoundingClientRect().top, document.documentElement.scrollWidth-document.documentElement.clientWidth]")
+            r = await pg.evaluate("[document.querySelector('form').getBoundingClientRect().top, document.getElementById('wr-consent').getBoundingClientRect().top, document.documentElement.scrollWidth-document.documentElement.clientWidth]")
             ok(r[0] < r[1] and r[2] == 0, f'{w}: aviso cobre o formulário ou rola para o lado {r}')
             await pg.screenshot(path=f'/tmp/e3/aviso-{w}.png'); await c.close()
         await b.close()

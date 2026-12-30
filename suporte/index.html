@@ -73,11 +73,11 @@ function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=
 function dt(v){return new Date(v).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}
 function brl(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function aviso(){var d=direitos[$('produto').value];if(!d)return;
-  $('aviso').textContent=d.tipo=='Avulso - A pagar'?'Este chamado será registrado como atendimento avulso'+(d.valor!=null?' ('+brl(d.valor)+' por atendimento).':' (valor combinado antes do atendimento).'):'Este chamado está incluso: '+d.tipo+'.'}
+  $('aviso').textContent=d.tipo=='Avulso - A pagar'&&$('produto').value=='radarclientes-pro'?'Este chamado será registrado como atendimento avulso, sob consulta.':d.tipo=='Avulso - A pagar'?'Este chamado será registrado como atendimento avulso'+(d.valor!=null?' ('+brl(d.valor)+' por atendimento).':' (valor combinado antes do atendimento).'):'Este chamado está incluso: '+d.tipo+'.'}
 function card(nome,d,slug){var c=el('div',null,'card');c.appendChild(el('h3',nome));var p,t;
   if(d.tipo=='Incluso na assinatura'){p=el('span','Incluso','pill v');t='Suporte incluso enquanto a assinatura estiver ativa.'}
   else if(d.tipo=='Incluso 30 dias'){var n=Math.max(1,Math.ceil((new Date(d.suporte_ate)-Date.now())/864e5));p=el('span',n+(n==1?' dia restante':' dias restantes'),'pill v');t='Suporte incluso até '+dt(d.suporte_ate)+'.'}
-  else if(slug=='radarclientes-pro'){p=el('span','Avulso · '+brl(d.valor),'pill a');t=d.suporte_ate?'Os 30 dias terminaram. Atendimento avulso por '+brl(d.valor)+'.':'Nenhuma compra vinculada a este e-mail. Se você comprou, abra um chamado informando o e-mail da compra. Sem os 30 dias ativos, o atendimento é avulso por '+brl(d.valor)+'.'}
+  else if(slug=='radarclientes-pro'){p=el('span','Avulso · sob consulta','pill a');t=d.suporte_ate?'Os 30 dias terminaram. Atendimento avulso sob consulta.':'Nenhuma compra vinculada a este e-mail. Se você comprou, abra um chamado informando o e-mail da compra. Sem os 30 dias ativos, o atendimento é avulso, sob consulta.'}
   else{p=el('span','Sem assinatura ativa','pill a');t='O suporte é incluso com a assinatura ativa.'}
   c.appendChild(p);c.appendChild(el('p',t,'mut'));return c}
 async function carregar(){
