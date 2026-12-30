@@ -117,7 +117,7 @@
     var u;try{u=new URL(a.getAttribute('href'),location.href);}catch(_){return null;}
     var h=u.hostname, p=u.pathname;
     if(h==='dashboard.kiwify.com'&&p.indexOf('/join/affiliate/')===0)return ['Parceiros',null];
-    if(h==='pay.kiwify.com.br'||h==='comprar.wrgestao.com')return ['Kiwify','checkout'];
+    if(h==='pay.kiwify.com.br')return ['Kiwify','checkout'];
     if(h==='wa.me'||/(^|\.)whatsapp\.com$/.test(h))return ['WhatsApp','whatsapp'];
     if(u.protocol==='mailto:')return ['E-mail','email'];
     if(/(^|\.)instagram\.com$/.test(h))return ['Instagram','instagram'];
