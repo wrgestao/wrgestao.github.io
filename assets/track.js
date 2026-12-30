@@ -86,6 +86,7 @@
     if(/(^|\.)linkedin\.com$/.test(h))return ['LinkedIn','linkedin'];
     if(!/(^|\.)(wrgestao\.com|wrgestao\.github\.io)$/.test(h))return null;
     if(u.hash==='#inscricao')return ['Teste 14 dias',null];
+    if(u.hash==='#contato')return [/14 dias|teste/i.test(a.textContent||'')?'Teste 14 dias':'Conte sua dor',null];
     if(/^\/rotina\/demo\/?$/.test(p))return ['Demo',null];
     if(/^\/calculadora\/?$/.test(p))return ['Calculadora',null];
     if(/^\/parceiros\/?$/.test(p))return ['Parceiros',null];
