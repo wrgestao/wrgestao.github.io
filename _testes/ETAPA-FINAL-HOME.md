@@ -23,3 +23,8 @@ Branch isolada, sem publicação. Base: main do site (Etapa 3).
 
 ## Rollback
 Antes de publicar, descartar branch. Depois de publicar, reverter o commit/merge do site e manter rota nova desabilitada; o Google Form e o mecanismo anterior de captação continuam intactos até a aceitação completa.
+
+## Gate SEO Radar — somente depois da ativação
+Branch `etapa-final/seo-radar-ativo-20261230` acrescenta RadarClientes PRO às descrições da home (meta, Open Graph, Twitter e Organization JSON-LD), sem alterar a canonical, inserir checkout ou declarar disponibilidade de compra. O sitemap mantém os quatro destinos existentes e acrescenta `https://wrgestao.com/radarclientes/`, sem inventar a data de atualização.
+
+**Não publicar esta branch antes de**: checkout a R$97 e licença validados (sem compra real não autorizada); página dedicada ativa publicada, HTTP 200 e canonical correta; ausência de `noindex` ou bloqueio de indexação no HTML/headers/robots. Se o Radar estiver pausado, manter sitemap anterior com quatro destinos. A reativação do produto e o fluxo de contato nativo devem cumprir seus próprios critérios de QA. Não publicar branch de home com formulário desabilitado. Após a ativação, conferir sitemap com cinco URLs únicas, descriptions equivalentes e canônicas. Nenhuma alteração em produção nesta etapa.
