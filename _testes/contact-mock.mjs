@@ -12,14 +12,14 @@ function scenario({enabled=true,responses=[]}={}) {
     inputs[name]={...element(),value:'',validity:'',setCustomValidity(v){this.validity=v;},addEventListener(){}};
   });
   const form={...element(),dataset:{enabled:String(enabled),sitekey:enabled?'mock':' '},elements:inputs,
-    getAttribute(name){assert.equal(name,'action');return '/api/contato';},addEventListener(name,cb){events[name]=cb;},
+    getAttribute(name){assert.equal(name,'action');return 'https://contato.wrgestao.com/api/contato';},addEventListener(name,cb){events[name]=cb;},
     reportValidity(){return Object.values(inputs).every(i=>!i.validity);},reset(){Object.values(inputs).forEach(i=>{i.value='';i.validity='';});}};
   const nodes={'wr-contact-form':form,'wr-contact-fields':fields,'wr-contact-submit':submit,'wr-contact-status':status,'wr-contact-security':security};
   const turnstile={render(el,opts){assert.equal(el,security);options=opts;opts.callback('mock-'+(++tokenIndex));return 1;},reset(id){assert.equal(id,1);options.callback('mock-'+(++tokenIndex));}};
-  const context={window:{isSecureContext:true,crypto:{randomUUID},innerWidth:320,turnstile,setTimeout,clearTimeout},
+  const context={window:{isSecureContext:true,crypto:{randomUUID},location:{origin:'https://wrgestao.com'},innerWidth:320,turnstile,setTimeout,clearTimeout},
     document:{getElementById:id=>nodes[id],createElement(){return {};},head:{appendChild(script){scripts.push(script.src);script.onload();}}},
     AbortController,fetch:async(url,opts)=>{
-      assert.equal(url,'/api/contato');assert.equal(opts.method,'POST');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');
+      assert.equal(url,'https://contato.wrgestao.com/api/contato');assert.equal(opts.method,'POST');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');
       calls.push(JSON.parse(opts.body));const result=responses.shift();if(result==='network')throw Error('OFFLINE');const [code,payload]=result;return {status:code,json:async()=>payload};
     },console};
   vm.runInNewContext(source,context);
