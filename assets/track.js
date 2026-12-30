@@ -30,7 +30,61 @@
   }
   window.wrOrigem=function(){return attribution?(attribution.source?(attribution.source+(attribution.campaign?'/'+attribution.campaign:'')):attribution.origin):referrer();};
   window.wrTrack=function(){};
-  if(disabled||pages.indexOf(page)<0||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1')return;
+  if(pages.indexOf(page)<0)return;
+
+  // Consentimento: nada é coletado, gravado ou enviado antes do "Aceitar".
+  var CHAVE='wr_consent_estatisticas', escolha=null, iniciado=false, retomar=null;
+  var bloqueado=disabled||navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';
+  function ler(){try{escolha=localStorage.getItem(CHAVE);}catch(_){}return escolha;}
+  function permitido(){return !bloqueado&&ler()==='sim';}
+  function limpar(){try{sessionStorage.removeItem('wr_analytics_sid');sessionStorage.removeItem('wr_analytics_attribution');}catch(_){}}
+  function aplicar(){
+    if(!permitido()){limpar();return;}
+    if(!iniciado){iniciar();}else if(retomar){retomar();}
+  }
+  function escolher(v){
+    var antes=permitido();
+    escolha=v; try{localStorage.setItem(CHAVE,v);}catch(_){}
+    if(antes!==permitido())aplicar(); else if(!permitido())limpar();
+  }
+  var caixa=null, volta=null;
+  function fechar(){
+    if(!caixa)return;
+    caixa.remove();caixa=null;
+    document.body.style.paddingBottom='';document.documentElement.style.scrollPaddingBottom='';
+    if(volta){volta.focus();volta=null;}
+  }
+  function botao(texto,acao){var b=document.createElement('button');b.type='button';b.textContent=texto;b.addEventListener('click',acao);return b;}
+  function abrir(){
+    if(caixa)return;
+    caixa=document.createElement('section');caixa.id='wr-consent';caixa.setAttribute('aria-label','Preferências de estatísticas');
+    var t=document.createElement('p'), acoes=document.createElement('div'), a=document.createElement('a');
+    a.href='/privacidade/';a.textContent='Política de privacidade';
+    if(bloqueado){
+      t.textContent='Estatísticas desativadas pelo seu navegador ou neste aparelho. ';
+      acoes.appendChild(botao('Fechar',fechar));
+    }else{
+      t.textContent='Podemos medir o uso das páginas (visitas, cliques, rolagem e tempo)? É opcional e não inclui o que você digita. '+(ler()?'Escolha atual: '+(escolha==='sim'?'aceito':'recusado')+'. ':'');
+      acoes.appendChild(botao('Recusar',function(){escolher('nao');fechar();}));
+      acoes.appendChild(botao('Aceitar',function(){escolher('sim');fechar();}));
+    }
+    t.appendChild(a);caixa.appendChild(t);caixa.appendChild(acoes);
+    var pular=document.querySelector('.skip');
+    document.body.insertBefore(caixa,pular?pular.nextSibling:document.body.firstChild);
+    var h=caixa.offsetHeight+'px';
+    document.body.style.paddingBottom=h;document.documentElement.style.scrollPaddingBottom=h;
+  }
+  var css=document.createElement('style');
+  css.textContent='#wr-consent{position:fixed;left:0;right:0;bottom:0;z-index:1000;max-height:60vh;overflow:auto;display:flex;flex-wrap:wrap;gap:.6rem 1.25rem;align-items:center;justify-content:center;padding:.75rem 1rem calc(.75rem + env(safe-area-inset-bottom));background:#fff;color:#172033;border-top:2px solid #0f172a;box-shadow:0 -4px 18px rgba(15,23,42,.16);font:400 14px/1.5 system-ui,sans-serif}#wr-consent p{margin:0;max-width:62ch}#wr-consent a{color:#176837;text-decoration:underline}#wr-consent div{display:flex;gap:.75rem}#wr-consent button,.wr-consent-abrir{min-height:44px;min-width:120px;padding:.5rem 1rem;border:2px solid #0f172a;border-radius:10px;background:#fff;color:#0f172a;font:700 14px system-ui,sans-serif;cursor:pointer}#wr-consent button:focus-visible,.wr-consent-abrir:focus-visible,#wr-consent a:focus-visible{outline:3px solid #2563eb;outline-offset:3px}.wr-consent-abrir{display:block;margin:.75rem auto 0;border-width:1px;font-weight:600}';
+  document.head.appendChild(css);
+  var rodape=document.querySelector('footer')||document.body;
+  var preferencias=botao('Preferências de estatísticas',function(){volta=preferencias;fechar();volta=preferencias;abrir();var b=caixa&&caixa.querySelector('button');if(b)b.focus();});
+  preferencias.className='wr-consent-abrir';rodape.appendChild(preferencias);
+  addEventListener('storage',function(e){if(e.key===CHAVE){aplicar();if(e.newValue)fechar();}});
+  if(permitido())iniciar(); else {limpar(); if(!bloqueado&&!ler())abrir();}
+
+  function iniciar(){
+  iniciado=true;
   try {
     sid=sessionStorage.getItem('wr_analytics_sid');
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(sid||'')){sid=crypto.randomUUID();sessionStorage.setItem('wr_analytics_sid',sid);}
@@ -47,6 +101,7 @@
   var browser=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox|FxiOS/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Outros';
   var dimensions=Math.min(99999,Math.max(0,Math.round(screen.width||0)))+'x'+Math.min(99999,Math.max(0,Math.round(screen.height||0)));
   function send(event,element,seconds,closing) {
+    if(!permitido())return;
     var data={p_session_id:sid,p_visita_id:visit,p_evento:event,p_pagina:page,p_origem:attribution.origin,p_dispositivo:device,p_resolucao:dimensions,p_navegador:browser};
     if(element!=null)data.p_elemento=element;
     if(seconds!=null)data.p_tempo_segundos=seconds;
@@ -61,6 +116,7 @@
   // Compatibilidade com a planilha anterior: somente eventos antigos e
   // identificador de sessão, nunca títulos dinâmicos, valores de inputs ou URL.
   function legacy(tipo,alvo){
+    if(!permitido())return;
     try{
       var d=new FormData();
       d.append('entry.1109041876',tipo);d.append('entry.1341891028',page);
@@ -124,4 +180,11 @@
   });
   addEventListener('pagehide',stop);
   addEventListener('pageshow',function(){if(!document.hidden&&start===null)start=performance.now();});
+  // Novo aceite na mesma página: identificadores novos e contagem de tempo do zero.
+  retomar=function(){
+    sid=crypto.randomUUID();visit=crypto.randomUUID();reached={};elapsed=0;last=-1;start=document.hidden?null:performance.now();
+    try{sessionStorage.setItem('wr_analytics_sid',sid);}catch(_){}
+    send('pageview');legacy('visita','');checkScroll();
+  };
+  }
 })();
