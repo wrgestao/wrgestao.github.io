@@ -66,7 +66,7 @@ async def main():
             ok(any('registrar_evento' in e[1] for e in env1) and any('formResponse' in e[1] for e in env1), n('aceite não ativou'))
             corpo = ' '.join(e[1] + e[2] for e in env1)
             ok('pessoa@example.com' not in corpo and 'x@example.com' not in corpo and '?utm_source' not in corpo, n('PII ou URL completa enviada'))
-            await pg.reload(); env.clear(); await pg.wait_for_timeout(500)
+            env.clear(); await pg.reload(); await pg.wait_for_timeout(500)
             ok(analytics(env) and not await pg.locator('#wr-consent').count(), n('aceite perdido no reload'))
             # revogação
             await pg.click('.wr-consent-abrir'); await pg.click('#wr-consent button:has-text("Recusar")'); await pg.wait_for_timeout(300); env.clear()
