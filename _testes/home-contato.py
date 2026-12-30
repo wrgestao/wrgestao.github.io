@@ -1,7 +1,7 @@
 """QA local da home WR. Toda rede é interceptada; dados fictícios somente.
 Execute: python _testes/home-contato.py
 Aponte a variável CHROMIUM para um executável local se necessário."""
-import json, os
+import json, os, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -33,9 +33,11 @@ def scenario(browser, width, enabled=False, responses=None):
         req = r.request
         url = req.url
         if url == ORIGIN+'/':
-            html=HTML
-            if enabled:
-                html=html.replace('data-enabled="false" data-sitekey=""','data-enabled="true" data-sitekey="MOCK_TEST_ONLY"')
+            # Force either scenario regardless of shipped configuration; never load real key.
+            html,count=re.subn(r'data-enabled="(?:true|false)"',f'data-enabled="{str(enabled).lower()}"',HTML)
+            assert count==1
+            html,count=re.subn(r'data-sitekey="[^"]*"',f'data-sitekey="{"MOCK_TEST_ONLY" if enabled else ""}"',html)
+            assert count==1
             r.fulfill(status=200,content_type='text/html',body=html)
         elif url == ORIGIN+'/assets/contact.js?v=20261230':
             r.fulfill(status=200,content_type='application/javascript',path=ROOT/'assets/contact.js')
