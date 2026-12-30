@@ -5,7 +5,6 @@
   window.__wrAnalytics = true;
   var API = 'https://bkgvjuiadxgzjalfjvez.supabase.co/rest/v1/rpc/registrar_evento_analytics';
   var KEY = 'sb_publishable_oJPD1akOsDjZ-yhhhLEnPA_66A1BA8t';
-  var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSeF6Kr8mq-OnPauEpEk7klEFVfmtOmj5Qz8PxLcemAH0UwyvA/formResponse';
   var q = new URLSearchParams(location.search), disabled = false;
   try {
     if (q.has('wr_admin')) {
@@ -29,7 +28,6 @@
     return 'outros';
   }
   window.wrOrigem=function(){return attribution?(attribution.source?(attribution.source+(attribution.campaign?'/'+attribution.campaign:'')):attribution.origin):referrer();};
-  window.wrTrack=function(){};
   if(pages.indexOf(page)<0)return;
 
   // Consentimento: nada é coletado, gravado ou enviado antes do "Aceitar".
@@ -115,22 +113,6 @@
   }
   // Compatibilidade com a planilha anterior: somente eventos antigos e
   // identificador de sessão, nunca títulos dinâmicos, valores de inputs ou URL.
-  function legacy(tipo,alvo){
-    if(!permitido())return;
-    try{
-      var d=new FormData();
-      d.append('entry.1109041876',tipo);d.append('entry.1341891028',page);
-      d.append('entry.1990460705',alvo||'');d.append('entry.188046008',window.wrOrigem());
-      d.append('entry.1364435156',sid);d.append('entry.1384237596',device==='mobile'?'celular':'computador');
-      if(navigator.sendBeacon&&navigator.sendBeacon(FORM,d))return;
-      fetch(FORM,{method:'POST',mode:'no-cors',body:d,keepalive:true,referrerPolicy:'no-referrer'}).catch(function(){});
-    }catch(_){}
-  }
-  window.wrTrack=function(tipo,alvo){
-    if(tipo==='lead'){legacy('lead','dor');}
-    else if(tipo==='inscricao'){legacy('inscricao',page==='/'?'rotina':page.replace(/^\/|\/$/g,'').replace(/\//g,'-'));}
-    else if(tipo==='clique' && ['diagnostico','planilha-modelo','guia','checkout'].indexOf(alvo)>=0){legacy(tipo,alvo);}
-  };
   function classify(a){
     var u;try{u=new URL(a.getAttribute('href'),location.href);}catch(_){return null;}
     var h=u.hostname, p=u.pathname;
@@ -155,9 +137,9 @@
   }
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null, label=a&&classify(a);
-    if(label){send('clique_cta',label[0]);if(label[1])legacy('clique',label[1]);}
+    if(label)send('clique_cta',label[0]);
   },true);
-  send('pageview');legacy('visita','');
+  send('pageview');
   var thresholds=[25,50,75,100], reached={}, pending=false;
   function scroll(){
     pending=false;
@@ -184,7 +166,7 @@
   retomar=function(){
     sid=crypto.randomUUID();visit=crypto.randomUUID();reached={};elapsed=0;last=-1;start=document.hidden?null:performance.now();
     try{sessionStorage.setItem('wr_analytics_sid',sid);}catch(_){}
-    send('pageview');legacy('visita','');checkScroll();
+    send('pageview');checkScroll();
   };
   }
 })();
