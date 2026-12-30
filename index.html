@@ -116,9 +116,38 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
 
 .contact{border-top:1px solid var(--line);padding-block:clamp(2.5rem,5vw,4rem);background:var(--light);scroll-margin-top:1rem}
 .contact .section-intro{margin-inline:auto;text-align:center;margin-bottom:1.25rem;max-width:58ch}
-.form-frame{display:block;width:100%;max-width:680px;height:945px;margin-inline:auto;border:0;border-radius:16px;background:#f6f6f6}
-.contact-note{font-size:.83rem;color:var(--muted);text-align:center;max-width:60ch;margin:.8rem auto 0}
-@media(max-width:540px){.contact .wrap{padding-inline:.5rem}.contact .section-intro,.contact-note{padding-inline:.75rem}.form-frame{height:1120px;border-radius:10px}}
+.contact .wrap{padding-inline:clamp(1.15rem,4vw,2.5rem)}
+.contact-form{max-width:720px;margin-inline:auto;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:clamp(1.1rem,3vw,2rem);box-shadow:0 8px 30px rgba(15,23,42,.035)}
+.contact-form fieldset{margin:0;padding:0;border:0;min-width:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.15rem}
+.form-field{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:.92rem;font-weight:720;color:var(--navy)}
+.form-field .optional{font-size:.8rem;color:var(--muted);font-weight:400}
+.form-field input,.form-field textarea{width:100%;min-width:0;min-height:48px;border:1px solid #a4b2c2;border-radius:10px;padding:.8rem .85rem;background:#fff;color:var(--ink);font:inherit}
+.form-field textarea{resize:vertical;min-height:124px}
+.form-field input:focus,.form-field textarea:focus{outline:3px solid #2563eb;outline-offset:2px}
+.form-field input[readonly],.form-field textarea[readonly]{background:var(--light)}
+.form-help{font-size:.83rem;color:var(--muted);line-height:1.45}
+.form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:1rem}
+.form-submit{border:0;cursor:pointer;font:750 1rem/1.4 system-ui,sans-serif}
+.form-submit:disabled{background:#dbe3ec;color:#475569;cursor:not-allowed}
+.form-submit:focus-visible{outline:3px solid #2563eb;outline-offset:4px}
+.form-status{font-size:.9rem;color:var(--muted);min-height:1.5em}
+.form-status[data-state=error]{color:#9f2828}
+.form-status[data-state=success]{color:var(--green);font-weight:700}
+.form-status:focus-visible{outline:3px solid #2563eb;outline-offset:3px}
+.form-trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.form-security{margin-top:1rem;min-width:0}
+.form-security[hidden],.form-help[hidden]{display:none}
+.form-disclosure{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;color:var(--muted);font-size:.83rem}
+.contact-note{font-size:.83rem;color:var(--muted);text-align:center;max-width:66ch;margin:1rem auto 0}
+.radar-strip{margin-bottom:0}
+.radar-strip .offer-copy{flex-basis:22rem}
+.footer-nav-wrap{display:flex;flex-wrap:wrap;gap:.3rem 2rem}
+.footer-nav-wrap nav{align-items:center}
+.footer-nav-wrap nav a:hover{color:var(--navy)}
+@media(max-width:540px){.form-grid{grid-template-columns:minmax(0,1fr)}.contact-form{border-radius:16px}.form-field.full{grid-column:auto}.form-actions{align-items:stretch}.form-submit{width:100%}.form-security{overflow-x:auto}}
 
 /* Etapa 3 */
 section[id],article[id]{scroll-margin-top:1rem}
@@ -144,7 +173,7 @@ footer nav a{min-width:44px}
 @media(max-width:800px){.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.services{grid-template-columns:minmax(0,1fr)}.actions>a{width:100%}.hero h1{font-size:clamp(2rem,9vw,2.6rem)}}
 @media(max-width:400px){.brand-caption{font-size:.75rem}.header-link{font-size:.8rem}}
-@media(max-width:360px){.brand-caption{display:none}.brand-name{white-space:nowrap}.header-link{white-space:nowrap}.form-frame{height:1280px}}
+@media(max-width:360px){.brand-caption{display:none}.brand-name{white-space:nowrap}.header-link{white-space:nowrap}}
 </style>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -168,7 +197,7 @@ footer nav a{min-width:44px}
       <img src="https://wrgestao.com/assets/wr-mono-branco.png" width="54" height="54" alt="">
       <span><span class="brand-name">WR Gestão Tech</span><span class="brand-caption">Do domínio ao resultado.</span></span>
     </a>
-    <nav class="topnav" aria-label="Principal"><a class="topnav-item" href="#servicos">Serviços</a><a class="topnav-item" href="#rotina">Rotina+</a><a class="topnav-item" href="#contato">Contato</a><a class="header-link" href="/rotina/app/">Entrar no Rotina+</a></nav>
+    <nav class="topnav" aria-label="Principal"><a class="topnav-item" href="#servicos">Serviços</a><a class="topnav-item" href="#rotina">Rotina+</a><a class="topnav-item" href="#radar">Radar</a><a class="topnav-item" href="#contato">Contato</a><a class="header-link" href="/rotina/app/">Entrar no Rotina+</a></nav>
   </div>
 </header>
 <main id="conteudo">
@@ -241,6 +270,14 @@ footer nav a{min-width:44px}
           <p class="fineprint">Estamos validando o serviço com empresas. Sem previsão de receita, integração automática ou promessa de aumento de vendas.</p>
         </article>
       </div>
+      <article class="offer-strip radar-strip" id="radar" aria-labelledby="radar-titulo">
+        <div class="offer-copy">
+          <span class="badge">Produto comercial</span>
+          <h3 id="radar-titulo">RadarClientes PRO <span class="offer-price">— R$ 97,00</span></h3>
+          <p>Ajude sua equipe a identificar clientes sem compra há mais tempo do que o habitual e a organizar prioridades de acompanhamento a partir dos dados de vendas. Pagamento único, licença vitalícia.</p>
+        </div>
+        <a class="text-link" href="/radarclientes/">Conhecer o RadarClientes PRO <span aria-hidden="true">→</span></a>
+      </article>
     </div>
   </section>
   <section class="process" aria-labelledby="processo-titulo">
@@ -270,18 +307,52 @@ footer nav a{min-width:44px}
         <p>Preencha os campos abaixo. Queremos entender qual processo você precisa melhorar.</p>
         <p>Para solicitar o teste do Rotina+, escreva “Rotina+” no campo do processo.</p>
       </div>
-      <iframe class="form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform?embedded=true" title="Formulário de contato da WR Gestão Tech" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">Carregando formulário…</iframe>
-      <p class="contact-note">Enviando o formulário, você solicita nosso retorno pelo canal informado. <a href="/privacidade/">Política de privacidade</a>.</p>
-      <p class="contact-note">Formulário não carregou? <a href="https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a> ou escreva para <a href="mailto:contato@wrgestao.com">contato@wrgestao.com</a>.</p>
+            <!-- Só habilitar após QA real do endpoint e da proteção anti-spam; esta branch não envia dados reais. -->
+      <form class="contact-form" id="wr-contact-form" method="post" action="/api/contato" data-enabled="false" data-sitekey="" aria-label="Formulário de contato da WR Gestão Tech">
+        <fieldset id="wr-contact-fields" disabled>
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="contato-nome">Seu nome</label>
+              <input id="contato-nome" name="nome" type="text" autocomplete="name" maxlength="160" required>
+            </div>
+            <div class="form-field">
+              <label for="contato-empresa">Empresa ou atividade <span class="optional">(opcional)</span></label>
+              <input id="contato-empresa" name="empresa" type="text" autocomplete="organization" maxlength="160">
+            </div>
+            <div class="form-field full">
+              <label for="contato-canal">WhatsApp com DDD ou e-mail</label>
+              <input id="contato-canal" name="contato" type="text" autocomplete="on" autocapitalize="none" spellcheck="false" maxlength="254" required aria-describedby="contato-canal-ajuda">
+              <span class="form-help" id="contato-canal-ajuda">Escolha o melhor canal para receber nosso retorno.</span>
+            </div>
+            <div class="form-field full">
+              <label for="contato-processo">Qual processo você precisa melhorar?</label>
+              <textarea id="contato-processo" name="processo" maxlength="2800" rows="4" required aria-describedby="contato-processo-ajuda"></textarea>
+              <span class="form-help" id="contato-processo-ajuda">Conte em poucas palavras o que precisa resolver. Não inclua dados sensíveis.</span>
+            </div>
+          </div>
+          <div class="form-trap" aria-hidden="true"><label for="contato-website">Deixe este campo vazio</label><input id="contato-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+          <div id="wr-contact-security" class="form-security" hidden></div>
+          <div class="form-actions">
+            <button id="wr-contact-submit" class="primary form-submit" type="submit" disabled>Enviar mensagem <span aria-hidden="true">→</span></button>
+            <p id="wr-contact-status" class="form-status" role="status" aria-live="polite" tabindex="-1">O envio nativo está em validação. Utilize o formulário atual.</p>
+          </div>
+        </fieldset>
+        <p class="form-disclosure">Seus dados serão usados para entender sua solicitação e retornar pelo canal informado. <a href="/privacidade/">Política de privacidade</a>.</p>
+      </form>
+      <p class="contact-note">Prefere o formulário atual ou teve dificuldade no envio? <a href="https://docs.google.com/forms/d/e/1FAIpQLScOmpuZn2xAM0NeyGC8maw-h1QugILeWgZJEQvB9YS3hBJQTA/viewform" target="_blank" rel="noopener noreferrer">Abrir formulário Google</a> ou escreva para <a href="mailto:contato@wrgestao.com">contato@wrgestao.com</a>.</p>
     </div>
   </section>
 </main>
 <footer>
   <div class="wrap footer-inner">
     <div><p class="footer-brand">WR Gestão Tech</p><p>Paulínia/SP · contato@wrgestao.com</p><p>Do domínio ao resultado.</p></div>
-    <nav aria-label="Links legais e suporte"><a href="/termos.html">Termos de uso</a><a href="/privacidade/">Privacidade</a><a href="/suporte/">Suporte</a></nav>
+    <div class="footer-nav-wrap">
+      <nav aria-label="Redes sociais"><a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.youtube.com/@wrgestaotech" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.tiktok.com/@wrgestaotech" target="_blank" rel="noopener noreferrer">TikTok</a></nav>
+      <nav aria-label="Links legais e suporte"><a href="/termos.html">Termos de uso</a><a href="/privacidade/">Privacidade</a><a href="/suporte/">Suporte</a></nav>
+    </div>
   </div>
 </footer>
+<script src="/assets/contact.js?v=20261230" defer></script>
 <script src="/assets/track.js?v=20261230c" defer></script>
 </body>
 </html>
