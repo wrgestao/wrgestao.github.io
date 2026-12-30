@@ -7,6 +7,12 @@
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <!-- Radar: publicar esta entrada somente após reativação validada da página dedicada. -->
+  <url>
+    <loc>https://wrgestao.com/radarclientes/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
   <url>
     <loc>https://wrgestao.com/parceiros/</loc>
     <lastmod>2026-12-30</lastmod>
