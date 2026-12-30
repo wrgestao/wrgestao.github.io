@@ -7,7 +7,8 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = (ROOT / 'index.html').read_text()
-ORIGIN = 'http://localhost:8765'
+ORIGIN = 'https://wrgestao.com'
+ENDPOINT = 'https://contato.wrgestao.com/api/contato'
 TURNSTILE = '''
 window.__qaTurnstile = {count:0, options:null};
 window.turnstile = {
@@ -45,11 +46,14 @@ def scenario(browser, width, enabled=False, responses=None):
         elif url == 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit':
             external.append('mock-turnstile')
             r.fulfill(status=200,content_type='application/javascript',body=TURNSTILE)
-        elif url==ORIGIN+'/api/contato':
+        elif url==ENDPOINT:
+            cors={'Access-Control-Allow-Origin':ORIGIN,'Access-Control-Allow-Headers':'Content-Type,Accept','Access-Control-Allow-Methods':'POST,OPTIONS','Vary':'Origin'}
+            if req.method=='OPTIONS':
+                r.fulfill(status=204,headers=cors);return
             assert req.method=='POST' and req.headers['content-type']=='application/json'
             calls.append(req.post_data_json)
             status, body = opts.pop(0)
-            r.fulfill(status=status,content_type='application/json',body=json.dumps(body))
+            r.fulfill(status=status,headers=cors,content_type='application/json',body=json.dumps(body))
         else:
             external.append(url)
             r.abort()
