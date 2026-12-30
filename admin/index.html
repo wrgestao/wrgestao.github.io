@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="/admin/admin-icon-512-v2.png">
 <link rel="manifest" href="/admin/manifest-icons-v2.webmanifest">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="/assets/wr-mfa.js"></script>
 <style>
 :root{--navy:#0F172A;--navy2:#1E293B;--blue:#2563EB;--green:#15803D;--green-b:#16A34A;--red:#B91C1C;--amber:#92400E;--text:#0F172A;--mut:#526074;--line:#E2E8F0;--line2:#CBD5E1;--bg:#F8FAFC}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -74,11 +75,11 @@ dialog .row{justify-content:flex-end}
 .analytics-note{font-size:13px;color:var(--mut);margin:8px 0 14px}.analytics-table-wrap{overflow-x:auto}.analytics-table{width:100%;border-collapse:collapse;text-align:left;min-width:260px}.analytics-table th,.analytics-table td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}.analytics-table td:first-child{min-width:130px;overflow-wrap:anywhere}.analytics-table th{color:var(--mut);white-space:nowrap}.analytics-bar{height:6px;background:var(--line);border-radius:5px;overflow:hidden;margin-top:6px}.analytics-bar span{display:block;height:100%;background:var(--blue);border-radius:5px}
 </style>
 </head>
-<body>
+<body data-wr-mfa-pilot="false">
 <header>
   <div class="hd"><b>WR Gestão Tech · ADM</b><span class="upd" id="upd" aria-live="polite"></span>
     <button class="g s" type="button" id="atualizar" hidden>Atualizar</button>
-    <button class="g s" type="button" id="sair" hidden>Sair</button></div>
+    <button class="g s" type="button" id="mfaManage" hidden>2 etapas</button><button class="g s" type="button" id="sair" hidden>Sair</button></div>
   <nav id="nav" hidden aria-label="Seções do painel"></nav>
 </header>
 <main>
@@ -990,7 +991,7 @@ function off(){
   if(dlgFim)dlgFim(false);
   $('dlgT').textContent='';$('dlgP').textContent='';
   app.textContent='';app.hidden=true;$('upd').textContent='';
-  $('nav').hidden=true;$('sair').hidden=true;$('atualizar').hidden=true;$('conn').hidden=true;
+  $('nav').hidden=true;$('sair').hidden=true;$('mfaManage').hidden=true;$('atualizar').hidden=true;$('conn').hidden=true;
   $('senha').value='';$('email').value='';
   $('auth').hidden=false;
 }
@@ -1016,6 +1017,16 @@ async function sessao(s){
   if(u===uid||(checando&&checando===u))return;   /* já verificado ou verificação em curso */
   if(uid)off();
   var ep=++epoch;checando=u;
+  if(document.body.dataset.wrMfaPilot==='true'){
+    try{
+      var allowed=await window.WRMFA.gate(sb.auth,u);
+      if(ep!==epoch)return;
+      if(!allowed){off();await finalizarSessao({scope:'local'});return}
+    }catch(e){
+      if(ep!==epoch)return;
+      checando=null;$('auth').hidden=true;$('conn').hidden=false;$('connTxt').textContent='Não foi possível verificar as duas etapas. Tente novamente ou saia.';return;
+    }
+  }
   var r;
   try{r=await sb.rpc('is_admin')}catch(e){r={error:e,status:0}}
   if(ep!==epoch)return;                          /* resposta de sessão antiga: descarta */
@@ -1029,8 +1040,16 @@ async function sessao(s){
   if(r.data!==true)return encerrar('Acesso negado: esta conta não é administradora.');
   uid=u;$('msg').hidden=true;
   $('auth').hidden=true;$('conn').hidden=true;app.hidden=false;$('nav').hidden=false;$('sair').hidden=false;$('atualizar').hidden=false;
+  $('mfaManage').hidden=document.body.dataset.wrMfaPilot!=='true';
   show(atual,true);
 }
+$('mfaManage').onclick=async function(){
+  var b=$('mfaManage');if(b.disabled||!uid)return;b.disabled=true;
+  try{
+    if(await window.WRMFA.enroll(sb.auth,uid))say('Autenticador ativado. Teste sua entrada em outro aparelho.');
+  }catch(e){say('Não foi possível configurar o autenticador. Tente novamente.',1)}
+  finally{b.disabled=false}
+};
 sb.auth.onAuthStateChange(function(e,s){setTimeout(function(){sessao(s)},0)});
 $('authF').onsubmit=async function(ev){
   ev.preventDefault();

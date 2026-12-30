@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="WR Rotina+" />
   <meta name="robots" content="noindex, nofollow" />
   <title>WR Rotina+ — Teste Autenticado</title>
+  <script src="/assets/wr-mfa.js"></script>
   <style>
     :root {
       --bg: #F8FAFC;
@@ -213,7 +214,7 @@
     }
   </style>
 </head>
-<body>
+<body data-wr-mfa-pilot="false">
   <div class="auth-gate" id="authGate">
     <div class="auth-card">
       <div class="brand-title" style="color:#0F172A;font-size:22px;margin-bottom:4px;"><span>WR Rotina</span><span class="pro-tag">+</span></div>
@@ -541,6 +542,7 @@
         <div class="card">
           <button class="btn btn-green btn-block" onclick="exportCSV()" style="margin-bottom:8px;">Exportar Planilha (.CSV)</button>
           <button class="btn btn-outline btn-block" onclick="exportBackupJSON()" style="margin-bottom:8px;">Salvar Backup (.JSON)</button>
+          <button id="mfaManage" type="button" class="btn btn-outline btn-block" hidden style="margin-bottom:8px">Configurar duas etapas</button>
           <button class="btn btn-danger-soft btn-block" onclick="sair()">Sair da conta</button>
         </div>
         <div class="card"><h3 style="font-size:15px;margin-bottom:8px">Minha licença</h3><div class="demo-banner" id="licInfo">—</div><a class="btn btn-green btn-block btn-assinar" target="_blank" rel="noopener" style="display:none;margin-top:8px;text-decoration:none;text-align:center">Assinar WR Rotina+</a></div>
@@ -1772,15 +1774,37 @@ sb.auth.onAuthStateChange((ev, session) => {
   if (ev === 'INITIAL_SESSION' && !session) showGate('entrar');
 });
 
+let mfaAttempt=0, mfaPending=null;
 async function onSignedIn(u) {
+  if(document.body.dataset.wrMfaPilot==='true'){
+    if(mfaPending===u.id)return;
+    if(user&&user.id!==u.id)onSignedOut();
+    const generation=++mfaAttempt;mfaPending=u.id;
+    try{
+      const allowed=await window.WRMFA.gate(sb.auth,u.id);
+      if(generation!==mfaAttempt)return;
+      if(!allowed){const r=await sb.auth.signOut({scope:'local'});if(r.error)gateMsg('Não foi possível encerrar a sessão. Tente novamente.',true);return;}
+    }catch(e){if(generation===mfaAttempt)gateMsg('Não foi possível verificar as duas etapas. Tente novamente.',true);return;}
+    finally{if(generation===mfaAttempt)mfaPending=null;}
+  }
   if (user?.id !== u.id) { wrArteLoadedOwner = null; window.wrArteReset?.(); }
   user = u;
   hideGate();
   await refreshLicenca();
   await loadAll();
   if (isAdmin) adminCarregar();
+  byId('mfaManage').hidden=document.body.dataset.wrMfaPilot!=='true'||!isAdmin;
 }
+byId('mfaManage').onclick=async function(){
+  const b=byId('mfaManage');if(b.disabled||!user||!isAdmin)return;b.disabled=true;
+  try{
+    if(dirty||syncing){showToast('Aguarde a sincronização antes de ativar outro autenticador.');return;}
+    if(await window.WRMFA.enroll(sb.auth,user.id))showToast('Autenticador ativado. Teste sua entrada em outro aparelho.');
+  }catch(e){showToast('Não foi possível configurar o autenticador. Tente novamente.');}
+  finally{b.disabled=false;}
+};
 function onSignedOut() {
+  mfaAttempt++;mfaPending=null;byId('mfaManage').hidden=true;
   wrArteLoadedOwner = null;
   window.wrArteReset?.();
   clearTimeout(syncTimer);
