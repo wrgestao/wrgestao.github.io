@@ -3,6 +3,18 @@
 Formato: `utm_source / utm_medium / utm_campaign / utm_content`. Só minúsculas, números, `_` e `-`; sem nome, e-mail, telefone ou sequência de 7+ dígitos.
 Campanhas: `jan2027_caixa`, `jan2027_rotina`, `jan2027_radar`. Content: peça (`post_s1`, `bio`, `video_s1`, `proposta_v1`).
 
+## Vocabulário aceito (cliente e RPC)
+Valor fora da lista é descartado (o evento segue sem aquele campo). Nunca use pessoa, cliente ou proposta individual como valor.
+
+| Dimensão | Aceito |
+|---|---|
+| source | linkedin, instagram, ig, tiktok, youtube, proposta, portal, app-sem-licenca |
+| medium | organic_social, organic_video, document, social |
+| campaign | {jan…dez}{2026–2029}_{caixa, rotina, radar} |
+| content | bio, link_in_bio, post_s1–53, video_s1–53, story_s1–53, reel_s1–53, proposta_v1–9 |
+
+`ig`, `social` e `link_in_bio` cobrem o que o Instagram acrescenta ao link da bio; `portal` e `app-sem-licenca` já existem em links internos. Nova peça fora dessas famílias exige mudar `track.js` e uma migration. Dados históricos não são alterados.
+
 | Canal | source / medium | Caixa e margem | Rotina+ | Radar |
 |---|---|---|---|---|
 | LinkedIn | linkedin / organic_social | https://wrgestao.com/?utm_source=linkedin&utm_medium=organic_social&utm_campaign=jan2027_caixa&utm_content=post_s1#contato | https://wrgestao.com/?utm_source=linkedin&utm_medium=organic_social&utm_campaign=jan2027_rotina&utm_content=post_s1#rotina | https://wrgestao.com/radarclientes/?utm_source=linkedin&utm_medium=organic_social&utm_campaign=jan2027_radar&utm_content=post_s1 |

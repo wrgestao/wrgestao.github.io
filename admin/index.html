@@ -1015,6 +1015,10 @@ async function comparativo(v,re){
   var d;try{d=await api.rpc('admin_analytics_comparativo',{p_dias:dias})}catch(e){if(e.tipo==='obsoleto')throw e;d=null}
   if(!d||!d.atual){add(c,el('p','Indisponível: depende da migration 20261231000004 ou houve falha na consulta.','analytics-note'));return}
   var a=d.atual,p=d.anterior;
+  function quando(x){return new Date(x).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})}
+  var antes=p.antes_do_aceite?'Anterior (não comparável)':'Anterior';
+  add(c,el('p','Atual: '+quando(a.inicio)+' a '+quando(a.fim)+' · Anterior: '+quando(p.inicio)+' a '+quando(p.fim),'analytics-note'));
+  if(a.antes_do_aceite||p.antes_do_aceite)add(c,el('p','Não compare como crescimento ou queda: '+(a.antes_do_aceite?'os dois períodos incluem':'o período anterior inclui')+' coleta anterior ao aceite opcional (início em '+quando(d.optin_desde)+').','analytics-note'));
   function taxa(n,den){return den?Number(n/den*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% ('+n+' de '+den+')':'— (0 sessões)'}
   function tabela(titulo,cab,linhas){
     var t=el('table',null,'analytics-table'),h=el('tr'),b=el('tbody');
@@ -1023,11 +1027,11 @@ async function comparativo(v,re){
     add(c,el('h3',titulo),add(el('div',null,'analytics-table-wrap'),add(t,add(el('thead'),h),b)));
   }
   add(c,el('p','Último evento: '+(d.ultimo_evento?new Date(d.ultimo_evento).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'nenhum')+'. Ausência de eventos não indica erro: só mede quem aceitou.','analytics-note'));
-  tabela('Totais',['Indicador','Atual','Anterior'],[['Visitas',a.visitas,p.visitas],['Sessões medidas',a.sessoes,p.sessoes],['Sessões com clique em CTA',taxa(a.sessoes_com_clique,a.sessoes),taxa(p.sessoes_com_clique,p.sessoes)],['Sessões com envio confirmado',taxa(a.sessoes_com_envio,a.sessoes),taxa(p.sessoes_com_envio,p.sessoes)],['Leads registrados (todos, inclusive sem aceite)',a.leads,p.leads]]);
+  tabela('Totais',['Indicador','Atual',antes],[['Visitas',a.visitas,p.visitas],['Sessões medidas',a.sessoes,p.sessoes],['Sessões com clique em CTA',taxa(a.sessoes_com_clique,a.sessoes),taxa(p.sessoes_com_clique,p.sessoes)],['Sessões com envio confirmado',taxa(a.sessoes_com_envio,a.sessoes),taxa(p.sessoes_com_envio,p.sessoes)],['Leads registrados (todos, inclusive sem aceite)',a.leads,p.leads]]);
   function junta(chave){var m={};[[a,0],[p,1]].forEach(function(x){(x[0][chave]||[]).forEach(function(r){(m[r.nome]=m[r.nome]||[null,null])[x[1]]=r})});return Object.keys(m).sort().map(function(n){return[n,m[n][0],m[n][1]]})}
-  tabela('Origem/canal (sessões com clique ÷ sessões da origem)',['Origem','Atual','Anterior'],junta('por_origem').map(function(x){function f(r){return r?taxa(r.sessoes_com_clique,r.sessoes):'—'}return[x[0],f(x[1]),f(x[2])]}));
-  tabela('CTA (sessões que clicaram ÷ sessões medidas)',['CTA','Atual','Anterior'],junta('por_cta').map(function(x){return[x[0],x[1]?taxa(x[1].sessoes,a.sessoes):taxa(0,a.sessoes),x[2]?taxa(x[2].sessoes,p.sessoes):taxa(0,p.sessoes)]}));
-  tabela('Campanhas (source / medium / campaign / content)',['Campanha','Atual','Anterior'],junta('por_campanha').map(function(x){function f(r){return r?r.sessoes+' sessões':'—'}return[x[0],f(x[1]),f(x[2])]}));
+  tabela('Origem/canal (sessões com clique ÷ sessões da origem)',['Origem','Atual',antes],junta('por_origem').map(function(x){function f(r){return r?taxa(r.sessoes_com_clique,r.sessoes):'—'}return[x[0],f(x[1]),f(x[2])]}));
+  tabela('CTA (sessões que clicaram ÷ sessões medidas)',['CTA','Atual',antes],junta('por_cta').map(function(x){return[x[0],x[1]?taxa(x[1].sessoes,a.sessoes):taxa(0,a.sessoes),x[2]?taxa(x[2].sessoes,p.sessoes):taxa(0,p.sessoes)]}));
+  tabela('Campanhas (source / medium / campaign / content)',['Campanha','Atual',antes],junta('por_campanha').map(function(x){function f(r){return r?r.sessoes+' sessões':'—'}return[x[0],f(x[1]),f(x[2])]}));
 }
 
 /* ========== 9. Navegação ========== */
