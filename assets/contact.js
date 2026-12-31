@@ -117,6 +117,7 @@
       pending = null;
       lockInputs(false);
       form.reset();
+      if (typeof CustomEvent === 'function' && document.dispatchEvent) document.dispatchEvent(new CustomEvent('wr:formulario-enviado'));
       show('Mensagem recebida! Obrigado. Entraremos em contato pelo canal informado.', 'success', true);
     } else if (code === 400 && result && result.ok === false && !stopped) {
       // O contrato do backend rejeita validação inválida antes de aceitar dados.

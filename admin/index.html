@@ -974,7 +974,8 @@ views['Analytics']=async function(v,re){
   add(v,add(card('Analytics'),lab('Período (Brasília)',period),el('small','Sessões por aba, não pessoas. Medição opcional: conta só quem aceitou.')));
   function fmt(n,s){return n==null?'—':Number(n).toLocaleString('pt-BR',{maximumFractionDigits:1})+(s||'')}
   var k=el('div',null,'kpis');
-  [['Visitas',fmt(d.visitas)],['Sessões medidas',fmt(d.sessoes)],['Tempo médio ativo',fmt(d.tempo_medio,' s')],['Cliques em CTAs',fmt(d.cliques)],['Leads registrados (total)',fmt(d.leads)],['Mobile',fmt(d.mobile_pct,'%')]].forEach(function(x){add(k,add(el('div',null,'kpi'),el('b',x[1]),el('span',x[0])))});
+  var envios=(d.ctas||[]).reduce(function(s,c){return s+(c.nome==='Formulário (envio)'?Number(c.total)||0:0)},0);
+  [['Visitas',fmt(d.visitas)],['Sessões medidas',fmt(d.sessoes)],['Tempo médio ativo',fmt(d.tempo_medio,' s')],['Cliques em CTAs',fmt((Number(d.cliques)||0)-envios)],['Envios confirmados (medidos)',fmt(envios)],['Leads registrados (total)',fmt(d.leads)],['Mobile',fmt(d.mobile_pct,'%')]].forEach(function(x){add(k,add(el('div',null,'kpi'),el('b',x[1]),el('span',x[0])))});
   add(v,k,el('p','Taxa de conversão oculta: leads contam todos os envios e sessões contam só quem aceitou a medição, sem vínculo entre eles. Períodos com dados anteriores ao consentimento não são comparáveis. Por página, o lead é agrupado pela origem cadastrada. Tempo: somente visitas com medição.','analytics-note'));
   function ranking(title,rows,kind){
     var c=card(title);v.appendChild(c);
@@ -991,6 +992,7 @@ views['Analytics']=async function(v,re){
       add(body,row);
     });add(t,body);add(c,add(el('div',null,'analytics-table-wrap'),t));
   }
+  await comparativo(v,re);
   ranking('Páginas mais vistas',d.paginas,'page');
   ranking('CTAs mais clicados',d.ctas);
   ranking('Origens (sessões)',d.origens);
@@ -999,6 +1001,34 @@ views['Analytics']=async function(v,re){
   ranking('Dispositivos (visitas)',d.dispositivos);
   ranking('Navegadores (visitas)',d.navegadores);
 };
+
+/* Comparativo com o período anterior (migration 20261231000004) e modo interno deste aparelho. */
+async function comparativo(v,re){
+  var interno=false;try{interno=localStorage.getItem('wr_notrack')==='1'}catch(_){}
+  var m=card('Modo interno neste aparelho');v.appendChild(m);
+  add(m,el('p',interno?'Ligado: este navegador não envia estatísticas, mesmo com aceite.':'Desligado: vale a escolha de consentimento deste navegador.','analytics-note'),
+    btn(interno?'Voltar a medir conforme consentimento':'Não medir este aparelho',function(){
+      try{if(interno)localStorage.removeItem('wr_notrack');else localStorage.setItem('wr_notrack','1')}catch(_){}re()}));
+  var c=card('Comparativo com o período anterior');v.appendChild(c);
+  var dias=F.analytics.dias;
+  if(dias!==7&&dias!==30){add(c,el('p','Selecione 7 ou 30 dias.','analytics-note'));return}
+  var d;try{d=await api.rpc('admin_analytics_comparativo',{p_dias:dias})}catch(e){if(e.tipo==='obsoleto')throw e;d=null}
+  if(!d||!d.atual){add(c,el('p','Indisponível: depende da migration 20261231000004 ou houve falha na consulta.','analytics-note'));return}
+  var a=d.atual,p=d.anterior;
+  function taxa(n,den){return den?Number(n/den*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% ('+n+' de '+den+')':'— (0 sessões)'}
+  function tabela(titulo,cab,linhas){
+    var t=el('table',null,'analytics-table'),h=el('tr'),b=el('tbody');
+    cab.forEach(function(x){add(h,el('th',x))});
+    linhas.forEach(function(l){var r=el('tr');l.forEach(function(x){add(r,el('td',String(x)))});add(b,r)});
+    add(c,el('h3',titulo),add(el('div',null,'analytics-table-wrap'),add(t,add(el('thead'),h),b)));
+  }
+  add(c,el('p','Último evento: '+(d.ultimo_evento?new Date(d.ultimo_evento).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'nenhum')+'. Ausência de eventos não indica erro: só mede quem aceitou.','analytics-note'));
+  tabela('Totais',['Indicador','Atual','Anterior'],[['Visitas',a.visitas,p.visitas],['Sessões medidas',a.sessoes,p.sessoes],['Sessões com clique em CTA',taxa(a.sessoes_com_clique,a.sessoes),taxa(p.sessoes_com_clique,p.sessoes)],['Sessões com envio confirmado',taxa(a.sessoes_com_envio,a.sessoes),taxa(p.sessoes_com_envio,p.sessoes)],['Leads registrados (todos, inclusive sem aceite)',a.leads,p.leads]]);
+  function junta(chave){var m={};[[a,0],[p,1]].forEach(function(x){(x[0][chave]||[]).forEach(function(r){(m[r.nome]=m[r.nome]||[null,null])[x[1]]=r})});return Object.keys(m).sort().map(function(n){return[n,m[n][0],m[n][1]]})}
+  tabela('Origem/canal (sessões com clique ÷ sessões da origem)',['Origem','Atual','Anterior'],junta('por_origem').map(function(x){function f(r){return r?taxa(r.sessoes_com_clique,r.sessoes):'—'}return[x[0],f(x[1]),f(x[2])]}));
+  tabela('CTA (sessões que clicaram ÷ sessões medidas)',['CTA','Atual','Anterior'],junta('por_cta').map(function(x){return[x[0],x[1]?taxa(x[1].sessoes,a.sessoes):taxa(0,a.sessoes),x[2]?taxa(x[2].sessoes,p.sessoes):taxa(0,p.sessoes)]}));
+  tabela('Campanhas (source / medium / campaign / content)',['Campanha','Atual','Anterior'],junta('por_campanha').map(function(x){function f(r){return r?r.sessoes+' sessões':'—'}return[x[0],f(x[1]),f(x[2])]}));
+}
 
 /* ========== 9. Navegação ========== */
 async function show(n,forcado){

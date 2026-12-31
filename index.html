@@ -152,6 +152,10 @@ footer nav a{color:var(--muted);min-height:44px;display:inline-flex;align-items:
 
 /* Etapa 3 */
 section[id],article[id]{scroll-margin-top:1rem}
+.pains{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.7rem;font-size:.95rem}
+.pains li{border-left:3px solid #4ade80;padding-left:.75rem}
+.pains strong{display:block}
+.hero-more{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 .brand{min-height:44px}
 .topnav{display:flex;align-items:center;gap:1.25rem}
 .topnav-item{color:#e2e8f0;text-decoration:none;font-weight:650;font-size:.92rem;min-height:44px;display:inline-flex;align-items:center}
@@ -170,6 +174,7 @@ header a:focus-visible,.card.pilot a:focus-visible{outline-color:#93c5fd}
 .price strong{font-size:1.45rem;color:var(--green)}
 .brand-caption,.sample-label,.sample small,.badge{font-size:.75rem}
 footer nav a{min-width:44px}
+.footer-mail{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 @media(max-width:980px){.topnav-item{display:none}.services{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.services{grid-template-columns:minmax(0,1fr)}.actions>a{width:100%}.hero h1{font-size:clamp(2rem,9vw,2.6rem)}}
@@ -208,12 +213,18 @@ footer nav a{min-width:44px}
         <p class="eyebrow">Para pequenos negócios e autônomos</p>
         <h1 id="hero-titulo">Menos tarefas manuais. <span>Mais clareza para decidir.</span></h1>
         <p class="lead">Criamos planilhas e indicadores sob medida, automatizamos tarefas repetitivas e oferecemos o Rotina+ para quem atende com hora marcada.</p>
-        <div class="actions"><a class="primary" href="#contato">Conte sua necessidade <span aria-hidden="true">↓</span></a><a class="secondary" href="#servicos">Ver como ajudamos</a></div>
+        <div class="actions"><a class="primary" href="#contato">Conte sua necessidade <span aria-hidden="true">↓</span></a><a class="secondary" href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener noreferrer">Chamar no WhatsApp</a></div>
+        <p class="hero-note"><a class="hero-more" href="#servicos">Ver como ajudamos</a></p>
         <p class="hero-note">Formulário curto, sem compromisso · Paulínia/SP e atendimento online.</p>
       </div>
       <div class="hero-side">
-        <h2>O problema vem antes da ferramenta.</h2>
-        <p>Entendemos o contexto e o que você precisa resolver antes de propor uma solução. Sem complicar o que já funciona.</p>
+        <h2>Isso acontece no seu negócio?</h2>
+        <ul class="pains">
+          <li><strong>Caixa e margem espalhados</strong>Organizamos entradas, saídas e margens em um só lugar.</li>
+          <li><strong>A mesma informação digitada várias vezes</strong>Automatizamos repasses entre planilhas, formulários e e-mail.</li>
+          <li><strong>Agenda controlada em conversas</strong>No Rotina+, agenda, clientes e pagamentos ficam juntos.</li>
+          <li><strong>Cliente para de comprar sem ninguém notar</strong>O RadarClientes PRO ajuda a priorizar quem acompanhar.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -347,14 +358,14 @@ footer nav a{min-width:44px}
 </main>
 <footer>
   <div class="wrap footer-inner">
-    <div><p class="footer-brand">WR Gestão Tech</p><p>Paulínia/SP · contato@wrgestao.com</p><p>Do domínio ao resultado.</p></div>
+    <div><p class="footer-brand">WR Gestão Tech</p><p>Paulínia/SP · <a class="footer-mail" href="mailto:contato@wrgestao.com">contato@wrgestao.com</a></p><p>CNPJ 43.110.743/0001-27</p><p>Do domínio ao resultado.</p></div>
     <div class="footer-nav-wrap">
       <nav aria-label="Redes sociais"><a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.youtube.com/@wrgestaotech" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.tiktok.com/@wrgestaotech" target="_blank" rel="noopener noreferrer">TikTok</a></nav>
       <nav aria-label="Links legais e suporte"><a href="/termos.html">Termos de uso</a><a href="/privacidade/">Privacidade</a><a href="/suporte/">Suporte</a></nav>
     </div>
   </div>
 </footer>
-<script src="/assets/contact.js?v=20261230b" defer></script>
-<script src="/assets/track.js?v=20261230c" defer></script>
+<script src="/assets/contact.js?v=20261231a" defer></script>
+<script src="/assets/track.js?v=20261231a" defer></script>
 </body>
 </html>

@@ -18,7 +18,7 @@
   if (page === '/termos' || page === '/termos/') page='/termos.html';
   if (!/\.html$/.test(page) && !page.endsWith('/')) page+='/';
   var pages=['/','/rotina/','/parceiros/','/radarclientes/','/radarclientes/como-usar.html','/termos.html','/privacidade/','/suporte/'];
-  var sid, visit, attribution;
+  var sid, visit, attribution, ultimo='', ultimoEm=0;
   function safeUtm(v) { v=(v||'').toLowerCase(); return /^[a-z0-9][a-z0-9_-]{0,59}$/.test(v)&&!/[0-9]{7,}/.test(v)?v:null; }
   function referrer() {
     var h; try {h=new URL(document.referrer).hostname.toLowerCase();}catch(_){return 'direto';}
@@ -87,11 +87,11 @@
     sid=sessionStorage.getItem('wr_analytics_sid');
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(sid||'')){sid=crypto.randomUUID();sessionStorage.setItem('wr_analytics_sid',sid);}
     visit=crypto.randomUUID();
-    var origin=referrer(), hasUtm=['utm_source','utm_medium','utm_campaign'].some(function(k){return q.has(k);});
+    var origin=referrer(), hasUtm=['utm_source','utm_medium','utm_campaign','utm_content'].some(function(k){return q.has(k);});
     var saved; try{saved=JSON.parse(sessionStorage.getItem('wr_analytics_attribution'));}catch(_){}
-    attribution={origin:origin,source:safeUtm(q.get('utm_source')),medium:safeUtm(q.get('utm_medium')),campaign:safeUtm(q.get('utm_campaign'))};
+    attribution={origin:origin,source:safeUtm(q.get('utm_source')),medium:safeUtm(q.get('utm_medium')),campaign:safeUtm(q.get('utm_campaign')),content:safeUtm(q.get('utm_content'))};
     if(!hasUtm && origin==='interno' && saved && ['direto','interno','instagram','facebook','linkedin','whatsapp','google','busca','youtube','kiwify','x','linktree','outros'].indexOf(saved.origin)>=0){
-      attribution={origin:saved.origin,source:safeUtm(saved.source),medium:safeUtm(saved.medium),campaign:safeUtm(saved.campaign)};
+      attribution={origin:saved.origin,source:safeUtm(saved.source),medium:safeUtm(saved.medium),campaign:safeUtm(saved.campaign),content:safeUtm(saved.content)};
     }
     sessionStorage.setItem('wr_analytics_attribution',JSON.stringify(attribution));
   } catch (_) { return; }
@@ -106,10 +106,13 @@
     if(attribution.source)data.p_utm_source=attribution.source;
     if(attribution.medium)data.p_utm_medium=attribution.medium;
     if(attribution.campaign)data.p_utm_campaign=attribution.campaign;
+    if(attribution.content)data.p_utm_content=attribution.content;
     // O beacon suporta formulário URL-encoded no RPC. O fetch autenticado com
     // chave pública também é tentado para tempo; o banco faz upsert idempotente.
     if(closing && navigator.sendBeacon){try{navigator.sendBeacon(API+'?apikey='+encodeURIComponent(KEY),new URLSearchParams(data));}catch(_){}}
-    try{fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(data),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(function(){});}catch(_){}
+    function postar(corpo){return fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(corpo),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'});}
+    // 404 = banco ainda sem p_utm_content: reenvia o mesmo evento sem o campo.
+    try{postar(data).then(function(r){if(r.status===404&&data.p_utm_content&&permitido()){delete data.p_utm_content;return postar(data);}}).catch(function(){});}catch(_){}
   }
   // Compatibilidade com a planilha anterior: somente eventos antigos e
   // identificador de sessão, nunca títulos dinâmicos, valores de inputs ou URL.
@@ -122,7 +125,14 @@
     if(u.protocol==='mailto:')return ['E-mail','email'];
     if(/(^|\.)instagram\.com$/.test(h))return ['Instagram','instagram'];
     if(/(^|\.)linkedin\.com$/.test(h))return ['LinkedIn','linkedin'];
+    if(/(^|\.)youtube\.com$/.test(h))return ['YouTube'];
+    if(/(^|\.)tiktok\.com$/.test(h))return ['TikTok'];
+    if(h==='docs.google.com'&&p.indexOf('/forms/')===0)return ['Formulário Google'];
     if(!/(^|\.)(wrgestao\.com|wrgestao\.github\.io)$/.test(h))return null;
+    if(/^\/rotina\/app\/?$/.test(p))return ['Acessar app'];
+    if(u.hash==='#servicos')return ['Ver serviços'];
+    if(u.hash==='#demo-interativa')return ['Demo'];
+    if(u.hash==='#preco'||u.hash==='#radar')return ['RadarClientes'];
     if(u.hash==='#inscricao')return ['Teste 14 dias',null];
     if(u.hash==='#contato')return [/14 dias|teste/i.test(a.textContent||'')?'Teste 14 dias':'Conte sua dor',null];
     if(/^\/parceiros\/?$/.test(p))return ['Parceiros',null];
@@ -134,8 +144,14 @@
   }
   document.addEventListener('click',function(e){
     var a=e.target&&e.target.closest?e.target.closest('a[href]'):null, label=a&&classify(a);
-    if(label)send('clique_cta',label[0]);
+    if(!label)return;
+    var chave=label[0]+'|'+a.getAttribute('href'), agora=Date.now();
+    if(chave===ultimo&&agora-ultimoEm<1000)return; // toque duplo conta uma vez
+    ultimo=chave;ultimoEm=agora;
+    send('clique_cta',label[0]);
   },true);
+  // Disparado por contact.js só após o servidor confirmar o recebimento; sem campos.
+  document.addEventListener('wr:formulario-enviado',function(){send('clique_cta','Formulário (envio)');});
   send('pageview');
   var thresholds=[25,50,75,100], reached={}, pending=false;
   function scroll(){

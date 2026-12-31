@@ -7,6 +7,7 @@ STUB = """window.views={};window.F={analytics:{dias:7}};
 window.el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 window.add=(p,...k)=>{k.forEach(n=>p.appendChild(n));return p};window.card=t=>add(el('div'),el('h2',t));
 window.sel=()=>el('select');window.lab=(t,x)=>add(el('label',t),x);
+window.comparativo=async()=>{};
 window.api={rpc:async()=>({visitas:10,sessoes:4,leads:80,conversao:2000,paginas:[{nome:'/',total:10,sessoes:4,leads:80,conversao:2000,tempo:3,scroll:50}]})};"""
 async def main():
     async with async_playwright() as p:
